@@ -5,6 +5,8 @@
 #   MODE=dp scripts/serve_vllm.sh qwen3.8-27b 2,3,4,5 8002  data-parallel replicas behind one endpoint
 #   scripts/serve_vllm.sh qwen3.8-flash-next 0,1,2,3,4,5,6,7 8000   tensor-parallel across GPUs
 # All weights are served in BF16 (no FP8/quantized checkpoints).
+# --trust-remote-code (Laguna, K2-Horizon) only loads the repos' config classes; the .py files were reviewed
+# (config/modeling definitions importing torch/transformers only, no I/O) and vLLM runs its native implementation.
 set -euo pipefail
 preset=${1:?preset}; gpus=${2:?gpus}; port=${3:?port}
 repo=$(cd "$(dirname "$0")/.." && pwd)
@@ -27,10 +29,12 @@ case "$preset" in
            --max-num-seqs 256 --enable-expert-parallel --no-enable-flashinfer-autotune) ;;
   laguna-s-2.1)
     model=poolside/Laguna-S-2.1; export HF_HOME=${CLAIMREV_HF_HOME:-/scratch/jenna/cmsc848n/hf}
-    extra=(--tool-call-parser poolside_v1 --reasoning-parser poolside_v1 --max-model-len 131072) ;;
+    extra=(--tool-call-parser poolside_v1 --reasoning-parser poolside_v1 --max-model-len 131072 --trust-remote-code
+           --default-chat-template-kwargs '{"enable_thinking": true}') ;;
   k2-horizon-36b)
     model=IFM/K2-Horizon-MoVA-36B-A4B; export HF_HOME=${CLAIMREV_HF_HOME:-/scratch/jenna/cmsc848n/hf}
-    extra=(--tool-call-parser k2_horizon --reasoning-parser k2_horizon --max-model-len 131072) ;;
+    extra=(--tool-call-parser k2_horizon --reasoning-parser k2_horizon --max-model-len 131072 --trust-remote-code
+           --enable-expert-parallel) ;;
   gpt-oss-20b)
     model=openai/gpt-oss-20b
     extra=(--tool-call-parser openai --reasoning-parser openai_gptoss --max-model-len 131072) ;;
