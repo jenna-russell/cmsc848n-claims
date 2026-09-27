@@ -1,0 +1,63 @@
+# Pilot results (2026-09-27)
+
+Status: in progress. Numbers below are from a pilot on the development split; they are not held-out results.
+
+## Setup
+
+- **Reference suite** (`suite/pilot2_luna/`): 4 DataSciBench tasks (heart/human_9, penguins/human_11,
+  adult/human_12, pima/csv_excel_32), each analysed once by Codex CLI with `gpt-6-luna` (high effort) under the
+  report contract. 31 claims (23 with executable checks); all four analyses reproduce bit-for-bit in the
+  network-isolated sandbox and no claim was dropped by the stability screen.
+- **Corrections**: 770 candidate corrections generated and labelled by re-running the frozen analysis;
+  23 selected (per task: up to 1 null, 2 numbers-only, 3 conclusion-flipping), 172 claim-level gold labels.
+- **Revision methods**: B0 no revision; B2a self-critique without tools (one call); B2b tool-using agent with
+  the original code/outputs and read-only corrected inputs; B1 redo the analysis from scratch on corrected data.
+
+## Revision results (claim level, pooled over 23 corrections)
+
+| Reviser / method | Recall (should-change revised correctly) | Over-revision | Churn | Stale | Label acc. | Accuracy | Output tokens |
+|---|---|---|---|---|---|---|---|
+| Codex gpt-6-luna, B2b agent | 0.91 | 0.00 | 0.00 | 0.07 | 0.94 | 0.96 | 52k |
+| gpt-oss-20b, B2b agent | 0.65 | 0.02 | 0.04 | 0.33 | 0.73 | 0.77 | 239k |
+| gpt-oss-20b, B2a critique | 0.14 | 0.13 | 0.00 | 0.31 | 0.56 | 0.53 | 65k |
+| gpt-oss-20b, B1 rerun | 0.28 | 0.48 | 0.11 | 0.24 | 0.51 | 0.37 | 256k |
+| B0 none | 0.00 | 0.00 | 0.00 | 1.00 | 0.53 | 0.53 | 0 |
+
+Qwen3.8-27B (B2a/B2b/B1), Qwen3.8-Flash-Next, Laguna-S-2.1 and K2-Horizon are running or queued.
+
+Reading the table:
+- With the original code and corrected data, a frontier agent revises almost perfectly. The headroom for a
+  dependency-graph method is therefore in cost, in the residual failures, and in weaker models.
+- Without tools (B2a) a model cannot know the new numbers, so it hedges ("may differ") instead of updating.
+- Redoing the analysis from scratch (B1) makes different analytic choices than the reference, so its numbers
+  rarely match and it rewrites claims that should stay (48% over-revision). This is the rerun noise floor the
+  proposal anticipated, and it argues for scoring B1 on labels as well as exact values.
+
+## Failure taxonomy so far
+
+| Failure | Example |
+|---|---|
+| Hedge mismatch | Codex kept "Gentoo penguins had higher mean body mass (...; Welch p = 0.523)", which still reads as a significant difference |
+| Evidence destroyed | a Codex reviser's copy script overwrote `corrected/` with `original/`, then it concluded nothing changed (inputs are now read-only) |
+| Stale values | gpt-oss agent left 33% of should-change claims untouched |
+| Hedging instead of updating | gpt-oss critique appended "after duplicate removal, the significance level might differ" |
+| Wrong reference | gpt-oss's own analysis claimed "0% of the population earns over $50K"; a reviser that fixed it was scored as over-revising |
+
+## Problems found in the environment and fixed
+
+1. The contract's example (heart disease) leaked verbatim into the heart report; the example now uses a made-up domain.
+2. Checks that could never fail (`True`, `top >= runner_up`) and comparisons whose group names were
+   placeholders chosen by the data; both are now rejected or relabelled (a changed category name is a reversal).
+3. Claims about noise (e.g. "the best CV fold was fold 7") flipped under almost any correction; a stability
+   screen now drops claims that reverse under random 5% subsamples.
+4. Corrections were applied to the wrong input file (the analysis read `penguins_lter.csv` / `adult.test`); tasks
+   now list every correctable file.
+5. Random corrections rarely flip strong effects; group-targeted unit corrections (x0.9 to x0.1) supply flips.
+6. Scoring: edits consistent at the report's precision are churn, not over-revision; one-unit rounding
+   tolerance for decimals; a correct restatement of a changed ranking counts as a correct revision.
+
+## Next
+
+- Finish local-model baselines (Qwen3.8-27B, Flash-Next, Laguna, K2-Horizon); report cost per correct revision.
+- Human review of `suite/pilot2_luna/claims_review.csv` before any held-out split is frozen.
+- B3 retrieval-assisted revision, then the dependency-graph method (final report).
