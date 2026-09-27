@@ -25,7 +25,19 @@ Status: in progress. Numbers below are from a pilot on the development split; th
 
 Qwen3.8-27B (B2a/B2b/B1), Qwen3.8-Flash-Next, Laguna-S-2.1 and K2-Horizon are running or queued.
 
-Reading the table:
+By correction outcome (`claimrev score --run pilot2_luna --by-outcome`):
+
+| Reviser / method | Numbers-only: recall | Flip: recall | Flip: stale | Null: over-revision | Output tokens per correct fix |
+|---|---|---|---|---|---|
+| Codex gpt-6-luna, B2b agent | 1.00 | 0.76 | 0.21 | 0.00 | 343 (numbers-only) / 1,183 (flip) |
+| gpt-oss-20b, B2b agent | 0.61 | 0.72 | 0.24 | 0.00 | 2,398 / 5,301 |
+| gpt-oss-20b, B2a critique | 0.14 | 0.14 | 0.21 | 0.10 | 3,742 / 7,561 |
+| gpt-oss-20b, B1 rerun | 0.37 | 0.10 | 0.34 | 0.71 | 4,935 / 36,349 |
+
+Reading the tables:
+- The frontier agent's remaining errors are almost all on conclusion flips (recall 0.76, 21% left stale),
+  not on number updates. This is where executable claim checks should help (H3).
+- Redoing the analysis from scratch rewrites 71% of claims after a correction that should change nothing.
 - With the original code and corrected data, a frontier agent revises almost perfectly. The headroom for a
   dependency-graph method is therefore in cost, in the residual failures, and in weaker models.
 - Without tools (B2a) a model cannot know the new numbers, so it hedges ("may differ") instead of updating.

@@ -17,7 +17,8 @@ from claimrev.export import export_suite
 from claimrev.paths import REPO_ROOT, RUNS_DIR
 from claimrev.sandbox import Sandbox
 from claimrev.schema import GoldRevision
-from claimrev.score import score, summarize
+from claimrev.agents import Usage
+from claimrev.score import RevisionScore, score, summarize
 from claimrev.stages.analyze import AnalysisRecord, revalidate, run_analysis
 from claimrev.stages.intervene import regold, run_interventions
 from claimrev.stages.revise import RevisionRecord, run_revision
@@ -91,22 +92,26 @@ def cmd_revise(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox
 
 
 def cmd_score(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
-    by_method: dict[str, list] = {}
+    rows: list[tuple[str, str, RevisionScore, Usage]] = []  # (method, outcome, score, usage)
     for task in tasks:
         base = args.run_dir / task.id
         for rec_path in sorted((base / "revisions").glob("*/*/record.json")):
             rec = RevisionRecord.model_validate_json(rec_path.read_text())
             gold = GoldRevision.model_validate_json((base / "interventions" / rec.intervention_id / "gold.json").read_text())
-            by_method.setdefault(rec.method, []).append((score(gold, rec.revised), rec.usage))
-    print(f"{'method':40s} {'inst':>4s} {'claims':>6s} {'recall':>7s} {'over':>6s} {'churn':>6s} {'stale':>6s} "
-          f"{'lbl_acc':>7s} {'acc':>6s} {'out_tok':>8s}")
-    for method, rows in sorted(by_method.items()):
-        s = summarize([r[0] for r in rows])
+            rows.append((rec.method, gold.outcome.value, score(gold, rec.revised), rec.usage))
+    groups = sorted({(m, o if args.by_outcome else "all") for m, o, _, _ in rows})
+    print(f"{'method':40s} {'outcome':12s} {'inst':>4s} {'claims':>6s} {'recall':>7s} {'over':>6s} {'churn':>6s} "
+          f"{'stale':>6s} {'lbl_acc':>7s} {'acc':>6s} {'out_tok':>8s} {'tok/fix':>8s}")
+    for method, outcome in groups:
+        sel = [(s, u) for m, o, s, u in rows if m == method and (outcome == "all" or o == outcome)]
+        summ = summarize([s for s, _ in sel])
+        out_tok = sum(u.output_tokens for _, u in sel)
+        fixes = sum(c.correct for s, _ in sel for c in s.should_change)
         f = lambda x: f"{x:.2f}" if x is not None else "  -"  # noqa: E731
-        out_tok = sum(r[1].output_tokens for r in rows)
-        print(f"{slug(method):40s} {s.n_instances:4d} {s.n_claims:6d} {f(s.revision_recall):>7s} "
-              f"{f(s.over_revision_rate):>6s} {f(s.churn_rate):>6s} {f(s.stale_rate):>6s} {f(s.label_accuracy):>7s} {f(s.accuracy):>6s} "
-              f"{out_tok:8d}")
+        per_fix = f"{out_tok / fixes:8.0f}" if fixes and out_tok else "       -"
+        print(f"{slug(method):40s} {outcome:12s} {summ.n_instances:4d} {summ.n_claims:6d} {f(summ.revision_recall):>7s} "
+              f"{f(summ.over_revision_rate):>6s} {f(summ.churn_rate):>6s} {f(summ.stale_rate):>6s} "
+              f"{f(summ.label_accuracy):>7s} {f(summ.accuracy):>6s} {out_tok:8d} {per_fix}")
 
 
 def cmd_export(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
@@ -129,6 +134,7 @@ def main() -> None:
     p.add_argument("--method", action="append", default=[], help="revision method spec (repeatable)")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--by-outcome", action="store_true", help="score: break results down by correction outcome")
     args = p.parse_args()
     args.run_dir = RUNS_DIR / args.run
     wanted = set(filter(None, args.tasks.split(",")))
