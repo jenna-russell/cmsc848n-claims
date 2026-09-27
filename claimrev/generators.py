@@ -8,6 +8,8 @@ later by re-running the reference analysis, not assumed here.
 from __future__ import annotations
 
 import ast
+import re
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -19,8 +21,10 @@ from claimrev.tables import TextTable
 
 def used_columns(analysis_py: Path, columns: tuple[str, ...]) -> list[str]:
     """Columns named by a string literal in the analysis code."""
-    literals = {n.value for n in ast.walk(ast.parse(analysis_py.read_text()))
-                if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", SyntaxWarning)  # agent code may contain invalid escapes like "\%"
+        tree = ast.parse(analysis_py.read_text())
+    literals = {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
     return [c for c in columns if c in literals]
 
 
@@ -43,9 +47,8 @@ def candidates(table: TextTable, file: str, analysis_py: Path, seed: int = 0) ->
     out: list[Intervention] = []
 
     def add(kind: InterventionKind, gen: str, changelog: str, patch: RemoveRows | SetValues) -> None:
-        stem = "".join(ch if ch.isalnum() else "-" for ch in file)
-        out.append(Intervention(id=f"{gen}@{stem}", kind=kind, file=file, changelog=changelog, patch=patch,
-                                generator=gen))
+        slug = re.sub(r"[^A-Za-z0-9=.+-]+", "-", f"{gen}@{file}").strip("-")
+        out.append(Intervention(id=slug, kind=kind, file=file, changelog=changelog, patch=patch, generator=gen))
 
     for frac in (0.05, 0.2):
         rows = sorted(rng.choice(len(df), size=max(1, int(frac * len(df))), replace=False).tolist())

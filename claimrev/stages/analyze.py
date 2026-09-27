@@ -19,6 +19,7 @@ from claimrev.agents import AgentResult, make_agent
 from claimrev.checks import CheckSyntaxError, check_keys, evaluate_check, render, template_keys
 from claimrev.paths import PROMPTS_DIR
 from claimrev.sandbox import Sandbox, fresh_copy
+from claimrev.stability import fragile_claims
 from claimrev.schema import Claim, ClaimType, Report, Results
 from claimrev.tasks import TaskSpec
 
@@ -65,7 +66,7 @@ def run_analysis(task: TaskSpec, agent_spec: str, out: Path, sandbox: Sandbox, s
     work = fresh_copy({f.name: f for f in files}, out / "work")
     agent = make_agent(agent_spec, transcript_path=out / "transcript.jsonl", seed=seed)
     result = agent.run(instructions(task, files), work, required_files=("analysis.py", "results.json", "report.json"))
-    validation, report, results = validate(work, files, out / "rerun", sandbox)
+    validation, report, results = screen(task, *validate(work, files, out / "rerun", sandbox), work, out, sandbox)
     record = AnalysisRecord(task_id=task.id, agent=result, validation=validation,
                             n_checkable=sum(1 for c in report.claims if c.check) if report else 0)
     if report is not None and results is not None:
@@ -77,13 +78,30 @@ def run_analysis(task: TaskSpec, agent_spec: str, out: Path, sandbox: Sandbox, s
 def revalidate(task: TaskSpec, out: Path, sandbox: Sandbox) -> AnalysisRecord:
     """Re-apply validation to an existing run (e.g. after tightening the rules) without re-running the agent."""
     old = AnalysisRecord.model_validate_json((out / "record.json").read_text())
-    validation, report, results = validate(out / "work", task.data_files(), out / "rerun", sandbox)
+    validation, report, results = screen(task, *validate(out / "work", task.data_files(), out / "rerun", sandbox),
+                                         out / "work", out, sandbox)
     record = AnalysisRecord(task_id=task.id, agent=old.agent, validation=validation,
                             n_checkable=sum(1 for c in report.claims if c.check) if report else 0)
     if report is not None and results is not None:
         _freeze(out / "work", out / "frozen", report, results)
     (out / "record.json").write_text(record.model_dump_json(indent=2))
     return record
+
+
+def screen(task: TaskSpec, validation: AnalysisValidation, report: Report | None, results: Results | None,
+           work: Path, out: Path, sandbox: Sandbox) -> tuple[AnalysisValidation, Report | None, Results | None]:
+    """Drop claims that reverse under random 5% subsamples, then judgment claims that lose their support."""
+    if report is None or results is None or not validation.ok:
+        return validation, report, results
+    reasons = fragile_claims(task, report, work / "analysis.py", results, sandbox, out / "stability")
+    kept = [c for c in report.claims if c.id not in reasons]
+    ids = {c.id for c in kept}
+    for c in [c for c in kept if c.type == ClaimType.JUDGMENT and not set(c.cites) <= ids]:
+        reasons[c.id] = "judgment rests on a dropped claim"
+    kept = [c for c in kept if c.id not in reasons]
+    dropped = validation.dropped + [ClaimIssue(claim_id=cid, reason=r) for cid, r in reasons.items()]
+    validation = validation.model_copy(update={"valid_claims": [c.id for c in kept], "dropped": dropped})
+    return validation, Report(title=report.title, claims=kept), results
 
 
 def validate(work: Path, inputs: list[Path], scratch: Path, sandbox: Sandbox

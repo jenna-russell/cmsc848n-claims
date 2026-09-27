@@ -72,7 +72,7 @@ def select(golds: list[GoldRevision]) -> list[str]:
         pool = sorted(g.intervention_id for g in golds if g.outcome == outcome)
         families: dict[str, list[str]] = {}
         for gid in pool:
-            families.setdefault(gid.split("_")[0], []).append(gid)
+            families.setdefault(gid.split("_")[0].split("@")[0], []).append(gid)
         picked: list[str] = []
         while len(picked) < k and any(families.values()):
             for fam in sorted(families):
