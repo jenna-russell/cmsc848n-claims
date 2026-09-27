@@ -1,0 +1,109 @@
+"""Frontier coding agents driven through their CLIs (subscription plans).
+
+Both run inside the task's working directory with the same instructions as the
+local ReAct agent. Neither CLI can be network-isolated (it talks to its API),
+so the analysis they produce is re-executed in the isolated sandbox afterwards.
+Codex can also be pointed at a local vLLM server, which gives a second scaffold
+over the same local model.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from claimrev.agents.base import AgentResult, Usage
+
+
+@dataclass
+class ClaudeCodeAgent:
+    name: str
+    model: str = "sonnet"
+    max_turns: int = 60
+    max_budget_usd: float | None = None
+    timeout_s: int = 3600
+    transcript_path: Path | None = None
+
+    def run(self, instructions: str, workdir: Path) -> AgentResult:
+        cmd = ["claude", "-p", instructions, "--output-format", "json", "--model", self.model,
+               "--max-turns", str(self.max_turns), "--no-session-persistence",
+               "--permission-mode", "acceptEdits",
+               "--allowedTools", "Read", "Write", "Edit", "Glob", "Grep", "Bash(python:*)", "Bash(ls:*)"]
+        if self.max_budget_usd is not None:
+            cmd += ["--max-budget-usd", str(self.max_budget_usd)]
+        start = time.monotonic()
+        proc = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True, timeout=self.timeout_s)
+        seconds = time.monotonic() - start
+        _save(self.transcript_path, proc.stdout, proc.stderr)
+        try:
+            out = json.loads(proc.stdout)
+        except json.JSONDecodeError:
+            return AgentResult(agent=self.name, ok=False, final_message="", usage=Usage(seconds=seconds),
+                               error=f"unparseable output (rc={proc.returncode}): {proc.stderr[-2000:]}")
+        u = out.get("usage", {})
+        usage = Usage(input_tokens=u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0),
+                      cached_input_tokens=u.get("cache_read_input_tokens", 0),
+                      output_tokens=u.get("output_tokens", 0), cost_usd=out.get("total_cost_usd"),
+                      turns=out.get("num_turns", 0), seconds=seconds)
+        ok = not out.get("is_error", False)
+        return AgentResult(agent=self.name, ok=ok, final_message=out.get("result", ""), usage=usage,
+                           error=None if ok else out.get("subtype"))
+
+
+@dataclass
+class CodexAgent:
+    name: str
+    model: str
+    reasoning_effort: str = "medium"
+    local_base_url: str | None = None
+    """If set, Codex talks to this OpenAI-compatible server instead of OpenAI."""
+    timeout_s: int = 3600
+    transcript_path: Path | None = None
+    extra_config: dict[str, str] = field(default_factory=dict)
+
+    def _config(self) -> dict[str, str]:
+        cfg = {"model_reasoning_effort": f'"{self.reasoning_effort}"', **self.extra_config}
+        if self.local_base_url:
+            cfg |= {"model_provider": '"local"', "model_providers.local.name": '"local vLLM"',
+                    "model_providers.local.base_url": f'"{self.local_base_url}"',
+                    "model_providers.local.wire_api": '"responses"'}
+        return cfg
+
+    def run(self, instructions: str, workdir: Path) -> AgentResult:
+        cmd = ["codex", "exec", "--json", "--ephemeral", "--ignore-user-config", "--skip-git-repo-check",
+               "-s", "workspace-write", "-C", str(workdir), "-m", self.model]
+        for key, value in self._config().items():
+            cmd += ["-c", f"{key}={value}"]
+        start = time.monotonic()
+        proc = subprocess.run([*cmd, instructions], capture_output=True, text=True, timeout=self.timeout_s)
+        seconds = time.monotonic() - start
+        _save(self.transcript_path, proc.stdout, proc.stderr)
+        usage, final, error = Usage(seconds=seconds), "", None
+        for line in proc.stdout.splitlines():
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if event.get("type") == "turn.completed":
+                u = event.get("usage", {})
+                usage = usage + Usage(input_tokens=u.get("input_tokens", 0), output_tokens=u.get("output_tokens", 0),
+                                      cached_input_tokens=u.get("cached_input_tokens", 0), turns=1)
+            item = event.get("item", {})
+            if event.get("type") == "item.completed" and item.get("type") == "agent_message":
+                final = item.get("text", "")
+            if event.get("type") == "item.completed" and item.get("type") == "command_execution":
+                usage.tool_calls += 1
+            if event.get("type") in ("turn.failed", "error"):
+                error = json.dumps(event)[:2000]
+        ok = proc.returncode == 0 and error is None
+        return AgentResult(agent=self.name, ok=ok, final_message=final, usage=usage,
+                           error=error or (None if ok else proc.stderr[-2000:]))
+
+
+def _save(path: Path | None, stdout: str, stderr: str) -> None:
+    if path:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(stdout + ("\n--- stderr ---\n" + stderr if stderr else ""))

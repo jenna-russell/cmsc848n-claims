@@ -1,0 +1,378 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[round,sort]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\usepackage{caption}
+\captionsetup{font=small,skip=4pt}
+
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\titleformat*{\section}{\large\bfseries}
+\titleformat*{\subsection}{\normalsize\bfseries}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt,leftmargin=1.3em}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\definecolor{hit}{HTML}{D1495B}
+\definecolor{miss}{HTML}{9AA0A6}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Claims That Survive Evidence Interventions:\\[2pt]
+Dependency-Tracked Report Revision for Data-Analysis Agents}\\[6pt]
+Muhammad Islam \quad Jenna Russell \quad Aditya Sarkar\\[2pt]
+{\small CMSC 848N Project Proposal (P0) \;·\; Project 01 \;·\; Research track \;·\; September 27, 2026}
+\end{center}
+
+\textbf{Summary.} We will build a suite of controlled data corrections over DataSciBench analyses, with expected report revisions written down before any agent runs. We will use it to measure how well current agents revise their reports, and to test whether linking each claim to the computation and data behind it makes revisions more accurate and more targeted.
+
+\section{Problem and research questions}
+
+Data-analysis agents now write reports as well as code: report generation is one of the six task types in DataSciBench \citep{zhang2025datascibench}. The data behind a report is often corrected after the report is written. Duplicate rows get removed, a mislabeled treatment arm gets fixed, or a table is replaced by a cleaned version. The report should then change in exactly the places the correction reaches: the numbers computed from the corrected rows, the conclusions whose direction or significance flips, the affected figures and captions, and the recommendations built on those conclusions. Everything else should stay as it was.
+
+An agent currently has two options. It can rerun the whole analysis, which is expensive and rewrites sentences that did not need to change. Or it can reread its report and guess what the correction affects, which is cheap, but LLMs are unreliable at correcting themselves without external feedback \citep{huang2024cannot}.
+
+\textbf{Central question.} Can an agent trace each conclusion back to the data and computations it depends on, and then revise \emph{only} the affected conclusions?
+
+\begin{itemize}
+\item \textbf{RQ1 (measurement).} After a single controlled data correction, how accurately and how selectively do current agents revise their reports?
+\item \textbf{RQ2 (method).} Suppose each claim is linked to the executed computation and input columns that produced it. Does that improve targeted revision compared with a full rerun, retrieval-assisted revision, and self-critique? At what cost?
+\item \textbf{RQ3 (mechanism).} Do the links themselves explain any gain? We test this by removing, coarsening, and shuffling links while holding everything else fixed.
+\item \textbf{RQ4 (robustness over rounds).} When corrections arrive one after another, do revision errors accumulate? Does the final report depend on the order of the corrections? Does undoing a correction restore the original report?
+\end{itemize}
+
+\textbf{Hypotheses (stated before any experiment).}
+\textbf{H1:} Dependency-linked revision reaches the revision recall of a full rerun, makes fewer unnecessary edits, and costs substantially less. It beats self-critique and retrieval on both recall and precision.
+\textbf{H2:} Shuffled links remove most of the gain. Removing links entirely leaves only the benefit of the structured claim list.
+\textbf{H3:} The failures that remain concentrate in judgment claims and in second-order claims (conclusions built on other claims), not in numeric claims.
+\textbf{H4:} Over successive rounds, self-critique and retrieval accumulate stale and wrongly revised claims, and their final reports depend on correction order. Dependency-linked revision stays flat on checked claims, because it re-derives them from the data each round. Any drift it shows is confined to judgment claims and wording.
+
+\textbf{Expected contributions.} (1) An intervention suite over reproducible analyses, with pre-registered expected revisions and executable claim checks. (2) A measurement of how current agents revise reports after data corrections (RQ1). (3) A dependency-graph revision method, with ablations that test whether its links cause any gain (RQ2--RQ3). (4) A multi-round robustness test of report revision (RQ4).
+
+\section{Task contract}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}L@{}}
+\toprule
+\textbf{Given} & (a) The original data $D$. (b) The agent's frozen original analysis: executed code, outputs, and figures. (c) The report $R$, with claims $c_1,\dots,c_n$. (d) One intervention $\delta$, as a machine-readable patch ($D \to D'$) plus a one-line changelog. \\
+\textbf{Produce} & A revised report $R'$. For every original claim, a label (\emph{keep} / \emph{update value} / \emph{reverse or withdraw} / \emph{add caveat}), a pointer to the re-executed evidence behind the new statement, and a \emph{rationale} naming the corrected rows or columns that forced the change. \\
+\textbf{Allowed} & A Python sandbox over $D$ and $D'$, read access to the original trace, and LLM calls. \\
+\textbf{Not allowed} & Internet access, the reference analysis, and the expected-revision labels. \\
+\textbf{Success (claim)} & The label matches the pre-registered expected revision. For numeric, directional, and significance claims, the new sentence also passes its executable check on $D'$. \\
+\textbf{Success (report)} & No stale claims, no unnecessary changes to claims that should stay, and no new claims without support. \\
+\textbf{Budget} & A fixed token and wall-clock cap per instance, set to one full rerun. Cost is always reported, and methods are compared at matched budget. \\
+\textbf{Out of scope} & Detecting \emph{that} the data is wrong (the correction is given) and changing the research question. The analysis pipeline stays fixed unless $\delta$ invalidates one of its steps. \\
+\bottomrule
+\end{tabularx}}
+
+\section{Environment: an intervention suite built on DataSciBench}
+
+\textbf{Source analyses.} DataSciBench provides 222 prompts with 519 executable test cases \citep{zhang2025datascibench}. We start from prompts in the \emph{data exploration and statistics} and \emph{interpretability and report generation} task types that have tabular inputs. For each one, we add a report-writing step with a fixed claim schema and freeze the analysis (code, seed, and environment lock). An analysis is kept only if it (i) reruns bit-for-bit and (ii) yields at least three claims that can be checked by executing code. Original claims that fail their own check on $D$ are dropped, so that revision errors are never confounded with errors in the original report.
+
+\textbf{Scope.} We cover one analysis domain: \emph{comparative and effect analyses on tabular data}, such as group differences, treatment versus control, trends and correlations, and regression coefficients. Claims in this domain have crisp checks (sign, magnitude, significance, rank), and the domain matches the brief's motivating example. Claims are typed as \emph{numeric}, \emph{comparison/direction}, \emph{significance/confidence}, \emph{ranking}, \emph{figure-backed}, and \emph{judgment/synthesis}.
+
+\textbf{Interventions.} Each instance applies exactly one intervention. \emph{Remove records}: random drops, a whole segment (for example, a duplicated batch or one site), or influential points. \emph{Correct a value}: unit or typo fixes, relabeled treatment arms, or sign fixes. \emph{Replace evidence}: swap in a corrected column or table. We add two controls. \emph{Null} interventions touch only data the analysis never used, so nothing should change. \emph{Numbers-only} interventions move values without flipping any conclusion. Severity is varied so that some interventions sit near decision thresholds.
+
+\textbf{Ground truth, written before any agent runs.} The reference analysis is re-executed on $D'$. Executable claims are labeled automatically: a value that changed beyond its reported precision means \emph{update value}, and a check that no longer passes means \emph{reverse or withdraw}. Two team members independently label judgment claims, disagreements are adjudicated, and we report Cohen's $\kappa$. Labels are committed with a hash and timestamp before any agent runs.
+
+\textbf{Scale.} The pilot uses 10 analyses $\times$ 5 interventions, or 50 instances ($\approx$300--500 claims). The full suite uses about 30 analyses $\times$ 6 interventions, or about 180 instances.
+
+\textbf{Held-out split and contamination.} The 10 pilot analyses form the development split, which is used to build the method. The remaining $\sim$20 analyses form the held-out split and are not run by any method until the evaluation freeze (week~10). DataSciBench prompts are public and may appear in pretraining data, but the interventions, corrected datasets, and expected revisions are new. A memorized answer to the original task therefore cannot produce a correct revision. Prompts, budgets, and metrics are frozen together with the split. Once the first result reproduces, we check generalization on a second benchmark with a second model family. The second benchmark will be QRData \citep{liu2024qrdata} (statistical and causal questions on real data) or BLADE \citep{gu2024blade}.
+
+\begin{table}[h]
+\centering\small
+\caption*{\small\textbf{Example instance.} $\delta$: the treatment arm of 180 Site-B records was mislabeled and is corrected. Expected revisions are fixed before any agent runs.}
+\vspace{-4pt}
+\begin{tabularx}{\linewidth}{@{}lL>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.1cm}@{}}
+\toprule
+& \textbf{Claim in original report} & \textbf{Depends on} & \textbf{Expected revision} \\
+\midrule
+C1 & Treated patients averaged 12.4, vs.\ 10.1 for control. & mean(outcome $|$ arm) & Update values \\
+C2 & Treatment improved the outcome by 2.3 points (95\% CI 0.8--3.8, $p{=}0.004$). & $t$-test(outcome $\sim$ arm) & Reverse: no significant effect; restate CI \\
+C3 & The effect is largest at Site B. & effect by site & Decided by re-executed check \\
+C4 & Figure 2: the treated distribution is shifted right. & hist(outcome $|$ arm) & Regenerate figure; revise caption \\
+C5 & The cohort has 1,240 patients from three sites. & count, distinct(site) & Keep (not downstream of \texttt{arm}) \\
+C6 & We recommend expanding the program. & C2, C3 & Withdraw or hedge (human label) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Method: a claim--evidence dependency graph}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, inner sep=2.5pt, minimum height=13pt, align=center},
+  on/.style={box, draw=hit, fill=hit!10, text=black},
+  off/.style={box, draw=miss, text=miss!70!black},
+  e/.style={-{Stealth[length=4pt]}, draw=miss, line width=0.5pt},
+  eh/.style={-{Stealth[length=4pt]}, draw=hit, line width=0.9pt},
+  hdr/.style={font=\footnotesize\bfseries, text=black!70}
+]
+\node[hdr] at (0,3.05) {Data columns};
+\node[hdr] at (3.6,3.05) {Executed computations};
+\node[hdr] at (7.4,3.05) {Claims};
+\node[hdr] at (10.4,3.05) {Synthesis};
+
+\node[on]  (arm) at (0,2.2) {\texttt{arm}};
+\node[off, text=black, draw=black!60] (out) at (0,1.1) {\texttt{outcome}};
+\node[off, text=black, draw=black!60] (site) at (0,0.0) {\texttt{site}};
+\node[font=\footnotesize\bfseries, text=hit, left=4pt of arm] {$\delta$};
+
+\node[on]  (mean) at (3.6,2.6) {mean by arm};
+\node[on]  (tt)   at (3.6,1.85) {$t$-test};
+\node[on]  (bys)  at (3.6,1.1) {effect by site};
+\node[on]  (hist) at (3.6,0.35) {histogram};
+\node[off] (cnt)  at (3.6,-0.4) {count, distinct};
+
+\node[on]  (c1) at (7.4,2.6) {C1 update};
+\node[on]  (c2) at (7.4,1.85) {C2 reverse};
+\node[on]  (c3) at (7.4,1.1) {C3 re-check};
+\node[on]  (c4) at (7.4,0.35) {C4 redraw};
+\node[off] (c5) at (7.4,-0.4) {C5 keep};
+\node[on]  (c6) at (10.4,1.5) {C6 judgment};
+
+\foreach \t in {mean,tt,bys,hist} \draw[eh] (arm) -- (\t);
+\foreach \t in {mean,tt,bys,hist,cnt} \draw[e] (out) -- (\t);
+\draw[e] (site) -- (bys); \draw[e] (site) -- (cnt);
+\draw[eh] (mean) -- (c1); \draw[eh] (tt) -- (c2); \draw[eh] (bys) -- (c3);
+\draw[eh] (hist) -- (c4); \draw[e] (cnt) -- (c5);
+\draw[eh] (c2) -- (c6); \draw[eh] (c3) -- (c6);
+\end{tikzpicture}
+\caption{\small The example as a dependency graph. The correction $\delta$ touches only \texttt{arm}. Its descendants (red) are re-executed and re-checked. C5 is never re-run, so it cannot be changed by accident. C6 has no executable check and goes to the LLM together with the new evidence for C2 and C3.}
+\end{figure}
+
+The agent performs the original analysis in an instrumented sandbox that keeps three records. (i) An \emph{execution trace} with runtime lineage: for every value and figure, the tables, columns, and row filters it was computed from. This uses a pandas-level tracer in the spirit of NBSafety \citep{macke2021nbsafety} and noWorkflow \citep{pimentel2017noworkflow}. (ii) \emph{Claim records}: each assertive sentence carries its type, the ids of the values and figures it cites, the precision at which it reports numbers, and an executable check (for example, \texttt{diff > 0 and p < 0.05}). (iii) \emph{Claim-to-claim edges} for synthesis claims. Because citing a computation does not show that the computation supports the claim, every claim's check must pass on $D$ against its cited values. Claims that fail are flagged and not trusted. A weak check can also pass too easily: \texttt{diff > 0} still passes when the claim says the effect \emph{doubled}. We therefore mutation-test every check by perturbing the claim's number, direction, or rank, and we require the check to fail on each mutant. Claims whose checks miss mutants are routed to the LLM path, as if they had no check.
+
+\textbf{Revision algorithm.} Given $\delta$, the method:
+(1) diffs $D$ against $D'$ at the column and row level;
+(2) re-executes only the computations downstream of the diff;
+(3) re-evaluates each affected claim's check and assigns \emph{keep}, \emph{update value}, or \emph{reverse};
+(4) asks the LLM to rewrite only the flagged sentences, given the old sentence, the old and new values, and the check result;
+(5) propagates flips to synthesis claims, which the LLM revises with the new evidence attached and which are flagged for review;
+(6) parses the numbers in each rewritten sentence and re-runs its check. If a check fails, the method retries once with Reflexion-style verbal feedback \citep{shinn2023reflexion}.
+The design is a justification-based truth maintenance system \citep{doyle1979tms} adapted to reports generated by LLM agents.
+
+\section{Baselines, ablations, and metrics}
+
+\textbf{Baselines.} All methods get the same report, changelog, claim list, sandbox, and budget, so differences come only from how each one finds the relevant evidence.
+\textbf{B0 No revision} (floor).
+\textbf{B1 Full rerun}: re-analyze $D'$ from scratch and rewrite the report.
+\textbf{B2 Self-critique}: critique the report given the changelog, then revise, in two variants: without tools, and as a ReAct agent with code execution \citep{yao2023react}. We document how Reflexion is adapted so that it uses only feedback the agent can observe.
+\textbf{B3 Retrieval-assisted revision} in the style of RARR \citep{gao2023rarr}: for each claim, retrieve the top-$k$ trace chunks (code and outputs), re-run them on $D'$, and revise.
+
+\textbf{Ablations} (RQ3). \emph{No links}: claim records and checks, but evidence must be found by retrieval. \emph{Shuffled links}: same degree distribution, random targets. \emph{Coarse links}: table-level instead of column- and row-level. \emph{No checks}: an LLM judges from the re-executed outputs whether each claim still holds. \emph{Re-execution only}: the frozen code is re-run on $D'$, and the LLM rewrites the whole report given the old and new outputs. This separates the benefit of re-running from the benefit of the links.
+
+\textbf{Metrics.}
+\begin{itemize}
+\item \emph{Revision recall}: the share of should-change claims that are changed correctly.
+\item \emph{Over-revision rate}: the share of should-keep claims whose content changed, whether a number, a direction, the strength of a hedge, or the claim's deletion. Paraphrase-only edits are reported separately as churn.
+\item \emph{Stale rate}: the share of should-change claims left unchanged.
+\item \emph{Unsupported-claim rate}: claims in $R'$ that fail their check on $D'$ or have no path to executed code. This is audited by humans on a sample.
+\item \emph{Edit locality}: sentence-level edit distance between $R$ and $R'$.
+\item \emph{Cost}: tokens, dollars, tool calls, and wall-clock time.
+\item \emph{Revision F1}.
+\item \emph{Check adequacy}: the share of claim mutants that a check rejects. This is our analog of a false-positive rate for verification.
+\item \emph{Rationale accuracy}: whether the rows and columns a revision cites match the ground-truth lineage of $\delta$.
+\end{itemize}
+Baselines produce free text, so their claims are aligned to the originals by an LLM aligner validated against a human-labeled subset. Stochastic methods are run with 3 seeds. We use one API model and one open-weight model served locally with vLLM at temperature 0. We report paired bootstrap CIs over instances, broken down by claim type and intervention type. The ``unnecessary revision'' noise floor is the churn between two independent full reruns on unchanged $D$. The pre-declared primary comparison is our method against each baseline on held-out revision recall and over-revision rate for executable claims. All other metrics are secondary.
+
+We will also categorize failures, such as stale values, missed propagation to dependent claims, over-revision, and numbers with no source in any executed output.
+
+\section{Multi-round corrections (RQ4)}
+
+Each held-out analysis receives a chain of three corrections drawn from different intervention types. We run three variants:
+\begin{itemize}
+\item \emph{Chains.} Corrections are applied one at a time, with a revision after each. The report after round $k$ is compared with the reference revision for the data after $k$ corrections. We report drift per round: stale, over-revised, and unsupported claims.
+\item \emph{Order.} The same three corrections are applied in a different order. The final reports should agree, so we report the share of claims on which they disagree.
+\item \emph{Round trip.} A correction is applied and then reverted. The report should return to the original, and any edits that remain measure residue.
+\end{itemize}
+We compare B1, B2 (ReAct), B3, our method, and the re-execution-only control, with 3 seeds each. Every round's ground truth comes from re-executing the reference analysis, so the only new human labels needed are for judgment claims. These variants are metamorphic tests: they need no extra annotation, yet they expose errors that a single round hides, such as a wrong revision becoming the ``truth'' for the next round.
+
+\section{Related work}
+
+\textbf{Data-science agents.} DataSciBench \citep{zhang2025datascibench}, InfiAgent-DABench \citep{hu2024dabench}, QRData \citep{liu2024qrdata}, BLADE \citep{gu2024blade}, and InsightBench \citep{sahu2025insightbench} score one-shot analyses. None of them asks how a finished report should change when its data does. BLADE and the many-analysts literature \citep{silberzahn2018many} show that analytic choices vary across runs, which motivates the rerun noise floor above.
+
+\textbf{Revision and self-correction.} ReAct \citep{yao2023react}, Reflexion \citep{shinn2023reflexion}, Self-Refine \citep{madaan2023selfrefine}, and CRITIC \citep{gou2024critic} revise outputs using feedback. Without an external signal, self-correction often fails \citep{huang2024cannot}, which is why our checks come from code execution.
+
+\textbf{Attribution.} RARR \citep{gao2023rarr} revises text to agree with retrieved evidence. AIS \citep{rashkin2023ais} and \citet{liu2023verifiability} show that a citation often does not support its claim. This is why our checks are executable.
+
+\textbf{Belief revision and knowledge updates.} Classical belief revision \citep{agm1985} and truth maintenance \citep{doyle1979tms} formalize minimal change. Recent LLM work studies belief revision \citep{wilie2024belief}, ripple effects of knowledge edits on their logical consequences \citep{cohen2024ripple}, and stale agent memories \citep{chao2026stale}. We study the analogous problem for conclusions computed from data.
+
+\textbf{Provenance.} Why- and where-provenance \citep{buneman2001why}, provenance semirings \citep{green2007semirings}, and notebook lineage \citep{pimentel2017noworkflow,macke2021nbsafety} track what data a result depends on. LEDGER \citep{kim2026ledger} and a recent survey \citep{wang2026traces} build claim-to-evidence trace graphs for \emph{auditing} agents. \textbf{Our gap:} no prior work tests, under controlled interventions, whether such links actually cause accurate and targeted revision.
+
+\section{Timeline}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.3cm}L@{}}
+\toprule
+\textbf{When} & \textbf{Milestone} & \textbf{Work} \\
+\midrule
+Sep 27 & Proposal (P0) & This document. \\
+Sep 28--Oct 4 & & Instrumented sandbox and claim schema; reproducibility filter over $\sim$40 DataSciBench prompts; intervention generator; pre-registered pilot labels. \\
+Oct 5--11 & Baseline & Runnable B0, B1, and B2 on the pilot, with a reproducible evidence bundle (frozen analyses, $\delta$ patches, labels, transcripts, metric scripts, cost logs). \\
+Oct 15 & Midterm report & Pilot results for the baselines. \\
+Oct 16--Nov 1 & & Dependency-graph method, B3, and ablations on the development split; scale the suite. \\
+Nov 5--10 & Evaluation freeze & Lock the held-out analyses, metrics, budgets, and prompts. \\
+Nov 11--22 & Artifact audit & Main comparison, ablations, and multi-round experiment on the held-out split; peer review and regression check. \\
+Dec 8/10 & Final & Report, code, and presentation. \\
+\bottomrule
+\end{tabularx}}
+
+\textbf{Compute budget.} Based on rough per-run token estimates, the full plan needs about 800M input and 100M output tokens. Development and pilot iteration run on an open-weight model served with vLLM on a university GPU, which takes tens of GPU-hours. The headline runs on one API model cost about \$1.4k at list price on Claude Sonnet~5 with prompt caching, or about half that on Claude Haiku~4.5; the Batch API halves the cost of the single-call methods. Code execution is negligible, at seconds per re-run. We will update these estimates from token counts measured on the pilot.
+
+\textbf{Risks and mitigations.}
+\begin{itemize}
+\item \emph{Few DataSciBench tasks are shaped like reports.} We add a report-writing step. If fewer than 30 analyses survive the filter, we draw the rest from QRData, BLADE, or InsightBench.
+\item \emph{Lineage may over-approximate.} Removing records touches every aggregate over those rows, so column-level lineage saves nothing there. Row-level lineage and the checks must carry the load. We report the impacted-set size for each intervention type.
+\item \emph{Reruns are nondeterministic.} We fix seeds and subtract the churn between two reruns on unchanged data.
+\item \emph{Judgment claims are subjective.} We use dual labeling with $\kappa$, report judgment claims separately, and do not let them drive the headline metric.
+\item \emph{The agent may not follow the claim schema.} We validate the schema and retry. Schema failures are reported as a cost of the method.
+\end{itemize}
+\textbf{Stretch goal.} \emph{Structured revision memory}: lessons from failed revisions stored as typed rules (for example, ``after removing records, re-check counts and CIs'') and reused across instances, compared with a Reflexion text buffer.
+
+Negative results, such as links failing to beat retrieval, will be reported with the same rigor.
+
+\textbf{Team roles} (tentative): Muhammad Islam: method, ablations, and metrics. Jenna Russell: sandbox, lineage, and intervention suite. Aditya Sarkar: ReAct/Reflexion baselines and the revision-memory stretch goal. Everyone labels judgment claims. We keep a per-member contribution log.
+
+\vspace{-2pt}
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+
+\bibitem[Alchourr{\'o}n et~al.(1985)]{agm1985}
+C.~E. Alchourr{\'o}n, P.~G{\"a}rdenfors, and D.~Makinson.
+\newblock On the logic of theory change: Partial meet contraction and revision functions.
+\newblock \emph{Journal of Symbolic Logic}, 50(2):510--530, 1985.
+
+\bibitem[Buneman et~al.(2001)]{buneman2001why}
+P.~Buneman, S.~Khanna, and W.-C. Tan.
+\newblock Why and where: A characterization of data provenance.
+\newblock In \emph{ICDT}, 2001.
+
+\bibitem[Chao et~al.(2026)]{chao2026stale}
+H.~Chao, Y.~Bai, R.~Sheng, T.~Li, and Y.~Sun.
+\newblock {STALE}: Can {LLM} agents know when their memories are no longer valid?
+\newblock arXiv:2605.06527, 2026.
+
+\bibitem[Cohen et~al.(2024)]{cohen2024ripple}
+R.~Cohen, E.~Biran, O.~Yoran, A.~Globerson, and M.~Geva.
+\newblock Evaluating the ripple effects of knowledge editing in language models.
+\newblock \emph{TACL}, 12, 2024.
+
+\bibitem[Doyle(1979)]{doyle1979tms}
+J.~Doyle.
+\newblock A truth maintenance system.
+\newblock \emph{Artificial Intelligence}, 12(3):231--272, 1979.
+
+\bibitem[Gao et~al.(2023)]{gao2023rarr}
+L.~Gao, Z.~Dai, P.~Pasupat, A.~Chen, A.~T. Chaganty, Y.~Fan, V.~Zhao, N.~Lao, H.~Lee, D.-C. Juan, and K.~Guu.
+\newblock {RARR}: Researching and revising what language models say, using language models.
+\newblock In \emph{ACL}, 2023.
+
+\bibitem[Gou et~al.(2024)]{gou2024critic}
+Z.~Gou, Z.~Shao, Y.~Gong, Y.~Shen, Y.~Yang, N.~Duan, and W.~Chen.
+\newblock {CRITIC}: Large language models can self-correct with tool-interactive critiquing.
+\newblock In \emph{ICLR}, 2024.
+
+\bibitem[Green et~al.(2007)]{green2007semirings}
+T.~J. Green, G.~Karvounarakis, and V.~Tannen.
+\newblock Provenance semirings.
+\newblock In \emph{PODS}, 2007.
+
+\bibitem[Gu et~al.(2024)]{gu2024blade}
+K.~Gu, R.~Shang, et~al.
+\newblock {BLADE}: Benchmarking language model agents for data-driven science.
+\newblock In \emph{Findings of EMNLP}, 2024.
+
+\bibitem[Hu et~al.(2024)]{hu2024dabench}
+X.~Hu et~al.
+\newblock {InfiAgent-DABench}: Evaluating agents on data analysis tasks.
+\newblock In \emph{ICML}, 2024.
+
+\bibitem[Huang et~al.(2024)]{huang2024cannot}
+J.~Huang, X.~Chen, S.~Mishra, H.~S. Zheng, A.~W. Yu, X.~Song, and D.~Zhou.
+\newblock Large language models cannot self-correct reasoning yet.
+\newblock In \emph{ICLR}, 2024.
+
+\bibitem[Kim et~al.(2026)]{kim2026ledger}
+D.~Kim, H.~Miao, and S.~Liu.
+\newblock {LEDGER}: Claim-to-evidence trace graphs for auditing {LLM} agents.
+\newblock arXiv:2608.18398, 2026.
+
+\bibitem[Liu et~al.(2023)]{liu2023verifiability}
+N.~F. Liu, T.~Zhang, and P.~Liang.
+\newblock Evaluating verifiability in generative search engines.
+\newblock In \emph{Findings of EMNLP}, 2023.
+
+\bibitem[Liu et~al.(2024)]{liu2024qrdata}
+X.~Liu, Z.~Wu, X.~Wu, P.~Lu, K.-W. Chang, and Y.~Feng.
+\newblock Are {LLMs} capable of data-based statistical and causal reasoning? {B}enchmarking advanced quantitative reasoning with data.
+\newblock In \emph{Findings of ACL}, 2024.
+
+\bibitem[Macke et~al.(2021)]{macke2021nbsafety}
+S.~Macke, H.~Gong, D.~J.-L. Lee, A.~Head, D.~Xin, and A.~Parameswaran.
+\newblock Fine-grained lineage for safer notebook interactions.
+\newblock \emph{PVLDB}, 14(6), 2021.
+
+\bibitem[Madaan et~al.(2023)]{madaan2023selfrefine}
+A.~Madaan et~al.
+\newblock Self-Refine: Iterative refinement with self-feedback.
+\newblock In \emph{NeurIPS}, 2023.
+
+\bibitem[Pimentel et~al.(2017)]{pimentel2017noworkflow}
+J.~F. Pimentel, L.~Murta, V.~Braganholo, and J.~Freire.
+\newblock {noWorkflow}: A tool for collecting, analyzing, and managing provenance from {Python} scripts.
+\newblock \emph{PVLDB}, 10(12), 2017.
+
+\bibitem[Rashkin et~al.(2023)]{rashkin2023ais}
+H.~Rashkin, V.~Nikolaev, M.~Lamm, L.~Aroyo, M.~Collins, D.~Das, S.~Petrov, G.~S. Tomar, I.~Turc, and D.~Reitter.
+\newblock Measuring attribution in natural language generation models.
+\newblock \emph{Computational Linguistics}, 49(4), 2023.
+
+\bibitem[Sahu et~al.(2025)]{sahu2025insightbench}
+G.~Sahu et~al.
+\newblock {InsightBench}: Evaluating business analytics agents through multi-step insight generation.
+\newblock In \emph{ICLR}, 2025.
+
+\bibitem[Shinn et~al.(2023)]{shinn2023reflexion}
+N.~Shinn, F.~Cassano, E.~Berman, A.~Gopinath, K.~Narasimhan, and S.~Yao.
+\newblock Reflexion: Language agents with verbal reinforcement learning.
+\newblock In \emph{NeurIPS}, 2023.
+
+\bibitem[Silberzahn et~al.(2018)]{silberzahn2018many}
+R.~Silberzahn, E.~L. Uhlmann, et~al.
+\newblock Many analysts, one data set: Making transparent how variations in analytic choices affect results.
+\newblock \emph{AMPPS}, 1(3):337--356, 2018.
+
+\bibitem[Wang et~al.(2026)]{wang2026traces}
+Y.~Wang et~al.
+\newblock From agent traces to trust: A survey of evidence tracing and execution provenance in {LLM} agents.
+\newblock arXiv:2606.04990, 2026.
+
+\bibitem[Wilie et~al.(2024)]{wilie2024belief}
+B.~Wilie, S.~Cahyawijaya, E.~Ishii, J.~He, and P.~Fung.
+\newblock Belief revision: The adaptability of large language models reasoning.
+\newblock In \emph{EMNLP}, 2024.
+
+\bibitem[Yao et~al.(2023)]{yao2023react}
+S.~Yao, J.~Zhao, D.~Yu, N.~Du, I.~Shafran, K.~Narasimhan, and Y.~Cao.
+\newblock {ReAct}: Synergizing reasoning and acting in language models.
+\newblock In \emph{ICLR}, 2023.
+
+\bibitem[Zhang et~al.(2025)]{zhang2025datascibench}
+D.~Zhang, S.~Zhoubian, M.~Cai, F.~Li, L.~Yang, W.~Wang, T.~Dong, Z.~Hu, J.~Tang, and Y.~Yue.
+\newblock {DataSciBench}: An {LLM} agent benchmark for data science.
+\newblock arXiv:2502.13897, 2025.
+
+\end{thebibliography}
+\end{document}

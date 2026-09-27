@@ -1,0 +1,79 @@
+"""Stage 2: generate candidate corrections, label them by re-running the reference analysis,
+and select a balanced set per task.
+
+Output layout under ``<run>/<task>/interventions/``:
+  <id>/intervention.json, <id>/data/ (corrected inputs), <id>/rerun/, <id>/gold.json
+  selected.json   ids chosen for revision experiments
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from claimrev.generators import candidates
+from claimrev.gold import gold_revision
+from claimrev.sandbox import Sandbox
+from claimrev.schema import GoldRevision, Intervention, InterventionOutcome, Report
+from claimrev.stages.analyze import rerun
+from claimrev.tables import TextTable
+from claimrev.tasks import TaskSpec
+
+QUOTA = {InterventionOutcome.NULL: 1, InterventionOutcome.NUMBERS_ONLY: 2, InterventionOutcome.FLIP: 3}
+
+
+def corrected_inputs(task: TaskSpec, intervention: Intervention, dest: Path) -> list[Path]:
+    dest.mkdir(parents=True, exist_ok=True)
+    out = []
+    for f in task.data_files():
+        target = dest / f.name
+        if f.name == intervention.file:
+            TextTable.read(f, task.header, task.columns).apply(intervention.patch).write(target)
+        else:
+            shutil.copy2(f, target)
+        out.append(target)
+    return out
+
+
+def label_candidate(task: TaskSpec, frozen: Path, intervention: Intervention, out: Path,
+                    sandbox: Sandbox) -> GoldRevision:
+    d = out / intervention.id
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "intervention.json").write_text(intervention.model_dump_json(indent=2))
+    inputs = corrected_inputs(task, intervention, d / "data")
+    new = rerun(frozen / "analysis.py", inputs, d / "rerun", sandbox)
+    report = Report.model_validate_json((frozen / "report.json").read_text())
+    old = json.loads((frozen / "results.json").read_text())
+    gold = gold_revision(task.id, intervention.id, report, old, new)
+    (d / "gold.json").write_text(gold.model_dump_json(indent=2))
+    return gold
+
+
+def run_interventions(task: TaskSpec, analysis_dir: Path, out: Path, sandbox: Sandbox,
+                      workers: int = 16, seed: int = 0) -> list[str]:
+    frozen = analysis_dir / "frozen"
+    patch_path = next(f for f in task.data_files() if f.name == task.patch_file)
+    table = TextTable.read(patch_path, task.header, task.columns)
+    cands = candidates(table, task.patch_file, frozen / "analysis.py", seed=seed)
+    with ThreadPoolExecutor(workers) as pool:
+        golds = list(pool.map(lambda c: label_candidate(task, frozen, c, out, sandbox), cands))
+    selected = select(golds)
+    (out / "selected.json").write_text(json.dumps(selected, indent=2))
+    (out / "summary.json").write_text(json.dumps({g.intervention_id: g.outcome for g in golds}, indent=2))
+    return selected
+
+
+def select(golds: list[GoldRevision]) -> list[str]:
+    """Up to QUOTA per outcome, preferring distinct generator families."""
+    chosen: list[str] = []
+    for outcome, k in QUOTA.items():
+        pool = [g.intervention_id for g in golds if g.outcome == outcome]
+        seen: set[str] = set()
+        for gid in sorted(pool, key=lambda g: (g.split("_")[0] in seen, g)):
+            if len([c for c in chosen if c in pool]) >= k:
+                break
+            chosen.append(gid)
+            seen.add(gid.split("_")[0])
+    return chosen

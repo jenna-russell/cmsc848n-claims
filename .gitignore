@@ -1,0 +1,7 @@
+external/
+runs/
+.venv*/
+__pycache__/
+*.pyc
+data/
+.pytest_cache/

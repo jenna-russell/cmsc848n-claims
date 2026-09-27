@@ -1,0 +1,82 @@
+"""Public copies of the datasets that pilot DataSciBench tasks expect.
+
+DataSciBench's own data bundle on Hugging Face is gated. The pilot tasks use
+public datasets, so we rebuild the input files each prompt names from their
+original public sources. Every builder is deterministic given the download.
+"""
+
+from __future__ import annotations
+
+import io
+import urllib.request
+from collections.abc import Callable
+from pathlib import Path
+
+import pandas as pd
+
+UCI = "https://archive.ics.uci.edu/ml/machine-learning-databases"
+PENGUINS = "https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata"
+PIMA = "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.data.csv"
+
+HEART_COLS = ["age", "sex", "cp", "trestbps", "chol", "fbs", "restecg", "thalach",
+              "exang", "oldpeak", "slope", "ca", "thal", "num"]
+ADULT_COLS = ["age", "workclass", "fnlwgt", "education", "education-num", "marital-status",
+              "occupation", "relationship", "race", "sex", "capital-gain", "capital-loss",
+              "hours-per-week", "native-country", "income"]
+PIMA_COLS = ["Pregnancies", "Glucose", "BloodPressure", "SkinThickness", "Insulin", "BMI",
+             "DiabetesPedigreeFunction", "Age", "Outcome"]
+
+
+def _get(url: str) -> bytes:
+    with urllib.request.urlopen(url, timeout=120) as resp:
+        return resp.read()
+
+
+def heart_disease(dest: Path) -> None:
+    """DataSciBench human_9: UCI Heart Disease (Cleveland), with a header row."""
+    df = pd.read_csv(io.BytesIO(_get(f"{UCI}/heart-disease/processed.cleveland.data")),
+                     header=None, names=HEART_COLS, na_values="?")
+    df.to_csv(dest / "heart_disease.csv", index=False)
+
+
+def penguins(dest: Path) -> None:
+    """DataSciBench human_11: Kaggle's penguins_lter.csv / penguins_size.csv layout."""
+    (dest / "penguins_lter.csv").write_bytes(_get(f"{PENGUINS}/penguins_raw.csv"))
+    size = pd.read_csv(io.BytesIO(_get(f"{PENGUINS}/penguins.csv")))
+    size = size.rename(columns={"bill_length_mm": "culmen_length_mm", "bill_depth_mm": "culmen_depth_mm"})
+    size["sex"] = size["sex"].str.upper()
+    size.drop(columns=["year"]).to_csv(dest / "penguins_size.csv", index=False)
+
+
+def adult(dest: Path) -> None:
+    """DataSciBench human_12: UCI Adult, raw files as named in the prompt."""
+    (dest / "adult.data").write_bytes(_get(f"{UCI}/adult/adult.data"))
+    (dest / "adult.test").write_bytes(_get(f"{UCI}/adult/adult.test"))
+
+
+def pima(dest: Path) -> None:
+    """DataSciBench csv_excel_32: Pima Indians Diabetes with the prompt's column names."""
+    df = pd.read_csv(io.BytesIO(_get(PIMA)), header=None, names=PIMA_COLS)
+    df.to_csv(dest / "PimaIndiansdiabetes.csv", index=False)
+
+
+def credit_default(dest: Path) -> None:
+    """DataSciBench human_141: UCI Default of Credit Card Clients (xls)."""
+    (dest / "default of credit card clients.xls").write_bytes(
+        _get(f"{UCI}/00350/default%20of%20credit%20card%20clients.xls"))
+
+
+BUILDERS: dict[str, Callable[[Path], None]] = {
+    "heart_disease": heart_disease,
+    "penguins": penguins,
+    "adult": adult,
+    "pima": pima,
+    "credit_default": credit_default,
+}
+
+
+def build(source: str, dest: Path) -> list[Path]:
+    dest.mkdir(parents=True, exist_ok=True)
+    if not any(dest.iterdir()):
+        BUILDERS[source](dest)
+    return sorted(p for p in dest.iterdir() if p.is_file())

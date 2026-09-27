@@ -1,0 +1,113 @@
+"""Command line: claimrev {analyze,intervene,revise,score} --run NAME ...
+
+Run layout: runs/<run>/<task>/{analysis,interventions,revisions/<method>/<intervention>}/
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import TypeVar
+
+from claimrev.paths import RUNS_DIR
+from claimrev.sandbox import Sandbox
+from claimrev.schema import GoldRevision
+from claimrev.score import score, summarize
+from claimrev.stages.analyze import run_analysis
+from claimrev.stages.intervene import run_interventions
+from claimrev.stages.revise import RevisionRecord, run_revision
+from claimrev.tasks import TaskSpec, load_tasks
+
+T = TypeVar("T")
+R = TypeVar("R")
+
+
+def slug(method: str) -> str:
+    return re.sub(r"[^A-Za-z0-9.+-]+", "_", method.split("@")[0])
+
+
+def pmap(fn: Callable[[T], R], items: list[T], workers: int) -> list[R]:
+    with ThreadPoolExecutor(max(1, workers)) as pool:
+        return list(pool.map(fn, items))
+
+
+def cmd_analyze(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
+    def one(task: TaskSpec) -> str:
+        rec = run_analysis(task, args.agent, args.run_dir / task.id / "analysis", sandbox, seed=args.seed)
+        v = rec.validation
+        return (f"{task.id:10s} usable={rec.usable} reproducible={v.reproducible} claims={len(v.valid_claims)} "
+                f"checkable={rec.n_checkable} dropped={len(v.dropped)} turns={rec.agent.usage.turns} "
+                f"tokens={rec.agent.usage.input_tokens}/{rec.agent.usage.output_tokens} err={v.error}")
+    print("\n".join(pmap(one, tasks, args.workers)))
+
+
+def cmd_intervene(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
+    for task in tasks:
+        frozen = args.run_dir / task.id / "analysis"
+        if not (frozen / "frozen" / "report.json").exists():
+            print(f"{task.id}: no frozen analysis, skipped")
+            continue
+        out = args.run_dir / task.id / "interventions"
+        selected = run_interventions(task, frozen, out, sandbox)
+        summary = json.loads((out / "summary.json").read_text())
+        counts = {k: list(summary.values()).count(k) for k in sorted(set(summary.values()))}
+        print(f"{task.id:10s} candidates={len(summary)} outcomes={counts} selected={selected}")
+
+
+def cmd_revise(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
+    jobs = [(t, i, m) for t in tasks for i in _selected(args.run_dir, t) for m in args.method]
+
+    def one(job: tuple[TaskSpec, str, str]) -> str:
+        task, iid, method = job
+        base = args.run_dir / task.id
+        rec = run_revision(task, base / "analysis" / "frozen", base / "interventions" / iid, method,
+                           base / "revisions" / slug(method) / iid, seed=args.seed)
+        return f"{task.id:10s} {iid:32s} {slug(method):28s} ok={rec.ok} err={(rec.error or '')[:80]}"
+    print("\n".join(pmap(one, jobs, args.workers)))
+
+
+def cmd_score(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
+    by_method: dict[str, list] = {}
+    for task in tasks:
+        base = args.run_dir / task.id
+        for rec_path in sorted((base / "revisions").glob("*/*/record.json")):
+            rec = RevisionRecord.model_validate_json(rec_path.read_text())
+            gold = GoldRevision.model_validate_json((base / "interventions" / rec.intervention_id / "gold.json").read_text())
+            by_method.setdefault(rec.method, []).append((score(gold, rec.revised), rec.usage))
+    print(f"{'method':40s} {'inst':>4s} {'claims':>6s} {'recall':>7s} {'over':>6s} {'stale':>6s} {'acc':>6s} {'out_tok':>8s}")
+    for method, rows in sorted(by_method.items()):
+        s = summarize([r[0] for r in rows])
+        f = lambda x: f"{x:.2f}" if x is not None else "  -"  # noqa: E731
+        out_tok = sum(r[1].output_tokens for r in rows)
+        print(f"{slug(method):40s} {s.n_instances:4d} {s.n_claims:6d} {f(s.revision_recall):>7s} "
+              f"{f(s.over_revision_rate):>6s} {f(s.stale_rate):>6s} {f(s.accuracy):>6s} {out_tok:8d}")
+
+
+def _selected(run_dir: Path, task: TaskSpec) -> list[str]:
+    path = run_dir / task.id / "interventions" / "selected.json"
+    return json.loads(path.read_text()) if path.exists() else []
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(prog="claimrev")
+    p.add_argument("command", choices=["analyze", "intervene", "revise", "score"])
+    p.add_argument("--run", required=True, help="run name under runs/")
+    p.add_argument("--tasks", default="", help="comma-separated task ids (default: all pilot tasks)")
+    p.add_argument("--agent", default="react:qwen3.8-27b@http://localhost:8000/v1")
+    p.add_argument("--method", action="append", default=[], help="revision method spec (repeatable)")
+    p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--seed", type=int, default=0)
+    args = p.parse_args()
+    args.run_dir = RUNS_DIR / args.run
+    wanted = set(filter(None, args.tasks.split(",")))
+    tasks = [t for t in load_tasks() if not wanted or t.id in wanted]
+    commands = {"analyze": cmd_analyze, "intervene": cmd_intervene, "revise": cmd_revise, "score": cmd_score}
+    commands[args.command](args, tasks, Sandbox())
+
+
+if __name__ == "__main__":
+    main()

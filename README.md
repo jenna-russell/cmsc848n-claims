@@ -1,0 +1,97 @@
+# Claims That Survive Evidence Interventions
+
+CMSC 848N (Fall 2026) course project — Muhammad Islam, Jenna Russell, Aditya Sarkar.
+
+When a data-analysis agent's input data is corrected, which sentences in its report should change, and
+which should stay? This repo builds a suite of controlled data corrections over DataSciBench analyses and
+compares ways for an agent to revise its report. The proposal is in [`proposal/`](proposal/proposal.pdf).
+
+## Pipeline
+
+```
+analyze    agent does the DataSciBench task + writes analysis.py, results.json, report.json
+           -> we re-run analysis.py twice in a fresh, network-isolated dir; keep claims whose
+              template renders and whose check is true; freeze code/results/report
+intervene  generate candidate corrections (drop records, dedup a segment, drop extremes, unit fixes,
+           relabels, null edits to unused columns), apply each as a line-level patch, re-run the frozen
+           analysis, and label every claim automatically (keep / update / reverse);
+           select a balanced set per task (1 null, 2 numbers-only, 3 flips)
+revise     run revision methods on each selected correction
+score      claim-level recall, over-revision, stale rate, accuracy, tokens
+```
+
+A claim is a sentence template over `results.json` plus an executable check, e.g.
+
+```json
+{"id": "C2", "type": "significance",
+ "template": "The difference is significant (Welch t-test, p = {chol_ttest_p:.3f}).",
+ "cites": ["chol_ttest_p"], "check": "r['chol_ttest_p'] < 0.05"}
+```
+
+Gold labels: check false on corrected data → `reverse`; rendered sentence changes → `update`; else `keep`.
+Judgment claims are `keep` if everything they cite is kept, otherwise `pending` (needs a human label).
+
+**Important design note (gold vs. what methods see).** Templates and checks define the gold standard and
+are hidden from revision methods. Methods see only the rendered report, the changelog, and (for tool-using
+methods) the original `analysis.py`, `results.json`, and input files. Our dependency-graph method must
+therefore build its own claim→result links; if it reused the gold templates it would be scored against
+itself. Before the evaluation freeze, a human should verify each gold template and check.
+
+## Setup
+
+```bash
+uv sync                                   # harness + analysis sandbox (pandas<3, scipy, sklearn, ...)
+git clone --depth 1 https://github.com/THUDM/DataSciBench external/DataSciBench   # prompts only
+uv run pytest -q
+```
+
+Local models are served with vLLM in a separate venv (vLLM pins its own torch). On CUDA 12.x drivers,
+install the cu129 wheel:
+
+```bash
+uv venv --python 3.12 .venv-vllm
+VIRTUAL_ENV=.venv-vllm uv pip install --torch-backend=cu129 \
+  "vllm @ https://github.com/vllm-project/vllm/releases/download/v0.30.0/vllm-0.30.0+cu129-cp38-abi3-manylinux_2_28_x86_64.whl" ninja
+scripts/serve_vllm.sh qwen3.8-27b 0 8000      # preset, GPU list, port
+scripts/serve_vllm.sh gpt-oss-20b 1 8001
+```
+
+Input data is rebuilt from public sources on first use (`claimrev/data_sources.py`); DataSciBench's own
+data bundle on Hugging Face is gated and not needed for the pilot.
+
+## Running
+
+```bash
+uv run claimrev analyze   --run pilot --agent react:qwen3.8-27b@http://localhost:8000/v1
+uv run claimrev intervene --run pilot
+uv run claimrev revise    --run pilot --method none \
+    --method critique:qwen3.8-27b@http://localhost:8000/v1 \
+    --method agent:react:qwen3.8-27b@http://localhost:8000/v1 \
+    --method rerun:react:qwen3.8-27b@http://localhost:8000/v1
+uv run claimrev score     --run pilot
+```
+
+Outputs go to `runs/<run>/<task>/` (set `CLAIMREV_RUNS` to move them).
+
+### Agents
+
+| Spec | Agent |
+|---|---|
+| `react:<model>@<url>` | our minimal ReAct loop over a local vLLM server (list/read/write files, run Python in the sandbox) |
+| `claude:<model>` | Claude Code CLI (`claude -p`), e.g. `claude:sonnet` — uses your subscription |
+| `codex:<model>[:<effort>]` | Codex CLI (`codex exec`), user config ignored for reproducibility |
+| `codex-local:<model>@<url>` | Codex CLI scaffold driving a local vLLM model |
+
+Scaffold × model combinations (our loop vs. Codex, each with a local or frontier model) separate the effect
+of the agent harness from the effect of the model. CLI agents cannot be network-isolated, so their
+`analysis.py` is always re-executed in the isolated sandbox before anything is frozen.
+
+## Status
+
+- [x] Sandbox, safe check evaluator, line-level data patching, gold labeling, scoring (unit-tested)
+- [x] Pilot tasks: heart (human_9), penguins (human_11), adult (human_12), pima (csv_excel_32)
+- [x] Baselines: B0 `none`, B1 `rerun`, B2a `critique`, B2b `agent`
+- [ ] B3 retrieval-assisted revision; claim aligner for free-text reports
+- [ ] Dependency-graph method and ablations
+- [ ] Human verification of gold templates/checks; judgment-claim labels
+- [ ] More tasks (request access to the gated DataSciBench data on Hugging Face)

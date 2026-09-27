@@ -1,0 +1,50 @@
+[
+  {
+    "id": "heart",
+    "datascibench_id": "human_9",
+    "data_source": "heart_disease",
+    "patch_file": "heart_disease.csv",
+    "header": true,
+    "columns": null
+  },
+  {
+    "id": "penguins",
+    "datascibench_id": "human_11",
+    "data_source": "penguins",
+    "patch_file": "penguins_size.csv",
+    "header": true,
+    "columns": null
+  },
+  {
+    "id": "adult",
+    "datascibench_id": "human_12",
+    "data_source": "adult",
+    "patch_file": "adult.data",
+    "header": false,
+    "columns": [
+      "age",
+      "workclass",
+      "fnlwgt",
+      "education",
+      "education-num",
+      "marital-status",
+      "occupation",
+      "relationship",
+      "race",
+      "sex",
+      "capital-gain",
+      "capital-loss",
+      "hours-per-week",
+      "native-country",
+      "income"
+    ]
+  },
+  {
+    "id": "pima",
+    "datascibench_id": "csv_excel_32",
+    "data_source": "pima",
+    "patch_file": "PimaIndiansdiabetes.csv",
+    "header": true,
+    "columns": null
+  }
+]

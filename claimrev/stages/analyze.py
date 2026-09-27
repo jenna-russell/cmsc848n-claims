@@ -1,0 +1,152 @@
+"""Stage 1: an agent performs the original analysis; we freeze and validate it.
+
+Output layout under ``<run>/<task>/analysis/``:
+  work/          the agent's working directory
+  frozen/        analysis.py, results.json (from our re-run), report.json (valid claims only)
+  record.json    AnalysisRecord (agent usage, validation)
+  transcript.*   the agent's transcript
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+from pydantic import BaseModel, ValidationError
+
+from claimrev.agents import AgentResult, make_agent
+from claimrev.checks import CheckSyntaxError, check_keys, evaluate_check, render, template_keys
+from claimrev.paths import PROMPTS_DIR
+from claimrev.sandbox import Sandbox, fresh_copy
+from claimrev.schema import Claim, ClaimType, Report, Results
+from claimrev.tasks import TaskSpec
+
+MIN_CHECKABLE_CLAIMS = 3
+
+
+class ClaimIssue(BaseModel):
+    claim_id: str
+    reason: str
+
+
+class AnalysisValidation(BaseModel):
+    ran: bool
+    reproducible: bool
+    matches_agent_results: bool
+    valid_claims: list[str]
+    dropped: list[ClaimIssue]
+    error: str | None = None
+
+    @property
+    def ok(self) -> bool:
+        return self.ran and self.reproducible and self.error is None
+
+
+class AnalysisRecord(BaseModel):
+    task_id: str
+    agent: AgentResult
+    validation: AnalysisValidation
+    n_checkable: int
+
+    @property
+    def usable(self) -> bool:
+        return self.validation.ok and self.n_checkable >= MIN_CHECKABLE_CLAIMS
+
+
+def instructions(task: TaskSpec, files: list[Path]) -> str:
+    template = (PROMPTS_DIR / "analysis_contract.md").read_text()
+    listing = "\n".join(f"- `{f.name}`" for f in files)
+    return template.format(task_prompt=task.prompt, input_files=listing)
+
+
+def run_analysis(task: TaskSpec, agent_spec: str, out: Path, sandbox: Sandbox, seed: int = 0) -> AnalysisRecord:
+    files = task.data_files()
+    work = fresh_copy({f.name: f for f in files}, out / "work")
+    agent = make_agent(agent_spec, transcript_path=out / "transcript.jsonl", seed=seed)
+    result = agent.run(instructions(task, files), work)
+    validation, report, results = validate(work, files, out / "rerun", sandbox)
+    record = AnalysisRecord(task_id=task.id, agent=result, validation=validation,
+                            n_checkable=sum(1 for c in report.claims if c.check) if report else 0)
+    if report is not None and results is not None:
+        _freeze(work, out / "frozen", report, results)
+    (out / "record.json").write_text(record.model_dump_json(indent=2))
+    return record
+
+
+def validate(work: Path, inputs: list[Path], scratch: Path, sandbox: Sandbox
+             ) -> tuple[AnalysisValidation, Report | None, Results | None]:
+    def fail(msg: str) -> tuple[AnalysisValidation, None, None]:
+        return AnalysisValidation(ran=False, reproducible=False, matches_agent_results=False,
+                                  valid_claims=[], dropped=[], error=msg), None, None
+
+    if not (work / "analysis.py").is_file():
+        return fail("analysis.py missing")
+    try:
+        report = Report.model_validate_json((work / "report.json").read_text())
+    except (FileNotFoundError, ValidationError, json.JSONDecodeError) as e:
+        return fail(f"report.json invalid: {e}"[:2000])
+    reruns = [rerun(work / "analysis.py", inputs, scratch / f"run{i}", sandbox) for i in (1, 2)]
+    if any(r is None for r in reruns):
+        return fail("analysis.py failed or wrote no results.json on re-run")
+    results = reruns[0]
+    agent_results = _load_json(work / "results.json")
+    kept, dropped = [], []
+    for claim in report.claims:
+        reason = claim_issue(claim, results, {c.id for c in report.claims})
+        (dropped.append(ClaimIssue(claim_id=claim.id, reason=reason)) if reason else kept.append(claim))
+    validation = AnalysisValidation(ran=True, reproducible=reruns[0] == reruns[1],
+                                    matches_agent_results=agent_results == results,
+                                    valid_claims=[c.id for c in kept], dropped=dropped)
+    return validation, Report(title=report.title, claims=kept), results
+
+
+def rerun(script: Path, inputs: list[Path], dest: Path, sandbox: Sandbox) -> Results | None:
+    """Run a frozen analysis on ``inputs`` in a fresh directory; return its results.json."""
+    fresh_copy({**{f.name: f for f in inputs}, "analysis.py": script}, dest)
+    exec_result = sandbox.run_script(dest)
+    (dest / "_exec.json").write_text(exec_result.model_dump_json(indent=2))
+    if not exec_result.ok:
+        return None
+    return _load_json(dest / "results.json")
+
+
+def claim_issue(claim: Claim, results: Results, claim_ids: set[str]) -> str | None:
+    try:
+        render(claim.template, results)
+    except (KeyError, ValueError, IndexError, TypeError) as e:
+        return f"template does not render: {type(e).__name__}: {e}"
+    if claim.type == ClaimType.JUDGMENT:
+        missing = [c for c in claim.cites if c not in claim_ids]
+        return f"judgment cites unknown claims {missing}" if missing or not claim.cites else None
+    if claim.check is None:
+        return None if claim.type == ClaimType.NUMERIC else "non-numeric claim without a check"
+    try:
+        unknown = check_keys(claim.check) - results.keys()
+    except (CheckSyntaxError, SyntaxError) as e:
+        return f"check does not parse: {e}"
+    if unknown:
+        return f"check uses unknown keys {sorted(unknown)}"
+    outcome = evaluate_check(claim.check, results)
+    if outcome.passed is not True:
+        return f"check is not true on the original data ({outcome.error or 'False'})"
+    if not (template_keys(claim.template) | check_keys(claim.check)):
+        return "claim cites no results"
+    return None
+
+
+def _load_json(path: Path) -> Results | None:
+    try:
+        data = json.loads(path.read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _freeze(work: Path, dest: Path, report: Report, results: Results) -> None:
+    if dest.exists():
+        shutil.rmtree(dest)
+    dest.mkdir(parents=True)
+    shutil.copy2(work / "analysis.py", dest / "analysis.py")
+    (dest / "results.json").write_text(json.dumps(results, indent=2))
+    (dest / "report.json").write_text(report.model_dump_json(indent=2))

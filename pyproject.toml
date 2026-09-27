@@ -1,0 +1,29 @@
+[project]
+name = "claimrev"
+version = "0.1.0"
+description = "Claims that survive evidence interventions: revising data-analysis reports after data corrections"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pydantic>=2.7",
+    "pandas>=2.2,<3",
+    "numpy>=1.26",
+    "scipy>=1.13",
+    "statsmodels>=0.14",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.8",
+    "seaborn>=0.13",
+    "openpyxl>=3.1",
+    "xlrd>=2.0",
+    "openai>=1.40",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[project.scripts]
+claimrev = "claimrev.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

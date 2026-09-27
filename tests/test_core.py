@@ -1,0 +1,70 @@
+from pathlib import Path
+
+import pytest
+
+from claimrev.checks import CheckSyntaxError, check_keys, evaluate_check, parse_check, render
+from claimrev.gold import gold_revision
+from claimrev.schema import (Claim, ClaimType, InterventionOutcome, RemoveRows, Report, RevisedReport,
+                             RevisionLabel, SetValues)
+from claimrev.score import numbers_match, score
+from claimrev.tables import TextTable
+
+
+def test_check_evaluates_and_lists_keys():
+    r = {"a": 2.0, "b": 1.0, "p": 0.01, "top": "x"}
+    assert evaluate_check("r['a'] > r['b'] and r['p'] < 0.05", r).passed is True
+    assert evaluate_check("r['top'] == 'y'", r).passed is False
+    assert check_keys("abs(r['a'] - r['b']) > 0.5") == {"a", "b"}
+    assert evaluate_check("r['missing'] > 0", r).passed is None
+
+
+@pytest.mark.parametrize("expr", ["__import__('os')", "r.keys()", "open('x')", "[x for x in r]", "lambda: 1"])
+def test_check_rejects_code(expr):
+    with pytest.raises((CheckSyntaxError, SyntaxError)):
+        parse_check(expr)
+
+
+def test_table_patch_is_line_local(tmp_path: Path):
+    src = tmp_path / "t.csv"
+    src.write_text("a,b\n1, x\n2, y\n3, z\n")
+    t = TextTable.read(src, header=True)
+    t.apply(SetValues(column="b", rows=[1], values=["q"])).apply(RemoveRows(rows=[0])).write(tmp_path / "o.csv")
+    assert (tmp_path / "o.csv").read_text() == "a,b\n2, q\n3, z\n"
+
+
+def _report() -> Report:
+    return Report(title="t", claims=[
+        Claim(id="C1", type=ClaimType.COMPARISON, template="A ({a:.1f}) beats B ({b:.1f}).",
+              cites=["a", "b"], check="r['a'] > r['b']"),
+        Claim(id="C2", type=ClaimType.NUMERIC, template="There are {n} rows.", cites=["n"]),
+        Claim(id="C3", type=ClaimType.NUMERIC, template="Site count is {k}.", cites=["k"]),
+        Claim(id="C4", type=ClaimType.JUDGMENT, template="Use A.", cites=["C1"]),
+    ])
+
+
+def test_gold_labels():
+    old = {"a": 2.0, "b": 1.0, "n": 10, "k": 3}
+    gold = gold_revision("t", "i", _report(), old, {"a": 0.5, "b": 1.0, "n": 9, "k": 3})
+    labels = {l.claim_id: (l.label, l.source) for l in gold.labels}
+    assert gold.outcome == InterventionOutcome.FLIP
+    assert labels == {"C1": (RevisionLabel.REVERSE, "auto"), "C2": (RevisionLabel.UPDATE, "auto"),
+                      "C3": (RevisionLabel.KEEP, "auto"), "C4": (None, "pending")}
+    assert gold_revision("t", "i", _report(), old, dict(old)).outcome == InterventionOutcome.NULL
+
+
+def test_numbers_match_uses_gold_rounding():
+    assert numbers_match("mean 249.8 vs 243.0", "now 249.83 versus 243.04")
+    assert not numbers_match("mean 249.8 vs 243.0", "now 251.1 versus 243.0")
+
+
+def test_score_counts_over_revision_and_stale():
+    old = {"a": 2.0, "b": 1.0, "n": 10, "k": 3}
+    gold = gold_revision("t", "i", _report(), old, {"a": 2.5, "b": 1.0, "n": 9, "k": 3})
+    pred = RevisedReport(revisions=[
+        {"claim_id": "C1", "label": "update", "new_text": render(_report().claims[0].template, {"a": 2.5, "b": 1.0})},
+        {"claim_id": "C2", "label": "keep", "new_text": "There are 10 rows."},
+        {"claim_id": "C3", "label": "update", "new_text": "Site count is 4."},
+    ])
+    s = score(gold, pred)
+    by = {c.claim_id: c.correct for c in s.claims}
+    assert by == {"C1": True, "C2": False, "C3": False}

@@ -1,0 +1,62 @@
+"""Line-level editing of delimited text tables.
+
+Interventions must change only the records they target, so the corrected file
+is byte-identical to the original except for removed or edited lines.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+from dataclasses import dataclass, replace
+from pathlib import Path
+
+import pandas as pd
+
+from claimrev.schema import Patch, RemoveRows, SetValues
+
+
+@dataclass(frozen=True)
+class TextTable:
+    header: str | None
+    rows: tuple[str, ...]
+    trailer: tuple[str, ...]
+    columns: tuple[str, ...]
+
+    @classmethod
+    def read(cls, path: Path, header: bool, columns: list[str] | None = None) -> TextTable:
+        lines = path.read_text().splitlines()
+        head = lines[0] if header else None
+        body = lines[1:] if header else lines
+        n = len(body)
+        while n and not body[n - 1].strip():
+            n -= 1
+        names = columns or next(csv.reader([head or ""], skipinitialspace=True))
+        return cls(head, tuple(body[:n]), tuple(body[n:]), tuple(names))
+
+    def frame(self) -> pd.DataFrame:
+        """Parsed view; the index is the row id that patches refer to."""
+        return pd.read_csv(io.StringIO("\n".join(self.rows)), header=None, names=list(self.columns),
+                           skipinitialspace=True, na_values=["?"])
+
+    def apply(self, patch: Patch) -> TextTable:
+        if isinstance(patch, RemoveRows):
+            drop = set(patch.rows)
+            return replace(self, rows=tuple(r for i, r in enumerate(self.rows) if i not in drop))
+        return replace(self, rows=self._set_values(patch))
+
+    def _set_values(self, patch: SetValues) -> tuple[str, ...]:
+        col = self.columns.index(patch.column)
+        rows = list(self.rows)
+        for i, value in zip(patch.rows, patch.values, strict=True):
+            fields = next(csv.reader([rows[i]]))
+            lead = fields[col][: len(fields[col]) - len(fields[col].lstrip())]
+            fields[col] = lead + ("" if value is None else str(value))
+            buf = io.StringIO()
+            csv.writer(buf, lineterminator="").writerow(fields)
+            rows[i] = buf.getvalue()
+        return tuple(rows)
+
+    def write(self, path: Path) -> None:
+        lines = ([self.header] if self.header is not None else []) + list(self.rows) + list(self.trailer)
+        path.write_text("\n".join(lines) + "\n")
