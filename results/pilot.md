@@ -17,7 +17,7 @@ Status: in progress. Numbers below are from a pilot on the development split; th
 
 | Reviser / method | Recall (should-change revised correctly) | Over-revision | Churn | Stale | Label acc. | Accuracy | Output tokens |
 |---|---|---|---|---|---|---|---|
-| Codex gpt-6-luna, B2b agent | 0.98 | 0.00 | 0.00 | 0.00 | 0.96 | 0.99 | 52k |
+| Codex gpt-6-luna, B2b agent | 0.99 | 0.00 | 0.00 | 0.00 | 0.97 | 0.99 | 52k |
 | gpt-oss-20b, B2b agent | 0.65 | 0.02 | 0.04 | 0.33 | 0.73 | 0.77 | 239k |
 | gpt-oss-20b, B2a critique | 0.14 | 0.13 | 0.00 | 0.31 | 0.56 | 0.53 | 65k |
 | gpt-oss-20b, B1 rerun | 0.28 | 0.48 | 0.11 | 0.24 | 0.51 | 0.37 | 256k |
