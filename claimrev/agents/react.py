@@ -152,22 +152,23 @@ class ReActAgent:
     def _complete(self, client: OpenAI, messages: list[dict[str, Any]], attempts: int = 3) -> Any:
         """One model call. Server errors (e.g. a malformed gpt-oss tool call) are retried with a new seed; when the
         context is nearly full, the output budget shrinks to what fits (ContextFull if too little is left)."""
-        max_tokens = self.max_tokens
-        for attempt in range(attempts + 1):
+        max_tokens, server_errors = self.max_tokens, 0
+        while True:
             try:
                 return client.chat.completions.create(
                     model=self.model, messages=messages, tools=TOOLS, temperature=self.temperature,
-                    max_tokens=max_tokens, seed=self.seed + attempt, extra_body=self.extra_body)
+                    max_tokens=max_tokens, seed=self.seed + server_errors, extra_body=self.extra_body)
             except BadRequestError as e:
                 limits = CONTEXT_ERROR.search(str(e))
                 if not limits:
                     raise
                 room = int(limits["ctx"]) - int(limits["prompt"]) - 64
-                if room < MIN_OUTPUT_TOKENS:
+                if room < MIN_OUTPUT_TOKENS or room >= max_tokens:
                     raise ContextFull(f"context full: {limits['prompt']} prompt tokens of {limits['ctx']}") from e
                 max_tokens = room
             except (InternalServerError, APIConnectionError, APITimeoutError):
-                if attempt >= attempts - 1:
+                server_errors += 1
+                if server_errors >= attempts:
                     raise
 
     def _save(self, messages: list[dict[str, Any]]) -> None:
