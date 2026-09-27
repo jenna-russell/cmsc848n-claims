@@ -7,6 +7,8 @@ Method specs:
   rerun:<agent-spec>       B1: redo the analysis from scratch on corrected inputs, then revise
   notrace:<agent-spec>     tool-using agent with original and corrected inputs but no analysis code or outputs:
                            it must reconstruct how each claim was computed
+  retrieve:<model>@<url>   B3: re-run the analysis on corrected inputs, retrieve per-claim evidence (outputs +
+                           code lines), then one LLM call revises the report
 """
 
 from __future__ import annotations
@@ -23,7 +25,9 @@ from claimrev.agents import Usage, make_agent
 from claimrev.agents.react import SAMPLING
 from claimrev.checks import render
 from claimrev.paths import PROMPTS_DIR
-from claimrev.sandbox import make_readonly, remove_tree
+from claimrev.retrieval import retrieve
+from claimrev.sandbox import Sandbox, make_readonly, remove_tree
+from claimrev.stages.analyze import rerun
 from claimrev.schema import ClaimRevision, Intervention, Report, RevisedReport, RevisionLabel
 from claimrev.tasks import TaskSpec
 
@@ -49,6 +53,15 @@ NO_TRACE = """## Materials in the current directory
 The code that produced the report is not available. Work out how each claim's numbers were computed from
 the original data (reproduce them), then recompute them on the corrected data. You may write and run
 Python scripts."""
+
+EVIDENCE = """## Evidence
+
+The original analysis was re-run on the corrected data. For each claim, these are the analysis outputs
+that look most relevant (value before -> after the correction) and the code lines that compute them:
+
+{evidence}
+
+You cannot run code. Revise using this evidence and reply with the JSON object only (no file)."""
 
 RERUN = """## Materials in the current directory
 
@@ -91,6 +104,18 @@ def run_revision(task: TaskSpec, frozen: Path, idir: Path, method: str, out: Pat
         record = RevisionRecord(**base, ok=True, revised=RevisedReport(revisions=keep), usage=Usage())
     elif kind == "critique":
         record = _critique(base, spec, _prompt(text, intervention, NO_TOOLS), seed)
+    elif kind == "retrieve":
+        new = rerun(frozen / "analysis.py", sorted((idir / "data").iterdir()), out / "rerun", Sandbox())
+        code = (frozen / "analysis.py").read_text()
+        blocks = []
+        for c in report.claims:
+            sentence = render(c.template, results)
+            ev = retrieve(sentence, results, new, code)
+            lines = [f"  - {e.key}: {e.old!r} -> {e.new!r}" + (f"   (code: {' | '.join(e.code)})" if e.code else "")
+                     for e in ev] or ["  - (no matching outputs found)"]
+            blocks.append(f"{c.id}: {sentence}\n" + "\n".join(lines))
+        section = EVIDENCE.format(evidence="\n\n".join(blocks))
+        record = _critique(base, spec, _prompt(text, intervention, section), seed)
     elif kind in ("agent", "rerun", "notrace"):
         section = {"agent": WITH_TOOLS, "notrace": NO_TRACE, "rerun": RERUN.format(task_prompt=task.prompt)}[kind]
         work = _workdir(task, frozen, idir, out / "work", with_inputs=kind != "rerun", with_trace=kind == "agent")

@@ -40,7 +40,7 @@ class RevisionScore(BaseModel):
         return [c for c in self.claims if c.gold == RevisionLabel.KEEP]
 
 
-def _numbers(text: str) -> list[tuple[float, int]]:
+def numbers_in(text: str) -> list[tuple[float, int]]:
     """(value, decimals) for every number in the text; scientific notation is exact (no rounding slack)."""
     out = []
     for m in NUMBER.findall(text):
@@ -53,10 +53,10 @@ def _numbers(text: str) -> list[tuple[float, int]]:
 
 def numbers_match(gold_text: str, pred_text: str) -> bool:
     """Every number in the gold sentence appears in the prediction, within one unit of the gold's last digit."""
-    pred = [v for v, _ in _numbers(pred_text)]
+    pred = [v for v, _ in numbers_in(pred_text)]
     def tol(d: int) -> float:  # decimals may differ by one rounding unit; integers must match exactly
         return 10 ** -d + 1e-9 if d > 0 else 0.5
-    return all(any(abs(p - g) <= tol(d) for p in pred) for g, d in _numbers(gold_text))
+    return all(any(abs(p - g) <= tol(d) for p in pred) for g, d in numbers_in(gold_text))
 
 
 def score(gold: GoldRevision, revised: RevisedReport | None) -> RevisionScore:

@@ -139,3 +139,13 @@ def test_failed_revision_scores_as_unchanged_report():
     gold = gold_revision("t", "i", _report(), old, {"a": 2.5, "b": 1.0, "n": 10, "k": 3})
     s = score(gold, None)
     assert s.failed and {c.claim_id: c.correct for c in s.claims} == {"C1": False, "C2": True, "C3": True}
+
+
+def test_retrieval_ranks_value_matches_first():
+    from claimrev.retrieval import retrieve
+    old = {"mean_age_disease": 56.626, "mean_age_no_disease": 52.585, "n_patients": 303, "share_male": 0.553}
+    ev = retrieve("Patients with disease were older (56.6 vs 52.6 years); 55.3% were male.", old,
+                  {**old, "mean_age_disease": 57.1}, "r['mean_age_disease'] = df.age.mean()")
+    keys = [e.key for e in ev]
+    assert set(keys[:3]) == {"mean_age_disease", "mean_age_no_disease", "share_male"}
+    assert ev[keys.index("mean_age_disease")].new == 57.1
