@@ -28,6 +28,8 @@ class ClaimScore(BaseModel):
 class RevisionScore(BaseModel):
     claims: list[ClaimScore]
     counts: dict[str, int]
+    failed: bool = False
+    """The method produced no revision; the report is scored as left unchanged."""
 
     @property
     def should_change(self) -> list[ClaimScore]:
@@ -64,7 +66,7 @@ def score(gold: GoldRevision, revised: RevisedReport | None) -> RevisionScore:
         if g.source != "auto" or g.label is None:
             continue
         p = preds.get(g.claim_id)
-        pred = p.label if p else None
+        pred = p.label if p else (RevisionLabel.KEEP if revised is None else None)
         values = numbers_match(g.new_text, p.new_text) if (p and g.label == RevisionLabel.UPDATE and g.new_text) else None
         restated = bool(p and g.restatement and pred == RevisionLabel.UPDATE
                         and numbers_match(g.restatement, p.new_text)
@@ -74,11 +76,12 @@ def score(gold: GoldRevision, revised: RevisedReport | None) -> RevisionScore:
                      and numbers_match(g.old_text, p.new_text))
         claims.append(ClaimScore(claim_id=g.claim_id, gold=g.label, pred=pred, label_correct=pred == g.label,
                                  churn=churn, correct=correct or churn, values_correct=values))
-    return RevisionScore(claims=claims, counts=Counter(f"{c.gold}->{c.pred}" for c in claims))
+    return RevisionScore(claims=claims, counts=Counter(f"{c.gold}->{c.pred}" for c in claims), failed=revised is None)
 
 
 class Summary(BaseModel):
     n_instances: int
+    failure_rate: float
     n_claims: int
     revision_recall: float | None
     over_revision_rate: float | None
@@ -98,6 +101,7 @@ def summarize(scores: list[RevisionScore]) -> Summary:
 
     return Summary(
         n_instances=len(scores), n_claims=len(claims),
+        failure_rate=sum(s.failed for s in scores) / len(scores) if scores else 0.0,
         revision_recall=frac(sum(c.correct for c in change), change),
         over_revision_rate=frac(sum(c.pred in CHANGED and not c.churn for c in keep), keep),
         churn_rate=frac(sum(c.churn for c in keep), keep),

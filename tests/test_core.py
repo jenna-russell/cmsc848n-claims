@@ -132,3 +132,10 @@ def test_pinned_ranking_check_gets_restatement():
     gold = gold_revision("t", "i", report, {"top": "Glucose", "smd": 1.16}, {"top": "BloodPressure", "smd": 7.81})
     assert gold.labels[0].label == RevisionLabel.REVERSE
     assert gold.labels[0].restatement == "BloodPressure differs most (SMD 7.81)."
+
+
+def test_failed_revision_scores_as_unchanged_report():
+    old = {"a": 2.0, "b": 1.0, "n": 10, "k": 3}
+    gold = gold_revision("t", "i", _report(), old, {"a": 2.5, "b": 1.0, "n": 10, "k": 3})
+    s = score(gold, None)
+    assert s.failed and {c.claim_id: c.correct for c in s.claims} == {"C1": False, "C2": True, "C3": True}

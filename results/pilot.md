@@ -15,15 +15,21 @@ Status: in progress. Numbers below are from a pilot on the development split; th
 
 ## Revision results (claim level, pooled over 23 corrections)
 
-| Reviser / method | Recall (should-change revised correctly) | Over-revision | Churn | Stale | Label acc. | Accuracy | Output tokens |
-|---|---|---|---|---|---|---|---|
-| Codex gpt-6-luna, B2b agent | 0.99 | 0.00 | 0.00 | 0.00 | 0.97 | 0.99 | 52k |
-| gpt-oss-20b, B2b agent | 0.65 | 0.02 | 0.04 | 0.33 | 0.73 | 0.77 | 239k |
-| gpt-oss-20b, B2a critique | 0.14 | 0.13 | 0.00 | 0.31 | 0.56 | 0.53 | 65k |
-| gpt-oss-20b, B1 rerun | 0.28 | 0.48 | 0.11 | 0.24 | 0.51 | 0.37 | 256k |
-| B0 none | 0.00 | 0.00 | 0.00 | 1.00 | 0.53 | 0.53 | 0 |
+A failed revision (no valid output) is scored as leaving the report unchanged; `Fail` is the share of failed runs.
 
-Qwen3.8-27B (B2a/B2b/B1), Qwen3.8-Flash-Next, Laguna-S-2.1 and K2-Horizon are running or queued.
+| Reviser / method | Recall | Over-revision | Churn | Stale | Label acc. | Accuracy | Fail | Output tokens |
+|---|---|---|---|---|---|---|---|---|
+| Codex gpt-6-luna, B2b agent (with code) | 0.99 | 0.00 | 0.00 | 0.00 | 0.97 | 0.99 | 0.00 | 52k |
+| Qwen3.8-27B, B2b agent (with code) | 1.00 | 0.00 | 0.00 | 0.00 | 0.99 | 1.00 | 0.00 | 292k |
+| Qwen3.8-27B, no-trace agent (17/23 done) | 0.90 | 0.07 | 0.01 | 0.00 | 0.94 | 0.92 | 0.00 | 468k |
+| Qwen3.8-27B, B1 rerun | 0.80 | 0.01 | 0.01 | 0.01 | 0.96 | 0.90 | 0.00 | 773k |
+| Qwen3.8-27B, B2a critique | 0.16 | 0.15 | 0.01 | 0.17 | 0.55 | 0.53 | 0.13 | 451k |
+| gpt-oss-20b, B2b agent (with code) | 0.65 | 0.02 | 0.04 | 0.33 | 0.77 | 0.81 | 0.09 | 239k |
+| gpt-oss-20b, B2a critique | 0.14 | 0.13 | 0.00 | 0.31 | 0.56 | 0.53 | 0.00 | 65k |
+| gpt-oss-20b, B1 rerun | 0.28 | 0.48 | 0.11 | 0.24 | 0.55 | 0.41 | 0.13 | 256k |
+| B0 none | 0.00 | 0.00 | 0.00 | 1.00 | 0.53 | 0.53 | 0.00 | 0 |
+
+Qwen3.8-Flash-Next, Laguna-S-2.1 and K2-Horizon are queued.
 
 By correction outcome (`claimrev score --run pilot2_luna --by-outcome`):
 
@@ -41,7 +47,12 @@ Reading the tables:
   The suite in this setting is too easy to separate strong methods. Headroom is in (a) weaker/cheaper models,
   (b) settings without the original code (B1-style), (c) corrections near decision thresholds, (d) judgment
   claims, and (e) multiple rounds of corrections.
-- A 20B open model with the same tools is much weaker (0.77), mostly by leaving claims stale (33%).
+- An open 27B model on one GPU (Qwen3.8-27B) matches the frontier agent when it has the code (1.00), so the
+  with-code setting is saturated for strong models. gpt-oss-20b with the same tools is much weaker (0.81),
+  mostly by leaving claims stale (33%).
+- **Without the analysis code (no-trace), accuracy drops to 0.92 and over-revision appears (22% of claims
+  after null corrections)**: the agent must reconstruct how each number was computed. This is the setting where
+  recorded claim-to-computation links should matter, and the natural main setting for the method comparison.
 - Without tools (B2a) a model cannot know the new numbers, so it hedges ("may differ") instead of updating.
 - Redoing the analysis from scratch (B1) makes different analytic choices than the reference, so its numbers
   rarely match, and it rewrites 71% of claims after a correction that should change nothing. This is the rerun
