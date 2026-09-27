@@ -24,6 +24,11 @@ def used_columns(analysis_py: Path, columns: tuple[str, ...]) -> list[str]:
     return [c for c in columns if c in literals]
 
 
+def _level(v: object) -> str:
+    """Category label as it appears in the file (pandas reads 0/1 columns with NaNs as 0.0/1.0)."""
+    return str(int(v)) if isinstance(v, float) and v.is_integer() else str(v)
+
+
 def _fmt(values: pd.Series, like: pd.Series) -> list[str]:
     integral = pd.api.types.is_integer_dtype(like) or bool((like.dropna() % 1 == 0).all())
     return [str(int(round(v))) if integral else f"{v:.6g}" for v in values]
@@ -49,8 +54,8 @@ def candidates(table: TextTable, file: str, analysis_py: Path, seed: int = 0) ->
         for level in df[col].value_counts().index[:2]:
             idx = df.index[df[col] == level]
             rows = sorted(rng.choice(idx, size=max(1, len(idx) // 2), replace=False).tolist())
-            add(InterventionKind.REMOVE_RECORDS, f"dedup_{col}={level}",
-                f"{len(rows)} records with {col} = {level} were duplicate entries and have been removed.",
+            add(InterventionKind.REMOVE_RECORDS, f"dedup_{col}={_level(level)}",
+                f"{len(rows)} records with {col} = {_level(level)} were duplicate entries and have been removed.",
                 RemoveRows(rows=rows))
 
     for col in numeric:
@@ -64,16 +69,25 @@ def candidates(table: TextTable, file: str, analysis_py: Path, seed: int = 0) ->
                 f"{len(idx)} values of {col} had been recorded at double their true value and have been halved.",
                 SetValues(column=col, rows=idx, values=_fmt(df.loc[idx, col] / 2, df[col])))
 
+    for x in numeric[:4]:
+        for col in [c for c in categorical if c != x][:4]:
+            for level in df[col].value_counts().index[:2]:
+                idx = df.index[(df[col] == level) & df[x].notna()].tolist()
+                for factor in (0.9, 0.75, 0.5):
+                    add(InterventionKind.CORRECT_VALUE, f"groupscale_{x}_{col}={_level(level)}_x{factor}",
+                        f"The {x} values of the {len(idx)} records with {col} = {_level(level)} were recorded in the "
+                        f"wrong unit and have been multiplied by {factor}.",
+                        SetValues(column=x, rows=idx, values=_fmt(df.loc[idx, x] * factor, df[x])))
+
     for col in categorical:
         levels = df[col].dropna().unique().tolist()
         major = df[col].value_counts().index[0]
-        for frac in (0.1, 0.25):
+        for frac in (0.1, 0.25, 0.5):
             idx = df.index[df[col] == major]
             rows = sorted(rng.choice(idx, size=max(1, int(frac * len(idx))), replace=False).tolist())
-            new = [str(rng.choice([l for l in levels if l != major])) for _ in rows]
-            new = [v[:-2] if v.endswith(".0") else v for v in new]
+            new = [_level(rng.choice([l for l in levels if l != major])) for _ in rows]
             add(InterventionKind.CORRECT_VALUE, f"relabel_{col}_{int(frac * 100)}pct",
-                f"{len(rows)} records had {col} mislabeled as {major}; their labels have been corrected.",
+                f"{len(rows)} records had {col} mislabeled as {_level(major)}; their labels have been corrected.",
                 SetValues(column=col, rows=rows, values=new))
 
     for col in [c for c in table.columns if c not in used and df[c].notna().any()][:1]:

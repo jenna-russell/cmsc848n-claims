@@ -52,7 +52,7 @@ def label_candidate(task: TaskSpec, frozen: Path, intervention: Intervention, ou
 
 
 def run_interventions(task: TaskSpec, analysis_dir: Path, out: Path, sandbox: Sandbox,
-                      workers: int = 16, seed: int = 0) -> list[str]:
+                      workers: int = 32, seed: int = 0) -> list[str]:
     frozen = analysis_dir / "frozen"
     patch_path = next(f for f in task.data_files() if f.name == task.patch_file)
     table = TextTable.read(patch_path, task.header, task.columns)
@@ -66,14 +66,17 @@ def run_interventions(task: TaskSpec, analysis_dir: Path, out: Path, sandbox: Sa
 
 
 def select(golds: list[GoldRevision]) -> list[str]:
-    """Up to QUOTA per outcome, preferring distinct generator families."""
+    """Up to QUOTA per outcome, taking one per generator family before repeating a family."""
     chosen: list[str] = []
     for outcome, k in QUOTA.items():
-        pool = [g.intervention_id for g in golds if g.outcome == outcome]
-        seen: set[str] = set()
-        for gid in sorted(pool, key=lambda g: (g.split("_")[0] in seen, g)):
-            if len([c for c in chosen if c in pool]) >= k:
-                break
-            chosen.append(gid)
-            seen.add(gid.split("_")[0])
+        pool = sorted(g.intervention_id for g in golds if g.outcome == outcome)
+        families: dict[str, list[str]] = {}
+        for gid in pool:
+            families.setdefault(gid.split("_")[0], []).append(gid)
+        picked: list[str] = []
+        while len(picked) < k and any(families.values()):
+            for fam in sorted(families):
+                if families[fam] and len(picked) < k:
+                    picked.append(families[fam].pop(0))
+        chosen += picked
     return chosen

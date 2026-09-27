@@ -68,3 +68,17 @@ def test_score_counts_over_revision_and_stale():
     s = score(gold, pred)
     by = {c.claim_id: c.correct for c in s.claims}
     assert by == {"C1": True, "C2": False, "C3": False}
+
+
+def test_vacuous_check_is_dropped():
+    from claimrev.stages.analyze import claim_issue
+    c = Claim(id="C1", type=ClaimType.RANKING, template="Top is {top}.", cites=["top"], check="True")
+    assert "never fail" in claim_issue(c, {"top": "x"}, {"C1"})
+
+
+def test_finish_requires_valid_json(tmp_path: Path):
+    from claimrev.agents.react import _output_problems
+    (tmp_path / "report.json").write_text('{\\n "title": 1}')
+    assert _output_problems(tmp_path, ("report.json", "analysis.py")) == [
+        "report.json is not valid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+        "analysis.py is missing"]

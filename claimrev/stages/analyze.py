@@ -74,6 +74,18 @@ def run_analysis(task: TaskSpec, agent_spec: str, out: Path, sandbox: Sandbox, s
     return record
 
 
+def revalidate(task: TaskSpec, out: Path, sandbox: Sandbox) -> AnalysisRecord:
+    """Re-apply validation to an existing run (e.g. after tightening the rules) without re-running the agent."""
+    old = AnalysisRecord.model_validate_json((out / "record.json").read_text())
+    validation, report, results = validate(out / "work", task.data_files(), out / "rerun", sandbox)
+    record = AnalysisRecord(task_id=task.id, agent=old.agent, validation=validation,
+                            n_checkable=sum(1 for c in report.claims if c.check) if report else 0)
+    if report is not None and results is not None:
+        _freeze(out / "work", out / "frozen", report, results)
+    (out / "record.json").write_text(record.model_dump_json(indent=2))
+    return record
+
+
 def validate(work: Path, inputs: list[Path], scratch: Path, sandbox: Sandbox
              ) -> tuple[AnalysisValidation, Report | None, Results | None]:
     def fail(msg: str) -> tuple[AnalysisValidation, None, None]:
@@ -127,6 +139,8 @@ def claim_issue(claim: Claim, results: Results, claim_ids: set[str]) -> str | No
         return f"check does not parse: {e}"
     if unknown:
         return f"check uses unknown keys {sorted(unknown)}"
+    if not check_keys(claim.check):
+        return "check references no results, so it can never fail"
     outcome = evaluate_check(claim.check, results)
     if outcome.passed is not True:
         return f"check is not true on the original data ({outcome.error or 'False'})"

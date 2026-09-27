@@ -121,9 +121,9 @@ class ReActAgent:
                     continue
                 for call in msg.tool_calls:
                     usage.tool_calls += 1
-                    missing = [f for f in required_files if not (workdir / f).is_file()]
-                    if call.function.name == "finish" and missing:
-                        content = f"error: cannot finish yet; required files are missing: {missing}"
+                    problems = _output_problems(workdir, required_files)
+                    if call.function.name == "finish" and problems:
+                        content = "error: cannot finish yet:\n" + "\n".join(problems)
                     elif call.function.name == "finish":
                         final, content = _args(call.function.arguments).get("message", ""), "finished"
                     else:
@@ -142,6 +142,21 @@ class ReActAgent:
         if self.transcript_path:
             self.transcript_path.parent.mkdir(parents=True, exist_ok=True)
             self.transcript_path.write_text("\n".join(json.dumps(m, default=str) for m in messages))
+
+
+def _output_problems(workdir: Path, required_files: tuple[str, ...]) -> list[str]:
+    """Missing required files, and required .json files that do not parse."""
+    problems = []
+    for name in required_files:
+        path = workdir / name
+        if not path.is_file():
+            problems.append(f"{name} is missing")
+        elif name.endswith(".json"):
+            try:
+                json.loads(path.read_text())
+            except json.JSONDecodeError as e:
+                problems.append(f"{name} is not valid JSON: {e}")
+    return problems
 
 
 def _usage(resp: Any) -> Usage:

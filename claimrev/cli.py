@@ -17,7 +17,7 @@ from claimrev.paths import RUNS_DIR
 from claimrev.sandbox import Sandbox
 from claimrev.schema import GoldRevision
 from claimrev.score import score, summarize
-from claimrev.stages.analyze import run_analysis
+from claimrev.stages.analyze import AnalysisRecord, revalidate, run_analysis
 from claimrev.stages.intervene import run_interventions
 from claimrev.stages.revise import RevisionRecord, run_revision
 from claimrev.tasks import TaskSpec, load_tasks
@@ -37,12 +37,21 @@ def pmap(fn: Callable[[T], R], items: list[T], workers: int) -> list[R]:
 
 def cmd_analyze(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
     def one(task: TaskSpec) -> str:
-        rec = run_analysis(task, args.agent, args.run_dir / task.id / "analysis", sandbox, seed=args.seed)
-        v = rec.validation
-        return (f"{task.id:10s} usable={rec.usable} reproducible={v.reproducible} claims={len(v.valid_claims)} "
-                f"checkable={rec.n_checkable} dropped={len(v.dropped)} turns={rec.agent.usage.turns} "
-                f"tokens={rec.agent.usage.input_tokens}/{rec.agent.usage.output_tokens} err={v.error}")
+        return _describe(task, run_analysis(task, args.agent, args.run_dir / task.id / "analysis", sandbox, seed=args.seed))
     print("\n".join(pmap(one, tasks, args.workers)))
+
+
+def _describe(task: TaskSpec, rec: AnalysisRecord) -> str:
+    v = rec.validation
+    return (f"{task.id:10s} usable={rec.usable} reproducible={v.reproducible} claims={len(v.valid_claims)} "
+            f"checkable={rec.n_checkable} dropped={len(v.dropped)} turns={rec.agent.usage.turns} "
+            f"tokens={rec.agent.usage.input_tokens}/{rec.agent.usage.output_tokens} err={(v.error or '')[:120]}")
+
+
+def cmd_validate(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
+    done = [t for t in tasks if (args.run_dir / t.id / "analysis" / "record.json").exists()]
+    print("\n".join(pmap(lambda t: _describe(t, revalidate(t, args.run_dir / t.id / "analysis", sandbox)),
+                         done, args.workers)))
 
 
 def cmd_intervene(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
@@ -94,7 +103,7 @@ def _selected(run_dir: Path, task: TaskSpec) -> list[str]:
 
 def main() -> None:
     p = argparse.ArgumentParser(prog="claimrev")
-    p.add_argument("command", choices=["analyze", "intervene", "revise", "score"])
+    p.add_argument("command", choices=["analyze", "validate", "intervene", "revise", "score"])
     p.add_argument("--run", required=True, help="run name under runs/")
     p.add_argument("--tasks", default="", help="comma-separated task ids (default: all pilot tasks)")
     p.add_argument("--agent", default="react:qwen3.8-27b@http://localhost:8000/v1")
@@ -105,7 +114,7 @@ def main() -> None:
     args.run_dir = RUNS_DIR / args.run
     wanted = set(filter(None, args.tasks.split(",")))
     tasks = [t for t in load_tasks() if not wanted or t.id in wanted]
-    commands = {"analyze": cmd_analyze, "intervene": cmd_intervene, "revise": cmd_revise, "score": cmd_score}
+    commands = {"analyze": cmd_analyze, "validate": cmd_validate, "intervene": cmd_intervene, "revise": cmd_revise, "score": cmd_score}
     commands[args.command](args, tasks, Sandbox())
 
 
