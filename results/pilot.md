@@ -21,7 +21,7 @@ A failed revision (no valid output) is scored as leaving the report unchanged; `
 |---|---|---|---|---|---|---|---|---|
 | Codex gpt-6-luna, B2b agent (with code) | 0.99 | 0.00 | 0.00 | 0.00 | 0.97 | 0.99 | 0.00 | 52k |
 | Qwen3.8-27B, B2b agent (with code) | 1.00 | 0.00 | 0.00 | 0.00 | 0.99 | 1.00 | 0.00 | 292k |
-| Qwen3.8-27B, no-trace agent (17/23 done) | 0.90 | 0.07 | 0.01 | 0.00 | 0.94 | 0.92 | 0.00 | 468k |
+| Qwen3.8-27B, no-trace agent | 0.88 | 0.07 | 0.02 | 0.03 | 0.94 | 0.91 | 0.00 | 786k |
 | Qwen3.8-27B, B1 rerun | 0.80 | 0.01 | 0.01 | 0.01 | 0.96 | 0.90 | 0.00 | 773k |
 | Qwen3.8-27B, B2a critique | 0.16 | 0.15 | 0.01 | 0.17 | 0.55 | 0.53 | 0.13 | 451k |
 | gpt-oss-20b, B2b agent (with code) | 0.65 | 0.02 | 0.04 | 0.33 | 0.77 | 0.81 | 0.09 | 239k |
@@ -50,8 +50,8 @@ Reading the tables:
 - An open 27B model on one GPU (Qwen3.8-27B) matches the frontier agent when it has the code (1.00), so the
   with-code setting is saturated for strong models. gpt-oss-20b with the same tools is much weaker (0.81),
   mostly by leaving claims stale (33%).
-- **Without the analysis code (no-trace), accuracy drops to 0.92 and over-revision appears (22% of claims
-  after null corrections)**: the agent must reconstruct how each number was computed. This is the setting where
+- **Without the analysis code (no-trace), accuracy drops to 0.91 and over-revision appears (19% of claims
+  after null corrections; flip recall 0.86)**: the agent must reconstruct how each number was computed. This is the setting where
   recorded claim-to-computation links should matter, and the natural main setting for the method comparison.
 - Without tools (B2a) a model cannot know the new numbers, so it hedges ("may differ") instead of updating.
 - Redoing the analysis from scratch (B1) makes different analytic choices than the reference, so its numbers
