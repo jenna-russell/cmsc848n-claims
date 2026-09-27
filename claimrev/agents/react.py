@@ -200,10 +200,11 @@ def _usage(resp: Any) -> Usage:
 
 
 def _assistant_message(msg: Any) -> dict[str, Any]:
-    out: dict[str, Any] = {"role": "assistant", "content": msg.content or ""}
-    reasoning = (msg.model_extra or {}).get("reasoning") or (msg.model_extra or {}).get("reasoning_content")
-    if reasoning:
-        out["reasoning_content"] = reasoning
+    # Always echo the reasoning field (empty if the model did not reason): some chat templates (K2-Horizon)
+    # require it on every assistant turn, and an empty field faithfully records a turn without reasoning.
+    extra = msg.model_extra or {}
+    out: dict[str, Any] = {"role": "assistant", "content": msg.content or "",
+                           "reasoning_content": extra.get("reasoning") or extra.get("reasoning_content") or ""}
     if msg.tool_calls:
         out["tool_calls"] = [{"id": c.id, "type": "function",
                               "function": {"name": c.function.name, "arguments": c.function.arguments}}
