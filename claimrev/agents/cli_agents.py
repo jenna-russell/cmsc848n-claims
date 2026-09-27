@@ -29,7 +29,7 @@ class ClaudeCodeAgent:
     timeout_s: int = 3600
     transcript_path: Path | None = None
 
-    def run(self, instructions: str, workdir: Path) -> AgentResult:
+    def run(self, instructions: str, workdir: Path, required_files: tuple[str, ...] = ()) -> AgentResult:
         cmd = ["claude", "-p", instructions, "--output-format", "json", "--model", self.model,
                "--max-turns", str(self.max_turns), "--no-session-persistence",
                "--permission-mode", "acceptEdits",
@@ -75,7 +75,7 @@ class CodexAgent:
                     "model_providers.local.wire_api": '"responses"'}
         return cfg
 
-    def run(self, instructions: str, workdir: Path) -> AgentResult:
+    def run(self, instructions: str, workdir: Path, required_files: tuple[str, ...] = ()) -> AgentResult:
         cmd = ["codex", "exec", "--json", "--ephemeral", "--ignore-user-config", "--skip-git-repo-check",
                "-s", "workspace-write", "-C", str(workdir), "-m", self.model]
         for key, value in self._config().items():

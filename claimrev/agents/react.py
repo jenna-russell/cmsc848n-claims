@@ -95,14 +95,14 @@ class ReActAgent:
     model: str
     base_url: str
     sandbox: Sandbox = field(default_factory=Sandbox)
-    max_turns: int = 40
+    max_turns: int = 60
     temperature: float = 1.0
     max_tokens: int = 32768
     seed: int = 0
     transcript_path: Path | None = None
     extra_body: dict[str, Any] = field(default_factory=lambda: dict(SAMPLING))
 
-    def run(self, instructions: str, workdir: Path) -> AgentResult:
+    def run(self, instructions: str, workdir: Path, required_files: tuple[str, ...] = ()) -> AgentResult:
         client = OpenAI(base_url=self.base_url, api_key="local", timeout=1800)
         ws = Workspace(workdir, self.sandbox)
         messages: list[dict[str, Any]] = [
@@ -121,9 +121,14 @@ class ReActAgent:
                     continue
                 for call in msg.tool_calls:
                     usage.tool_calls += 1
-                    if call.function.name == "finish":
-                        final = _args(call.function.arguments).get("message", "")
-                    messages.append({"role": "tool", "tool_call_id": call.id, "content": _dispatch(ws, call)})
+                    missing = [f for f in required_files if not (workdir / f).is_file()]
+                    if call.function.name == "finish" and missing:
+                        content = f"error: cannot finish yet; required files are missing: {missing}"
+                    elif call.function.name == "finish":
+                        final, content = _args(call.function.arguments).get("message", ""), "finished"
+                    else:
+                        content = _dispatch(ws, call)
+                    messages.append({"role": "tool", "tool_call_id": call.id, "content": content})
                 if final is not None:
                     break
         finally:

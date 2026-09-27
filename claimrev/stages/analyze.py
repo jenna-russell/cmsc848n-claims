@@ -64,7 +64,7 @@ def run_analysis(task: TaskSpec, agent_spec: str, out: Path, sandbox: Sandbox, s
     files = task.data_files()
     work = fresh_copy({f.name: f for f in files}, out / "work")
     agent = make_agent(agent_spec, transcript_path=out / "transcript.jsonl", seed=seed)
-    result = agent.run(instructions(task, files), work)
+    result = agent.run(instructions(task, files), work, required_files=("analysis.py", "results.json", "report.json"))
     validation, report, results = validate(work, files, out / "rerun", sandbox)
     record = AnalysisRecord(task_id=task.id, agent=result, validation=validation,
                             n_checkable=sum(1 for c in report.claims if c.check) if report else 0)

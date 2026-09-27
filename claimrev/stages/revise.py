@@ -83,7 +83,7 @@ def run_revision(task: TaskSpec, frozen: Path, idir: Path, method: str, out: Pat
         section = WITH_TOOLS if kind == "agent" else RERUN.format(task_prompt=task.prompt)
         work = _workdir(task, frozen, idir, out / "work", with_original=kind == "agent")
         agent = make_agent(spec, transcript_path=out / "transcript.jsonl", seed=seed)
-        result = agent.run(_prompt(text, intervention, section), work)
+        result = agent.run(_prompt(text, intervention, section), work, required_files=("revised_report.json",))
         revised, error = _parse(work / "revised_report.json")
         record = RevisionRecord(**base, ok=revised is not None, revised=revised, usage=result.usage,
                                 error=error or result.error)

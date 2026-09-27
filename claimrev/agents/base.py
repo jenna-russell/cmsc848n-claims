@@ -45,4 +45,6 @@ class Agent(Protocol):
 
     name: str
 
-    def run(self, instructions: str, workdir: Path) -> AgentResult: ...
+    def run(self, instructions: str, workdir: Path, required_files: tuple[str, ...] = ()) -> AgentResult:
+        """``required_files`` must exist before the agent may finish (enforced where the scaffold allows)."""
+        ...
