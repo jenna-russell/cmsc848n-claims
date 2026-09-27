@@ -36,7 +36,7 @@ case "$preset" in
   k2-horizon-36b)
     model=IFM/K2-Horizon-MoVA-36B-A4B; export HF_HOME=${CLAIMREV_HF_HOME:-/scratch/jenna/cmsc848n/hf}
     extra=(--tool-call-parser k2_horizon --reasoning-parser k2_horizon --max-model-len 131072 --trust-remote-code
-           --enable-expert-parallel) ;;
+           --enable-expert-parallel --chat-template-content-format string) ;;
   gpt-oss-20b)
     model=openai/gpt-oss-20b
     extra=(--tool-call-parser openai --reasoning-parser openai_gptoss --max-model-len 131072) ;;
