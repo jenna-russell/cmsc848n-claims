@@ -28,7 +28,9 @@ case "$preset" in
     extra=(--tool-call-parser qwen3_coder --reasoning-parser qwen3 --max-model-len 131072
            --max-num-seqs 256 --enable-expert-parallel --no-enable-flashinfer-autotune) ;;
   laguna-s-2.1)
-    model=poolside/Laguna-S-2.1; export HF_HOME=${CLAIMREV_HF_HOME:-/scratch/jenna/cmsc848n/hf}
+    # vLLM 0.30 cannot parse the checkpoint's per-layer rope config; serve a local dir with the equivalent flat
+    # form (see scripts/make_laguna_flat_config.py).
+    model=${LAGUNA_DIR:-/scratch/jenna/cmsc848n/models/Laguna-S-2.1-flatrope}; export HF_HOME=${CLAIMREV_HF_HOME:-/scratch/jenna/cmsc848n/hf}
     extra=(--tool-call-parser poolside_v1 --reasoning-parser poolside_v1 --max-model-len 131072 --trust-remote-code
            --default-chat-template-kwargs '{"enable_thinking": true}') ;;
   k2-horizon-36b)
