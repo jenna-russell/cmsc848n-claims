@@ -82,6 +82,11 @@ Outputs go to `runs/<run>/<task>/` (set `CLAIMREV_RUNS` to move them).
 | `codex:<model>[:<effort>]` | Codex CLI (`codex exec`), user config ignored for reproducibility |
 | `codex-local:<model>@<url>` | Codex CLI scaffold driving a local vLLM model |
 
+Codex runs use `gpt-6-luna` at high effort by default in our experiments (`codex:gpt-6-luna:high`), not
+the top-tier model. Newer models only appear after updating the CLI (`npm install -g @openai/codex@latest`)
+and deleting `~/.codex/models_cache.json`. Codex is run with the user config ignored, approval policy
+`never`, and the `workspace-write` sandbox. Claude Code needs a one-time `claude` → `/login` on the machine.
+
 Scaffold × model combinations (our loop vs. Codex, each with a local or frontier model) separate the effect
 of the agent harness from the effect of the model. CLI agents cannot be network-isolated, so their
 `analysis.py` is always re-executed in the isolated sandbox before anything is frozen.

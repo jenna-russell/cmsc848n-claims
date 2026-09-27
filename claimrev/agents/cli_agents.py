@@ -68,7 +68,10 @@ class CodexAgent:
     extra_config: dict[str, str] = field(default_factory=dict)
 
     def _config(self) -> dict[str, str]:
-        cfg = {"model_reasoning_effort": f'"{self.reasoning_effort}"', **self.extra_config}
+        # Non-interactive: nobody can approve commands, so never ask; the workspace-write sandbox still
+        # confines writes to the task directory.
+        cfg = {"model_reasoning_effort": f'"{self.reasoning_effort}"', "approval_policy": '"never"',
+               **self.extra_config}
         if self.local_base_url:
             cfg |= {"model_provider": '"local"', "model_providers.local.name": '"local vLLM"',
                     "model_providers.local.base_url": f'"{self.local_base_url}"',
