@@ -212,5 +212,5 @@ def _dispatch(ws: Workspace, call: Any) -> str:
         if name == "finish":
             return "finished"
         return f"error: unknown tool {name}"
-    except (ToolError, KeyError, json.JSONDecodeError) as e:
+    except (ToolError, KeyError, json.JSONDecodeError, OSError) as e:  # OSError: e.g. writing a read-only input
         return f"error: {type(e).__name__}: {e}"

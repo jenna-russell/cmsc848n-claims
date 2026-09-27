@@ -21,6 +21,7 @@ from claimrev.agents import Usage, make_agent
 from claimrev.agents.react import SAMPLING
 from claimrev.checks import render
 from claimrev.paths import PROMPTS_DIR
+from claimrev.sandbox import make_readonly, remove_tree
 from claimrev.schema import ClaimRevision, Intervention, Report, RevisedReport, RevisionLabel
 from claimrev.tasks import TaskSpec
 
@@ -100,15 +101,16 @@ def _prompt(report_text: str, intervention: Intervention, section: str) -> str:
 
 
 def _workdir(task: TaskSpec, frozen: Path, idir: Path, work: Path, with_original: bool) -> Path:
-    if work.exists():
-        shutil.rmtree(work)
+    remove_tree(work)
     shutil.copytree(idir / "data", work / "corrected")
+    make_readonly(work / "corrected")
     if with_original:
         (work / "original").mkdir()
         for f in task.data_files():
             shutil.copy2(f, work / "original" / f.name)
         for name in ("analysis.py", "results.json"):
             shutil.copy2(frozen / name, work / "original" / name)
+        make_readonly(work / "original")
     return work
 
 

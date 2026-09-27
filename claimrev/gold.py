@@ -23,15 +23,20 @@ def gold_revision(task_id: str, intervention_id: str, report: Report, old: Resul
             new_text = None
         check_old = evaluate_check(claim.check, old).passed if claim.check else None
         check_new = evaluate_check(claim.check, new).passed if claim.check else None
-        if new_text is None or (claim.check and check_new is not True) or _category_changed(claim.template, old, new):
+        if new_text is None or (claim.check and check_new is not True) or _changed_categories(claim.template, old, new):
             label = RevisionLabel.REVERSE
         elif new_text != old_text:
             label = RevisionLabel.UPDATE
         else:
             label = RevisionLabel.KEEP
+        changed = _changed_categories(claim.template, old, new)
+        only_category = (label == RevisionLabel.REVERSE and new_text is not None and bool(changed)
+                         and _holds_for_new_categories(claim.check, claim.template, old, new))
         labels[claim.id] = GoldLabel(claim_id=claim.id, label=label, source="auto", old_text=old_text,
                                      new_text=new_text if label != RevisionLabel.REVERSE else None,
-                                     check_old=check_old, check_new=check_new)
+                                     check_old=check_old, check_new=check_new,
+                                     restatement=new_text if only_category else None,
+                                     changed_categories=changed if only_category else [])
     for claim in report.claims:
         if claim.type != ClaimType.JUDGMENT:
             continue
@@ -49,7 +54,24 @@ def gold_revision(task_id: str, intervention_id: str, report: Report, old: Resul
                         labels=[labels[c.id] for c in report.claims])
 
 
-def _category_changed(template: str, old: Results, new: Results) -> bool:
-    """A data-derived category name in the sentence changed, so the claim is now about a different group."""
-    return any((isinstance(old.get(k), str) or isinstance(new.get(k), str)) and old.get(k) != new.get(k)
-               for k in template_keys(template))
+def _changed_categories(template: str, old: Results, new: Results) -> list[str]:
+    """New values of data-derived category names in the sentence that changed (the claim is now about another group)."""
+    return [str(new.get(k)) for k in sorted(template_keys(template))
+            if (isinstance(old.get(k), str) or isinstance(new.get(k), str)) and old.get(k) != new.get(k)]
+
+
+def _holds_for_new_categories(check: str | None, template: str, old: Results, new: Results) -> bool:
+    """The claim's check is true once its pinned category names are replaced by the new ones.
+
+    E.g. ``r['top'] == 'Glucose'`` with a new top feature BloodPressure: the ranking claim is
+    restated correctly as "BloodPressure has ...", so a rewrite to that sentence is a valid revision.
+    """
+    if check is None:
+        return True
+    substituted = check
+    for k in template_keys(template):
+        o, n = old.get(k), new.get(k)
+        if isinstance(o, str) and isinstance(n, str) and o != n:
+            for q in ("'", '"'):
+                substituted = substituted.replace(f"{q}{o}{q}", repr(n))
+    return evaluate_check(substituted, new).passed is True

@@ -10,7 +10,9 @@
       "old_text": "Patients with heart disease were older on average (56.6 years) than patients without heart disease (52.6 years).",
       "new_text": null,
       "check_old": true,
-      "check_new": false
+      "check_new": false,
+      "restatement": null,
+      "changed_categories": []
     },
     {
       "claim_id": "C2",
@@ -19,7 +21,9 @@
       "old_text": "Patients with heart disease had a lower mean maximum heart rate (139.3 bpm) than patients without heart disease (158.4 bpm).",
       "new_text": "Patients with heart disease had a lower mean maximum heart rate (139.3 bpm) than patients without heart disease (158.4 bpm).",
       "check_old": true,
-      "check_new": true
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
     },
     {
       "claim_id": "C3",
@@ -28,7 +32,9 @@
       "old_text": "The maximum heart rate difference by heart disease status is statistically significant (Welch t-test, p = 9.11e-14).",
       "new_text": "The maximum heart rate difference by heart disease status is statistically significant (Welch t-test, p = 9.11e-14).",
       "check_old": true,
-      "check_new": true
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
     },
     {
       "claim_id": "C4",
@@ -37,7 +43,9 @@
       "old_text": "Patients with exercise-induced angina had a higher heart disease prevalence (76.8%) than patients without exercise-induced angina (30.9%).",
       "new_text": "Patients with exercise-induced angina had a higher heart disease prevalence (76.8%) than patients without exercise-induced angina (30.9%).",
       "check_old": true,
-      "check_new": true
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
     },
     {
       "claim_id": "C5",
@@ -46,7 +54,9 @@
       "old_text": "The asymptomatic chest pain category had the highest heart disease prevalence (72.9%) among the chest pain categories.",
       "new_text": "The asymptomatic chest pain category had the highest heart disease prevalence (72.9%) among the chest pain categories.",
       "check_old": true,
-      "check_new": true
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
     },
     {
       "claim_id": "C6",
@@ -55,7 +65,9 @@
       "old_text": "The cleaned analysis includes 303 patients, of whom 139 had a positive heart disease outcome.",
       "new_text": "The cleaned analysis includes 303 patients, of whom 139 had a positive heart disease outcome.",
       "check_old": null,
-      "check_new": null
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
     },
     {
       "claim_id": "C7",
@@ -64,7 +76,9 @@
       "old_text": "K-means assigned the patients to 3 clusters using standardized measurements and one-hot encoded categories.",
       "new_text": "K-means assigned the patients to 3 clusters using standardized measurements and one-hot encoded categories.",
       "check_old": null,
-      "check_new": null
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
     }
   ]
 }

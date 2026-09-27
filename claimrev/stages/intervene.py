@@ -15,7 +15,7 @@ from pathlib import Path
 
 from claimrev.generators import candidates
 from claimrev.gold import gold_revision
-from claimrev.sandbox import Sandbox
+from claimrev.sandbox import ExecResult, Sandbox
 from claimrev.schema import GoldRevision, Intervention, InterventionOutcome, Report
 from claimrev.stages.analyze import rerun
 from claimrev.tables import TextTable
@@ -63,6 +63,21 @@ def run_interventions(task: TaskSpec, analysis_dir: Path, out: Path, sandbox: Sa
     (out / "selected.json").write_text(json.dumps(selected, indent=2))
     (out / "summary.json").write_text(json.dumps({g.intervention_id: g.outcome for g in golds}, indent=2))
     return selected
+
+
+def regold(task: TaskSpec, analysis_dir: Path, out: Path) -> int:
+    """Recompute gold labels from saved re-run results (after changing the labeling rules)."""
+    frozen = analysis_dir / "frozen"
+    report = Report.model_validate_json((frozen / "report.json").read_text())
+    old = json.loads((frozen / "results.json").read_text())
+    n = 0
+    for d in sorted(p for p in out.iterdir() if (p / "intervention.json").exists()):
+        exec_ok = ExecResult.model_validate_json((d / "rerun" / "_exec.json").read_text()).ok
+        new = json.loads((d / "rerun" / "results.json").read_text()) if exec_ok else None
+        gold = gold_revision(task.id, d.name, report, old, new)
+        (d / "gold.json").write_text(gold.model_dump_json(indent=2))
+        n += 1
+    return n
 
 
 def select(golds: list[GoldRevision]) -> list[str]:

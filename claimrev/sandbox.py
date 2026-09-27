@@ -77,9 +77,28 @@ def _decode(data: bytes | str | None) -> str:
 
 def fresh_copy(files: dict[str, Path], dest: Path) -> Path:
     """Create ``dest`` containing exactly ``files`` (name -> source path)."""
-    if dest.exists():
-        shutil.rmtree(dest)
+    remove_tree(dest)
     dest.mkdir(parents=True)
     for name, src in files.items():
         shutil.copy2(src, dest / name)
     return dest
+
+
+def make_readonly(root: Path) -> None:
+    """Make a file, or a directory tree, read-only so agents cannot overwrite their inputs."""
+    paths = [root] if root.is_file() else [*root.rglob("*"), root]
+    for p in paths:
+        p.chmod(0o444 if p.is_file() else 0o555)
+
+
+def remove_tree(path: Path) -> None:
+    """rmtree that also removes read-only inputs."""
+    def onexc(func, target, _exc):  # type: ignore[no-untyped-def]
+        Path(target).parent.chmod(0o755)
+        Path(target).chmod(0o755)
+        func(target)
+    if path.exists():
+        for p in [path, *path.rglob("*")]:
+            if p.is_dir():
+                p.chmod(0o755)
+        shutil.rmtree(path, onexc=onexc)

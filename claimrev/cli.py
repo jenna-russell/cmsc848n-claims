@@ -19,7 +19,7 @@ from claimrev.sandbox import Sandbox
 from claimrev.schema import GoldRevision
 from claimrev.score import score, summarize
 from claimrev.stages.analyze import AnalysisRecord, revalidate, run_analysis
-from claimrev.stages.intervene import run_interventions
+from claimrev.stages.intervene import regold, run_interventions
 from claimrev.stages.revise import RevisionRecord, run_revision
 from claimrev.tasks import TaskSpec, load_tasks
 
@@ -66,6 +66,13 @@ def cmd_intervene(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sand
         summary = json.loads((out / "summary.json").read_text())
         counts = {k: list(summary.values()).count(k) for k in sorted(set(summary.values()))}
         print(f"{task.id:10s} candidates={len(summary)} outcomes={counts} selected={selected}")
+
+
+def cmd_regold(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
+    for task in tasks:
+        out = args.run_dir / task.id / "interventions"
+        if out.exists():
+            print(f"{task.id:10s} relabeled {regold(task, args.run_dir / task.id / 'analysis', out)} interventions")
 
 
 def cmd_revise(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
@@ -115,7 +122,7 @@ def _selected(run_dir: Path, task: TaskSpec) -> list[str]:
 
 def main() -> None:
     p = argparse.ArgumentParser(prog="claimrev")
-    p.add_argument("command", choices=["analyze", "validate", "intervene", "revise", "score", "export"])
+    p.add_argument("command", choices=["analyze", "validate", "intervene", "regold", "revise", "score", "export"])
     p.add_argument("--run", required=True, help="run name under runs/")
     p.add_argument("--tasks", default="", help="comma-separated task ids (default: all pilot tasks)")
     p.add_argument("--agent", default="react:qwen3.8-27b@http://localhost:8000/v1")
@@ -126,7 +133,7 @@ def main() -> None:
     args.run_dir = RUNS_DIR / args.run
     wanted = set(filter(None, args.tasks.split(",")))
     tasks = [t for t in load_tasks() if not wanted or t.id in wanted]
-    commands = {"analyze": cmd_analyze, "validate": cmd_validate, "intervene": cmd_intervene, "revise": cmd_revise, "score": cmd_score,
+    commands = {"analyze": cmd_analyze, "validate": cmd_validate, "intervene": cmd_intervene, "regold": cmd_regold, "revise": cmd_revise, "score": cmd_score,
                 "export": cmd_export}
     commands[args.command](args, tasks, Sandbox())
 

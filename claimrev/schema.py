@@ -93,6 +93,9 @@ class GoldLabel(BaseModel):
     new_text: str | None
     check_old: bool | None
     check_new: bool | None
+    restatement: str | None = None
+    """For a reversal caused only by a changed category (e.g. a new top group), the correct new sentence."""
+    changed_categories: list[str] = []
 
 
 class GoldRevision(BaseModel):

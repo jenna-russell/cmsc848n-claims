@@ -50,9 +50,11 @@ def _numbers(text: str) -> list[tuple[float, int]]:
 
 
 def numbers_match(gold_text: str, pred_text: str) -> bool:
-    """Every number in the gold sentence appears in the prediction, up to the gold's rounding."""
+    """Every number in the gold sentence appears in the prediction, within one unit of the gold's last digit."""
     pred = [v for v, _ in _numbers(pred_text)]
-    return all(any(abs(p - g) <= 0.5 * 10 ** -d + 1e-9 for p in pred) for g, d in _numbers(gold_text))
+    def tol(d: int) -> float:  # decimals may differ by one rounding unit; integers must match exactly
+        return 10 ** -d + 1e-9 if d > 0 else 0.5
+    return all(any(abs(p - g) <= tol(d) for p in pred) for g, d in _numbers(gold_text))
 
 
 def score(gold: GoldRevision, revised: RevisedReport | None) -> RevisionScore:
@@ -64,7 +66,10 @@ def score(gold: GoldRevision, revised: RevisedReport | None) -> RevisionScore:
         p = preds.get(g.claim_id)
         pred = p.label if p else None
         values = numbers_match(g.new_text, p.new_text) if (p and g.label == RevisionLabel.UPDATE and g.new_text) else None
-        correct = pred == g.label and (values is not False)
+        restated = bool(p and g.restatement and pred == RevisionLabel.UPDATE
+                        and numbers_match(g.restatement, p.new_text)
+                        and all(cat.lower() in p.new_text.lower() for cat in g.changed_categories))
+        correct = (pred == g.label and (values is not False)) or restated
         churn = bool(p and g.label == RevisionLabel.KEEP and pred == RevisionLabel.UPDATE
                      and numbers_match(g.old_text, p.new_text))
         claims.append(ClaimScore(claim_id=g.claim_id, gold=g.label, pred=pred, label_correct=pred == g.label,

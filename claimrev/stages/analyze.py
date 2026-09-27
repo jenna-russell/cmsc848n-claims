@@ -18,7 +18,7 @@ from pydantic import BaseModel, ValidationError
 from claimrev.agents import AgentResult, make_agent
 from claimrev.checks import CheckSyntaxError, check_keys, evaluate_check, render, template_keys
 from claimrev.paths import PROMPTS_DIR
-from claimrev.sandbox import Sandbox, fresh_copy
+from claimrev.sandbox import Sandbox, fresh_copy, make_readonly, remove_tree
 from claimrev.stability import fragile_claims
 from claimrev.schema import Claim, ClaimType, Report, Results
 from claimrev.tasks import TaskSpec
@@ -64,6 +64,8 @@ def instructions(task: TaskSpec, files: list[Path]) -> str:
 def run_analysis(task: TaskSpec, agent_spec: str, out: Path, sandbox: Sandbox, seed: int = 0) -> AnalysisRecord:
     files = task.data_files()
     work = fresh_copy({f.name: f for f in files}, out / "work")
+    for f in files:
+        make_readonly(work / f.name)
     agent = make_agent(agent_spec, transcript_path=out / "transcript.jsonl", seed=seed)
     result = agent.run(instructions(task, files), work, required_files=("analysis.py", "results.json", "report.json"))
     validation, report, results = screen(task, *validate(work, files, out / "rerun", sandbox), work, out, sandbox)
@@ -176,8 +178,7 @@ def _load_json(path: Path) -> Results | None:
 
 
 def _freeze(work: Path, dest: Path, report: Report, results: Results) -> None:
-    if dest.exists():
-        shutil.rmtree(dest)
+    remove_tree(dest)
     dest.mkdir(parents=True)
     shutil.copy2(work / "analysis.py", dest / "analysis.py")
     (dest / "results.json").write_text(json.dumps(results, indent=2))

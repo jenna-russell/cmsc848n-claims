@@ -100,3 +100,35 @@ def test_scientific_notation_and_churn():
     pred = RevisedReport(revisions=[{"claim_id": "C1", "label": "update", "new_text": "A (2.04) beats B (1.0)."}])
     c1 = next(c for c in score(gold, pred).claims if c.claim_id == "C1")
     assert c1.churn and c1.correct
+
+
+def test_category_restatement_counts_as_correct():
+    report = Report(title="t", claims=[
+        Claim(id="C1", type=ClaimType.RANKING, template="{top} has the highest share ({share:.1%}).",
+              cites=["top", "share"], check="r['share'] > 0")])
+    gold = gold_revision("t", "i", report, {"top": "Prof-school", "share": 0.74}, {"top": "Doctorate", "share": 0.73})
+    assert gold.labels[0].label == RevisionLabel.REVERSE and gold.labels[0].restatement
+    pred = RevisedReport(revisions=[{"claim_id": "C1", "label": "update",
+                                     "new_text": "Doctorate has the highest share (73.0%)."}])
+    assert score(gold, pred).claims[0].correct
+
+
+def test_readonly_inputs_can_be_cleaned_up(tmp_path: Path):
+    from claimrev.sandbox import make_readonly, remove_tree
+    d = tmp_path / "w" / "corrected"
+    d.mkdir(parents=True)
+    (d / "x.csv").write_text("a\n")
+    make_readonly(d)
+    with pytest.raises(PermissionError):
+        (d / "x.csv").write_text("b\n")
+    remove_tree(tmp_path / "w")
+    assert not (tmp_path / "w").exists()
+
+
+def test_pinned_ranking_check_gets_restatement():
+    report = Report(title="t", claims=[
+        Claim(id="C1", type=ClaimType.RANKING, template="{top} differs most (SMD {smd:.2f}).",
+              cites=["top", "smd"], check="r['top'] == 'Glucose'")])
+    gold = gold_revision("t", "i", report, {"top": "Glucose", "smd": 1.16}, {"top": "BloodPressure", "smd": 7.81})
+    assert gold.labels[0].label == RevisionLabel.REVERSE
+    assert gold.labels[0].restatement == "BloodPressure differs most (SMD 7.81)."
