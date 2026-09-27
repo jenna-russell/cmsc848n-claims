@@ -8,6 +8,7 @@ later by re-running the reference analysis, not assumed here.
 from __future__ import annotations
 
 import ast
+import hashlib
 import re
 import warnings
 from pathlib import Path
@@ -47,8 +48,10 @@ def candidates(table: TextTable, file: str, analysis_py: Path, seed: int = 0) ->
     out: list[Intervention] = []
 
     def add(kind: InterventionKind, gen: str, changelog: str, patch: RemoveRows | SetValues) -> None:
-        slug = re.sub(r"[^A-Za-z0-9=.+-]+", "-", f"{gen}@{file}").strip("-")
-        out.append(Intervention(id=slug, kind=kind, file=file, changelog=changelog, patch=patch, generator=gen))
+        full = f"{gen}@{file}"
+        slug = re.sub(r"[^A-Za-z0-9=.+-]+", "-", full).strip("-")
+        uid = f"{slug}-{hashlib.sha1(full.encode()).hexdigest()[:6]}"  # sanitizing can merge "<=50K" and ">50K"
+        out.append(Intervention(id=uid, kind=kind, file=file, changelog=changelog, patch=patch, generator=gen))
 
     for frac in (0.05, 0.2):
         rows = sorted(rng.choice(len(df), size=max(1, int(frac * len(df))), replace=False).tolist())
