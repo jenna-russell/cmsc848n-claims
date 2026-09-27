@@ -13,7 +13,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from openai import APIConnectionError, APITimeoutError, InternalServerError, OpenAI
+import re
+
+from openai import APIConnectionError, APITimeoutError, BadRequestError, InternalServerError, OpenAI
 
 from claimrev.agents.base import AgentResult, Usage
 from claimrev.sandbox import Sandbox
@@ -53,6 +55,14 @@ TOOLS: list[dict[str, Any]] = [
 
 class ToolError(Exception):
     pass
+
+
+class ContextFull(Exception):
+    pass
+
+
+CONTEXT_ERROR = re.compile(r"maximum context length is (?P<ctx>\d+) tokens.*?prompt contains at least (?P<prompt>\d+)", re.S)
+MIN_OUTPUT_TOKENS = 2048
 
 
 @dataclass
@@ -129,9 +139,9 @@ class ReActAgent:
                     messages.append({"role": "tool", "tool_call_id": call.id, "content": content})
                 if final is not None:
                     break
-        except (InternalServerError, APIConnectionError, APITimeoutError) as e:
+        except (InternalServerError, APIConnectionError, APITimeoutError, ContextFull) as e:
             return AgentResult(agent=self.name, ok=False, final_message="", usage=usage,
-                               error=f"model server error: {e}"[:2000])
+                               error=f"{type(e).__name__}: {e}"[:2000])
         finally:
             usage.seconds = time.monotonic() - start
             self._save(messages)
@@ -140,14 +150,24 @@ class ReActAgent:
                            error=None if ok else f"no finish within {self.max_turns} turns")
 
     def _complete(self, client: OpenAI, messages: list[dict[str, Any]], attempts: int = 3) -> Any:
-        """One model call. Server errors (e.g. a malformed gpt-oss tool call) are retried with a new seed."""
-        for attempt in range(attempts):
+        """One model call. Server errors (e.g. a malformed gpt-oss tool call) are retried with a new seed; when the
+        context is nearly full, the output budget shrinks to what fits (ContextFull if too little is left)."""
+        max_tokens = self.max_tokens
+        for attempt in range(attempts + 1):
             try:
                 return client.chat.completions.create(
                     model=self.model, messages=messages, tools=TOOLS, temperature=self.temperature,
-                    max_tokens=self.max_tokens, seed=self.seed + attempt, extra_body=self.extra_body)
+                    max_tokens=max_tokens, seed=self.seed + attempt, extra_body=self.extra_body)
+            except BadRequestError as e:
+                limits = CONTEXT_ERROR.search(str(e))
+                if not limits:
+                    raise
+                room = int(limits["ctx"]) - int(limits["prompt"]) - 64
+                if room < MIN_OUTPUT_TOKENS:
+                    raise ContextFull(f"context full: {limits['prompt']} prompt tokens of {limits['ctx']}") from e
+                max_tokens = room
             except (InternalServerError, APIConnectionError, APITimeoutError):
-                if attempt == attempts - 1:
+                if attempt >= attempts - 1:
                     raise
 
     def _save(self, messages: list[dict[str, Any]]) -> None:

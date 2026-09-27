@@ -39,7 +39,11 @@ def pmap(fn: Callable[[T], R], items: list[T], workers: int) -> list[R]:
 
 def cmd_analyze(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
     def one(task: TaskSpec) -> str:
-        return _describe(task, run_analysis(task, args.agent, args.run_dir / task.id / "analysis", sandbox, seed=args.seed))
+        try:
+            rec = run_analysis(task, args.agent, args.run_dir / task.id / "analysis", sandbox, seed=args.seed)
+        except Exception as e:  # one broken task must not stop the batch
+            return f"{task.id:10s} CRASHED {type(e).__name__}: {str(e)[:150]}"
+        return _describe(task, rec)
     print("\n".join(pmap(one, tasks, args.workers)))
 
 
