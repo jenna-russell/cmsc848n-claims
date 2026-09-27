@@ -77,7 +77,8 @@ def cmd_regold(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox
 
 
 def cmd_revise(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
-    jobs = [(t, i, m) for t in tasks for i in _selected(args.run_dir, t) for m in args.method]
+    only = set(filter(None, args.interventions.split(",")))
+    jobs = [(t, i, m) for t in tasks for i in _selected(args.run_dir, t) if not only or i in only for m in args.method]
 
     def one(job: tuple[TaskSpec, str, str]) -> str:
         task, iid, method = job
@@ -134,6 +135,7 @@ def main() -> None:
     p.add_argument("--method", action="append", default=[], help="revision method spec (repeatable)")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--interventions", default="", help="revise: comma-separated intervention ids (default: all selected)")
     p.add_argument("--by-outcome", action="store_true", help="score: break results down by correction outcome")
     args = p.parse_args()
     args.run_dir = RUNS_DIR / args.run

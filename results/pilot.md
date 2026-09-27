@@ -17,7 +17,7 @@ Status: in progress. Numbers below are from a pilot on the development split; th
 
 | Reviser / method | Recall (should-change revised correctly) | Over-revision | Churn | Stale | Label acc. | Accuracy | Output tokens |
 |---|---|---|---|---|---|---|---|
-| Codex gpt-6-luna, B2b agent | 0.91 | 0.00 | 0.00 | 0.07 | 0.94 | 0.96 | 52k |
+| Codex gpt-6-luna, B2b agent | 0.98 | 0.00 | 0.00 | 0.00 | 0.96 | 0.99 | 52k |
 | gpt-oss-20b, B2b agent | 0.65 | 0.02 | 0.04 | 0.33 | 0.73 | 0.77 | 239k |
 | gpt-oss-20b, B2a critique | 0.14 | 0.13 | 0.00 | 0.31 | 0.56 | 0.53 | 65k |
 | gpt-oss-20b, B1 rerun | 0.28 | 0.48 | 0.11 | 0.24 | 0.51 | 0.37 | 256k |
@@ -29,28 +29,30 @@ By correction outcome (`claimrev score --run pilot2_luna --by-outcome`):
 
 | Reviser / method | Numbers-only: recall | Flip: recall | Flip: stale | Null: over-revision | Output tokens per correct fix |
 |---|---|---|---|---|---|
-| Codex gpt-6-luna, B2b agent | 1.00 | 0.76 | 0.21 | 0.00 | 343 (numbers-only) / 1,183 (flip) |
+| Codex gpt-6-luna, B2b agent | 1.00 | 0.97 | 0.00 | 0.00 | 343 (numbers-only) / 928 (flip) |
 | gpt-oss-20b, B2b agent | 0.61 | 0.72 | 0.24 | 0.00 | 2,398 / 5,301 |
 | gpt-oss-20b, B2a critique | 0.14 | 0.14 | 0.21 | 0.10 | 3,742 / 7,561 |
 | gpt-oss-20b, B1 rerun | 0.37 | 0.10 | 0.34 | 0.71 | 4,935 / 36,349 |
 
 Reading the tables:
-- The frontier agent's remaining errors are almost all on conclusion flips (recall 0.76, 21% left stale),
-  not on number updates. This is where executable claim checks should help (H3).
-- Redoing the analysis from scratch rewrites 71% of claims after a correction that should change nothing.
-- With the original code and corrected data, a frontier agent revises almost perfectly. The headroom for a
-  dependency-graph method is therefore in cost, in the residual failures, and in weaker models.
+- **With the original code and corrected data, a frontier agent revises this pilot suite almost perfectly**
+  (Codex gpt-6-luna: 0.99 accuracy; its one miss is a hedge mismatch). An earlier run looked worse only because
+  that agent overwrote its own corrected inputs (see taxonomy); with read-only inputs the re-run is clean.
+  The suite in this setting is too easy to separate strong methods. Headroom is in (a) weaker/cheaper models,
+  (b) settings without the original code (B1-style), (c) corrections near decision thresholds, (d) judgment
+  claims, and (e) multiple rounds of corrections.
+- A 20B open model with the same tools is much weaker (0.77), mostly by leaving claims stale (33%).
 - Without tools (B2a) a model cannot know the new numbers, so it hedges ("may differ") instead of updating.
 - Redoing the analysis from scratch (B1) makes different analytic choices than the reference, so its numbers
-  rarely match and it rewrites claims that should stay (48% over-revision). This is the rerun noise floor the
-  proposal anticipated, and it argues for scoring B1 on labels as well as exact values.
+  rarely match, and it rewrites 71% of claims after a correction that should change nothing. This is the rerun
+  noise floor the proposal anticipated; B1 should be scored on labels as well as exact values.
 
 ## Failure taxonomy so far
 
 | Failure | Example |
 |---|---|
 | Hedge mismatch | Codex kept "Gentoo penguins had higher mean body mass (...; Welch p = 0.523)", which still reads as a significant difference |
-| Evidence destroyed | a Codex reviser's copy script overwrote `corrected/` with `original/`, then it concluded nothing changed (inputs are now read-only) |
+| Evidence destroyed | a Codex reviser's copy script overwrote `corrected/` with `original/`, then it concluded nothing changed; 6 wrong claims from one run (inputs are now read-only; the re-run is clean) |
 | Stale values | gpt-oss agent left 33% of should-change claims untouched |
 | Hedging instead of updating | gpt-oss critique appended "after duplicate removal, the significance level might differ" |
 | Wrong reference | gpt-oss's own analysis claimed "0% of the population earns over $50K"; a reviser that fixed it was scored as over-revising |
