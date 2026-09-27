@@ -42,22 +42,24 @@ Data-analysis agents now write reports as well as code: report generation is one
 
 An agent currently has two options. It can rerun the whole analysis, which is expensive and rewrites sentences that did not need to change. Or it can reread its report and guess what the correction affects, which is cheap, but LLMs are unreliable at correcting themselves without external feedback \citep{huang2024cannot}.
 
-\textbf{Central question.} Can an agent trace each conclusion back to the data and computations it depends on, and then revise \emph{only} the affected conclusions?
+\textbf{Central question.} Can an agent trace each conclusion back to the data and computations it depends on, and then revise \emph{only} the affected conclusions? We study \emph{coding agents}, which revise a report by reading and re-running the analysis code; they are the most widely used kind of data-analysis agent.
 
 \begin{itemize}
 \item \textbf{RQ1 (measurement).} After a single controlled data correction, how accurately and how selectively do current agents revise their reports?
 \item \textbf{RQ2 (method).} Suppose each claim is linked to the executed computation and input columns that produced it. Does that improve targeted revision compared with a full rerun, retrieval-assisted revision, and self-critique? At what cost?
 \item \textbf{RQ3 (mechanism).} Do the links themselves explain any gain? We test this by removing, coarsening, and shuffling links while holding everything else fixed.
-\item \textbf{RQ4 (robustness over rounds).} When corrections arrive one after another, do revision errors accumulate? Does the final report depend on the order of the corrections? Does undoing a correction restore the original report?
+\item \textbf{RQ4 (difficulty and budget).} How does revision accuracy depend on the \emph{dependency distance} between the corrected data and a claim? Does more reasoning (higher reasoning effort or a larger token budget) improve revisions, and at what cost?
+\item \textbf{RQ5 (robustness over rounds).} When corrections arrive one after another, do revision errors accumulate? Does the final report depend on the order of the corrections? Does undoing a correction restore the original report?
 \end{itemize}
 
 \textbf{Hypotheses (stated before any experiment).}
 \textbf{H1:} Dependency-linked revision reaches the revision recall of a full rerun, makes fewer unnecessary edits, and costs substantially less. It beats self-critique and retrieval on both recall and precision.
 \textbf{H2:} Shuffled links remove most of the gain. Removing links entirely leaves only the benefit of the structured claim list.
 \textbf{H3:} The failures that remain concentrate in judgment claims and in second-order claims (conclusions built on other claims), not in numeric claims.
-\textbf{H4:} Over successive rounds, self-critique and retrieval accumulate stale and wrongly revised claims, and their final reports depend on correction order. Dependency-linked revision stays flat on checked claims, because it re-derives them from the data each round. Any drift it shows is confined to judgment claims and wording.
+\textbf{H4:} Accuracy falls as dependency distance grows. More reasoning helps on conclusion flips more than on number updates, with diminishing returns per token.
+\textbf{H5:} Over successive rounds, self-critique and retrieval accumulate stale and wrongly revised claims, and their final reports depend on correction order. Dependency-linked revision stays flat on checked claims, because it re-derives them from the data each round. Any drift it shows is confined to judgment claims and wording.
 
-\textbf{Expected contributions.} (1) An intervention suite over reproducible analyses, with pre-registered expected revisions and executable claim checks. (2) A measurement of how current agents revise reports after data corrections (RQ1). (3) A dependency-graph revision method, with ablations that test whether its links cause any gain (RQ2--RQ3). (4) A multi-round robustness test of report revision (RQ4).
+\textbf{Expected contributions.} (1) An intervention suite over reproducible analyses, with pre-registered expected revisions and executable claim checks. (2) A measurement of how current agents revise reports after data corrections (RQ1). (3) A dependency-graph revision method, with ablations that test whether its links cause any gain (RQ2--RQ3). (4) An account of what makes revision hard (dependency distance) and of what extra reasoning buys (RQ4). (5) A multi-round robustness test of report revision (RQ5).
 
 \section{Task contract}
 
@@ -79,7 +81,7 @@ An agent currently has two options. It can rerun the whole analysis, which is ex
 
 \textbf{Source analyses.} DataSciBench provides 222 prompts with 519 executable test cases \citep{zhang2025datascibench}. We start from prompts in the \emph{data exploration and statistics} and \emph{interpretability and report generation} task types that have tabular inputs. For each one, we add a report-writing step with a fixed claim schema and freeze the analysis (code, seed, and environment lock). An analysis is kept only if it (i) reruns bit-for-bit and (ii) yields at least three claims that can be checked by executing code. Original claims that fail their own check on $D$ are dropped, so that revision errors are never confounded with errors in the original report.
 
-\textbf{Scope.} We cover one analysis domain: \emph{comparative and effect analyses on tabular data}, such as group differences, treatment versus control, trends and correlations, and regression coefficients. Claims in this domain have crisp checks (sign, magnitude, significance, rank), and the domain matches the brief's motivating example. Claims are typed as \emph{numeric}, \emph{comparison/direction}, \emph{significance/confidence}, \emph{ranking}, \emph{figure-backed}, and \emph{judgment/synthesis}.
+\textbf{Scope.} We cover one analysis domain: \emph{comparative and effect analyses on tabular data}, such as group differences, treatment versus control, trends and correlations, and regression coefficients. Claims in this domain have crisp checks (sign, magnitude, significance, rank), and the domain matches the brief's motivating example. Claims are typed as \emph{numeric}, \emph{comparison/direction}, \emph{significance/confidence}, \emph{ranking}, \emph{figure-backed}, and \emph{judgment/synthesis}. Unstructured inputs such as text and images are out of scope.
 
 \textbf{Interventions.} Each instance applies exactly one intervention. \emph{Remove records}: random drops, a whole segment (for example, a duplicated batch or one site), or influential points. \emph{Correct a value}: unit or typo fixes, relabeled treatment arms, or sign fixes. \emph{Replace evidence}: swap in a corrected column or table. We add two controls. \emph{Null} interventions touch only data the analysis never used, so nothing should change. \emph{Numbers-only} interventions move values without flipping any conclusion. Severity is varied so that some interventions sit near decision thresholds.
 
@@ -186,11 +188,13 @@ The design is a justification-based truth maintenance system \citep{doyle1979tms
 \item \emph{Check adequacy}: the share of claim mutants that a check rejects. This is our analog of a false-positive rate for verification.
 \item \emph{Rationale accuracy}: whether the rows and columns a revision cites match the ground-truth lineage of $\delta$.
 \end{itemize}
-Baselines produce free text, so their claims are aligned to the originals by an LLM aligner validated against a human-labeled subset. Stochastic methods are run with 3 seeds. We use one API model and one open-weight model served locally with vLLM at temperature 0. We report paired bootstrap CIs over instances, broken down by claim type and intervention type. The ``unnecessary revision'' noise floor is the churn between two independent full reruns on unchanged $D$. The pre-declared primary comparison is our method against each baseline on held-out revision recall and over-revision rate for executable claims. All other metrics are secondary.
+Baselines produce free text, so their claims are aligned to the originals by an LLM aligner validated against a human-labeled subset. Stochastic methods are run with 3 seeds. We use one API model and open-weight models served locally with vLLM in BF16. We report paired bootstrap CIs over instances, broken down by claim type and intervention type. The ``unnecessary revision'' noise floor is the churn between two independent full reruns on unchanged $D$. The pre-declared primary comparison is our method against each baseline on held-out revision recall and over-revision rate for executable claims. All other metrics are secondary.
+
+\textbf{Difficulty and budget analyses} (RQ4). \emph{Dependency distance} counts the computation steps between the corrected input and the value a claim cites, taken from the recorded lineage. A direct aggregate of an input column has distance 1. A statistic computed from a derived table, such as a cleaned or aggregated intermediate file, has distance 2 or more. A judgment claim has distance one more than the claims it cites. We report revision accuracy by distance. For \emph{reasoning and budget}, each agent runs at three reasoning-effort settings (for example, low, medium, and high for API agents, and thinking off or on for local models) and under three token caps. We report accuracy against tokens spent.
 
 We will also categorize failures, such as stale values, missed propagation to dependent claims, over-revision, and numbers with no source in any executed output.
 
-\section{Multi-round corrections (RQ4)}
+\section{Multi-round corrections (RQ5)}
 
 Each held-out analysis receives a chain of three corrections drawn from different intervention types. We run three variants:
 \begin{itemize}
@@ -224,7 +228,7 @@ Oct 5--11 & Baseline & Runnable B0, B1, and B2 on the pilot, with a reproducible
 Oct 15 & Midterm report & Pilot results for the baselines. \\
 Oct 16--Nov 1 & & Dependency-graph method, B3, and ablations on the development split; scale the suite. \\
 Nov 5--10 & Evaluation freeze & Lock the held-out analyses, metrics, budgets, and prompts. \\
-Nov 11--22 & Artifact audit & Main comparison, ablations, and multi-round experiment on the held-out split; peer review and regression check. \\
+Nov 11--22 & Artifact audit & Main comparison, ablations, difficulty and budget analyses, and multi-round experiment on the held-out split; peer review and regression check. \\
 Dec 8/10 & Final & Report, code, and presentation. \\
 \bottomrule
 \end{tabularx}}
@@ -243,7 +247,7 @@ Dec 8/10 & Final & Report, code, and presentation. \\
 
 Negative results, such as links failing to beat retrieval, will be reported with the same rigor.
 
-\textbf{Team roles} (tentative): Muhammad Islam: method, ablations, and metrics. Jenna Russell: sandbox, lineage, and intervention suite. Aditya Sarkar: ReAct/Reflexion baselines and the revision-memory stretch goal. Everyone labels judgment claims. We keep a per-member contribution log.
+\textbf{Team roles} (tentative): Muhammad Islam: method, ablations, metrics, and the dependency-distance and reasoning-budget analyses. Jenna Russell: sandbox, lineage, and intervention suite. Aditya Sarkar: ReAct/Reflexion baselines and the revision-memory stretch goal. Everyone labels judgment claims. We keep a per-member contribution log.
 
 \vspace{-2pt}
 \small
