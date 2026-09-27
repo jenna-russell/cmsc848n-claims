@@ -10,6 +10,8 @@ preset=${1:?preset}; gpus=${2:?gpus}; port=${3:?port}
 repo=$(cd "$(dirname "$0")/.." && pwd)
 n=$(awk -F, '{print NF}' <<<"$gpus")
 if [[ "${MODE:-tp}" == dp ]]; then par=(--data-parallel-size "$n" --tensor-parallel-size 1); else par=(--tensor-parallel-size "$n"); fi
+# The fused all-reduce+RMSNorm pass JIT-compiles FlashInfer kernels and failed on this node; skip it for TP>1.
+if [[ "${MODE:-tp}" != dp && "$n" -gt 1 ]]; then par+=(--compilation-config '{"pass_config":{"fuse_allreduce_rms":false}}'); fi
 
 case "$preset" in
   qwen3.8-27b)
