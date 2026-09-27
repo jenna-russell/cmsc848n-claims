@@ -10,7 +10,9 @@ over the same local model.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -35,7 +37,7 @@ class ClaudeCodeAgent:
         if self.max_budget_usd is not None:
             cmd += ["--max-budget-usd", str(self.max_budget_usd)]
         start = time.monotonic()
-        proc = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True, timeout=self.timeout_s)
+        proc = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True, timeout=self.timeout_s, env=_env())
         seconds = time.monotonic() - start
         _save(self.transcript_path, proc.stdout, proc.stderr)
         try:
@@ -44,13 +46,14 @@ class ClaudeCodeAgent:
             return AgentResult(agent=self.name, ok=False, final_message="", usage=Usage(seconds=seconds),
                                error=f"unparseable output (rc={proc.returncode}): {proc.stderr[-2000:]}")
         u = out.get("usage", {})
-        usage = Usage(input_tokens=u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0),
-                      cached_input_tokens=u.get("cache_read_input_tokens", 0),
+        cached = u.get("cache_read_input_tokens", 0)
+        usage = Usage(input_tokens=u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0) + cached,
+                      cached_input_tokens=cached,
                       output_tokens=u.get("output_tokens", 0), cost_usd=out.get("total_cost_usd"),
                       turns=out.get("num_turns", 0), seconds=seconds)
-        ok = not out.get("is_error", False)
+        ok = not out.get("is_error", False) and proc.returncode == 0
         return AgentResult(agent=self.name, ok=ok, final_message=out.get("result", ""), usage=usage,
-                           error=None if ok else out.get("subtype"))
+                           error=None if ok else f"{out.get('subtype')}: {out.get('result', '')}"[:2000])
 
 
 @dataclass
@@ -78,7 +81,8 @@ class CodexAgent:
         for key, value in self._config().items():
             cmd += ["-c", f"{key}={value}"]
         start = time.monotonic()
-        proc = subprocess.run([*cmd, instructions], capture_output=True, text=True, timeout=self.timeout_s)
+        proc = subprocess.run([*cmd, instructions], capture_output=True, text=True, timeout=self.timeout_s,
+                              env=_env(), stdin=subprocess.DEVNULL)
         seconds = time.monotonic() - start
         _save(self.transcript_path, proc.stdout, proc.stderr)
         usage, final, error = Usage(seconds=seconds), "", None
@@ -101,6 +105,12 @@ class CodexAgent:
         ok = proc.returncode == 0 and error is None
         return AgentResult(agent=self.name, ok=ok, final_message=final, usage=usage,
                            error=error or (None if ok else proc.stderr[-2000:]))
+
+
+def _env() -> dict[str, str]:
+    """Put the analysis environment's python (pandas, scipy, ...) first on PATH as python and python3."""
+    bin_dir = str(Path(sys.executable).parent)
+    return {**os.environ, "PATH": f"{bin_dir}:{os.environ.get('PATH', '')}", "MPLBACKEND": "Agg"}
 
 
 def _save(path: Path | None, stdout: str, stderr: str) -> None:

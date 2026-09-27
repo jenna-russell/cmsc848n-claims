@@ -9,6 +9,8 @@ from pydantic import BaseModel
 
 
 class Usage(BaseModel):
+    """Token accounting. ``input_tokens`` is the total prompt size, including ``cached_input_tokens``."""
+
     input_tokens: int = 0
     cached_input_tokens: int = 0
     output_tokens: int = 0
