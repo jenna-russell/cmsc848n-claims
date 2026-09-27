@@ -82,3 +82,21 @@ def test_finish_requires_valid_json(tmp_path: Path):
     assert _output_problems(tmp_path, ("report.json", "analysis.py")) == [
         "report.json is not valid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
         "analysis.py is missing"]
+
+
+def test_changed_category_name_is_a_reversal():
+    report = Report(title="t", claims=[
+        Claim(id="C1", type=ClaimType.COMPARISON, template="{heavier} are heavier ({m:.0f} g).",
+              cites=["heavier", "m"], check="r['m'] > 0")])
+    gold = gold_revision("t", "i", report, {"heavier": "MALE", "m": 4500.0}, {"heavier": "FEMALE", "m": 4400.0})
+    assert gold.labels[0].label == RevisionLabel.REVERSE
+
+
+def test_scientific_notation_and_churn():
+    assert numbers_match("p = 0.000", "p = 3.1e-273")
+    assert numbers_match("p = 0.013", "p = 1.3e-2")
+    old = {"a": 2.0, "b": 1.0, "n": 10, "k": 3}
+    gold = gold_revision("t", "i", _report(), old, dict(old))
+    pred = RevisedReport(revisions=[{"claim_id": "C1", "label": "update", "new_text": "A (2.04) beats B (1.0)."}])
+    c1 = next(c for c in score(gold, pred).claims if c.claim_id == "C1")
+    assert c1.churn and c1.correct

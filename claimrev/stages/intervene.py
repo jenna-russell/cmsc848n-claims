@@ -30,7 +30,7 @@ def corrected_inputs(task: TaskSpec, intervention: Intervention, dest: Path) -> 
     for f in task.data_files():
         target = dest / f.name
         if f.name == intervention.file:
-            TextTable.read(f, task.header, task.columns).apply(intervention.patch).write(target)
+            TextTable.load(f, task.patch_file(f.name)).apply(intervention.patch).write(target)
         else:
             shutil.copy2(f, target)
         out.append(target)
@@ -54,9 +54,9 @@ def label_candidate(task: TaskSpec, frozen: Path, intervention: Intervention, ou
 def run_interventions(task: TaskSpec, analysis_dir: Path, out: Path, sandbox: Sandbox,
                       workers: int = 32, seed: int = 0) -> list[str]:
     frozen = analysis_dir / "frozen"
-    patch_path = next(f for f in task.data_files() if f.name == task.patch_file)
-    table = TextTable.read(patch_path, task.header, task.columns)
-    cands = candidates(table, task.patch_file, frozen / "analysis.py", seed=seed)
+    paths = {f.name: f for f in task.data_files()}
+    cands = [c for spec in task.patch_files
+             for c in candidates(TextTable.load(paths[spec.name], spec), spec.name, frozen / "analysis.py", seed=seed)]
     with ThreadPoolExecutor(workers) as pool:
         golds = list(pool.map(lambda c: label_candidate(task, frozen, c, out, sandbox), cands))
     selected = select(golds)

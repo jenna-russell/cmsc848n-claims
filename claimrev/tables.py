@@ -10,29 +10,39 @@ import csv
 import io
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pandas as pd
 
 from claimrev.schema import Patch, RemoveRows, SetValues
 
+if TYPE_CHECKING:
+    from claimrev.tasks import PatchFile
+
 
 @dataclass(frozen=True)
 class TextTable:
+    preamble: tuple[str, ...]
     header: str | None
     rows: tuple[str, ...]
     trailer: tuple[str, ...]
     columns: tuple[str, ...]
 
     @classmethod
-    def read(cls, path: Path, header: bool, columns: list[str] | None = None) -> TextTable:
-        lines = path.read_text().splitlines()
+    def read(cls, path: Path, header: bool, columns: list[str] | None = None, preamble: int = 0) -> TextTable:
+        all_lines = path.read_text().splitlines()
+        pre, lines = tuple(all_lines[:preamble]), all_lines[preamble:]
         head = lines[0] if header else None
         body = lines[1:] if header else lines
         n = len(body)
         while n and not body[n - 1].strip():
             n -= 1
         names = columns or next(csv.reader([head or ""], skipinitialspace=True))
-        return cls(head, tuple(body[:n]), tuple(body[n:]), tuple(names))
+        return cls(pre, head, tuple(body[:n]), tuple(body[n:]), tuple(names))
+
+    @classmethod
+    def load(cls, path: Path, spec: PatchFile) -> TextTable:
+        return cls.read(path, spec.header, spec.columns, spec.preamble)
 
     def frame(self) -> pd.DataFrame:
         """Parsed view; the index is the row id that patches refer to."""
@@ -58,5 +68,5 @@ class TextTable:
         return tuple(rows)
 
     def write(self, path: Path) -> None:
-        lines = ([self.header] if self.header is not None else []) + list(self.rows) + list(self.trailer)
+        lines = [*self.preamble, *([self.header] if self.header is not None else []), *self.rows, *self.trailer]
         path.write_text("\n".join(lines) + "\n")

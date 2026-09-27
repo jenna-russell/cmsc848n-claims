@@ -73,9 +73,12 @@ def cmd_revise(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox
     def one(job: tuple[TaskSpec, str, str]) -> str:
         task, iid, method = job
         base = args.run_dir / task.id
-        rec = run_revision(task, base / "analysis" / "frozen", base / "interventions" / iid, method,
-                           base / "revisions" / slug(method) / iid, seed=args.seed)
-        return f"{task.id:10s} {iid:32s} {slug(method):28s} ok={rec.ok} err={(rec.error or '')[:80]}"
+        try:
+            rec = run_revision(task, base / "analysis" / "frozen", base / "interventions" / iid, method,
+                               base / "revisions" / slug(method) / iid, seed=args.seed)
+        except Exception as e:  # one broken job must not stop the batch; it is reported and has no record
+            return f"{task.id:10s} {iid:40s} {slug(method):28s} CRASHED {type(e).__name__}: {str(e)[:100]}"
+        return f"{task.id:10s} {iid:40s} {slug(method):28s} ok={rec.ok} err={(rec.error or '')[:80]}"
     print("\n".join(pmap(one, jobs, args.workers)))
 
 
@@ -87,13 +90,15 @@ def cmd_score(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox)
             rec = RevisionRecord.model_validate_json(rec_path.read_text())
             gold = GoldRevision.model_validate_json((base / "interventions" / rec.intervention_id / "gold.json").read_text())
             by_method.setdefault(rec.method, []).append((score(gold, rec.revised), rec.usage))
-    print(f"{'method':40s} {'inst':>4s} {'claims':>6s} {'recall':>7s} {'over':>6s} {'stale':>6s} {'acc':>6s} {'out_tok':>8s}")
+    print(f"{'method':40s} {'inst':>4s} {'claims':>6s} {'recall':>7s} {'over':>6s} {'churn':>6s} {'stale':>6s} "
+          f"{'lbl_acc':>7s} {'acc':>6s} {'out_tok':>8s}")
     for method, rows in sorted(by_method.items()):
         s = summarize([r[0] for r in rows])
         f = lambda x: f"{x:.2f}" if x is not None else "  -"  # noqa: E731
         out_tok = sum(r[1].output_tokens for r in rows)
         print(f"{slug(method):40s} {s.n_instances:4d} {s.n_claims:6d} {f(s.revision_recall):>7s} "
-              f"{f(s.over_revision_rate):>6s} {f(s.stale_rate):>6s} {f(s.accuracy):>6s} {out_tok:8d}")
+              f"{f(s.over_revision_rate):>6s} {f(s.churn_rate):>6s} {f(s.stale_rate):>6s} {f(s.label_accuracy):>7s} {f(s.accuracy):>6s} "
+              f"{out_tok:8d}")
 
 
 def _selected(run_dir: Path, task: TaskSpec) -> list[str]:

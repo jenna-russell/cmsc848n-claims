@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from claimrev.schema import GoldRevision, RevisedReport, RevisionLabel
 
-NUMBER = re.compile(r"-?\d+(?:,\d{3})*(?:\.\d+)?")
+NUMBER = re.compile(r"-?\d+(?:,\d{3})*(?:\.\d+)?(?:[eE][-+]?\d+)?")
 CHANGED = {RevisionLabel.UPDATE, RevisionLabel.REVERSE, RevisionLabel.CAVEAT}
 
 
@@ -17,7 +17,11 @@ class ClaimScore(BaseModel):
     claim_id: str
     gold: RevisionLabel
     pred: RevisionLabel | None
+    label_correct: bool
+    churn: bool
+    """A should-keep claim was edited, but its numbers are unchanged at the report's precision."""
     correct: bool
+    """Label correct and, for updates, the new numbers match the reference analysis."""
     values_correct: bool | None
 
 
@@ -35,11 +39,13 @@ class RevisionScore(BaseModel):
 
 
 def _numbers(text: str) -> list[tuple[float, int]]:
-    """(value, decimals) for every number in the text."""
+    """(value, decimals) for every number in the text; scientific notation is exact (no rounding slack)."""
     out = []
     for m in NUMBER.findall(text):
         s = m.replace(",", "")
-        out.append((float(s), len(s.split(".")[1]) if "." in s else 0))
+        mantissa = s.lower().split("e")[0]
+        decimals = 12 if "e" in s.lower() else (len(mantissa.split(".")[1]) if "." in mantissa else 0)
+        out.append((float(s), decimals))
     return out
 
 
@@ -59,7 +65,10 @@ def score(gold: GoldRevision, revised: RevisedReport | None) -> RevisionScore:
         pred = p.label if p else None
         values = numbers_match(g.new_text, p.new_text) if (p and g.label == RevisionLabel.UPDATE and g.new_text) else None
         correct = pred == g.label and (values is not False)
-        claims.append(ClaimScore(claim_id=g.claim_id, gold=g.label, pred=pred, correct=correct, values_correct=values))
+        churn = bool(p and g.label == RevisionLabel.KEEP and pred == RevisionLabel.UPDATE
+                     and numbers_match(g.old_text, p.new_text))
+        claims.append(ClaimScore(claim_id=g.claim_id, gold=g.label, pred=pred, label_correct=pred == g.label,
+                                 churn=churn, correct=correct or churn, values_correct=values))
     return RevisionScore(claims=claims, counts=Counter(f"{c.gold}->{c.pred}" for c in claims))
 
 
@@ -68,7 +77,9 @@ class Summary(BaseModel):
     n_claims: int
     revision_recall: float | None
     over_revision_rate: float | None
+    churn_rate: float | None
     stale_rate: float | None
+    label_accuracy: float | None
     accuracy: float | None
 
 
@@ -83,7 +94,9 @@ def summarize(scores: list[RevisionScore]) -> Summary:
     return Summary(
         n_instances=len(scores), n_claims=len(claims),
         revision_recall=frac(sum(c.correct for c in change), change),
-        over_revision_rate=frac(sum(c.pred in CHANGED for c in keep), keep),
+        over_revision_rate=frac(sum(c.pred in CHANGED and not c.churn for c in keep), keep),
+        churn_rate=frac(sum(c.churn for c in keep), keep),
         stale_rate=frac(sum(c.pred in (RevisionLabel.KEEP, None) for c in change), change),
+        label_accuracy=frac(sum(c.label_correct for c in claims), claims),
         accuracy=frac(sum(c.correct for c in claims), claims),
     )

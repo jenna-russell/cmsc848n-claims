@@ -43,7 +43,9 @@ def candidates(table: TextTable, file: str, analysis_py: Path, seed: int = 0) ->
     out: list[Intervention] = []
 
     def add(kind: InterventionKind, gen: str, changelog: str, patch: RemoveRows | SetValues) -> None:
-        out.append(Intervention(id=f"{gen}", kind=kind, file=file, changelog=changelog, patch=patch, generator=gen))
+        stem = "".join(ch if ch.isalnum() else "-" for ch in file)
+        out.append(Intervention(id=f"{gen}@{stem}", kind=kind, file=file, changelog=changelog, patch=patch,
+                                generator=gen))
 
     for frac in (0.05, 0.2):
         rows = sorted(rng.choice(len(df), size=max(1, int(frac * len(df))), replace=False).tolist())
@@ -73,7 +75,7 @@ def candidates(table: TextTable, file: str, analysis_py: Path, seed: int = 0) ->
         for col in [c for c in categorical if c != x][:4]:
             for level in df[col].value_counts().index[:2]:
                 idx = df.index[(df[col] == level) & df[x].notna()].tolist()
-                for factor in (0.9, 0.75, 0.5):
+                for factor in (0.9, 0.75, 0.5, 0.1):
                     add(InterventionKind.CORRECT_VALUE, f"groupscale_{x}_{col}={_level(level)}_x{factor}",
                         f"The {x} values of the {len(idx)} records with {col} = {_level(level)} were recorded in the "
                         f"wrong unit and have been multiplied by {factor}.",
@@ -82,7 +84,7 @@ def candidates(table: TextTable, file: str, analysis_py: Path, seed: int = 0) ->
     for col in categorical:
         levels = df[col].dropna().unique().tolist()
         major = df[col].value_counts().index[0]
-        for frac in (0.1, 0.25, 0.5):
+        for frac in (0.1, 0.25, 0.5, 0.75):
             idx = df.index[df[col] == major]
             rows = sorted(rng.choice(idx, size=max(1, int(frac * len(idx))), replace=False).tolist())
             new = [_level(rng.choice([l for l in levels if l != major])) for _ in rows]

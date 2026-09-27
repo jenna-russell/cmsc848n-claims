@@ -57,11 +57,16 @@ Rules for claims:
 - `type` is one of `numeric`, `comparison`, `significance`, `ranking`, `figure`, `judgment`.
 - `cites` lists the `results.json` keys the sentence uses. For judgment claims, list the ids of
   the claims it rests on.
+- Name the groups a comparison is about literally in the sentence ("Tutored students scored higher
+  than untutored students"), never through placeholders chosen by the data such as
+  `{{higher_group}}`. A ranking claim may put the winning category in a placeholder, but its check
+  must pin that category (`r['top_school'] == 'Northside'`), as in the example.
 - `check` is a Python boolean expression over `r` (the results dict). It must be true exactly when
   the sentence's qualitative content holds: the direction of a difference, significance at the
   stated level, which group ranks first, or a threshold being crossed. Use only `r['key']`,
   numbers, strings, comparison operators, `and`/`or`/`not`, and `abs`/`min`/`max`. It must be true
-  on the current data. Use `null` for purely descriptive numeric claims and for judgment claims.
+  on the current data, and it must be able to become false if the data changed. A check that holds
+  by construction (for example `r['top_share'] >= r['runner_up_share']`) is not allowed. Use `null` for purely descriptive numeric claims and for judgment claims.
 - Figure claims name a figure file that `analysis.py` saves, for example
   "Figure `scores_by_group.png` shows ...", and their check states what the figure shows.
 - Include at least three comparison or significance claims, at least one ranking claim, and at
