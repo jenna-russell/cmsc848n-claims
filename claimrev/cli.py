@@ -13,7 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import TypeVar
 
-from claimrev.paths import RUNS_DIR
+from claimrev.export import export_suite
+from claimrev.paths import REPO_ROOT, RUNS_DIR
 from claimrev.sandbox import Sandbox
 from claimrev.schema import GoldRevision
 from claimrev.score import score, summarize
@@ -101,6 +102,12 @@ def cmd_score(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox)
               f"{out_tok:8d}")
 
 
+def cmd_export(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
+    dest = REPO_ROOT / "suite" / args.run
+    n = export_suite(args.run_dir, tasks, dest)
+    print(f"exported {n} claims to {dest.relative_to(REPO_ROOT)}")
+
+
 def _selected(run_dir: Path, task: TaskSpec) -> list[str]:
     path = run_dir / task.id / "interventions" / "selected.json"
     return json.loads(path.read_text()) if path.exists() else []
@@ -108,7 +115,7 @@ def _selected(run_dir: Path, task: TaskSpec) -> list[str]:
 
 def main() -> None:
     p = argparse.ArgumentParser(prog="claimrev")
-    p.add_argument("command", choices=["analyze", "validate", "intervene", "revise", "score"])
+    p.add_argument("command", choices=["analyze", "validate", "intervene", "revise", "score", "export"])
     p.add_argument("--run", required=True, help="run name under runs/")
     p.add_argument("--tasks", default="", help="comma-separated task ids (default: all pilot tasks)")
     p.add_argument("--agent", default="react:qwen3.8-27b@http://localhost:8000/v1")
@@ -119,7 +126,8 @@ def main() -> None:
     args.run_dir = RUNS_DIR / args.run
     wanted = set(filter(None, args.tasks.split(",")))
     tasks = [t for t in load_tasks() if not wanted or t.id in wanted]
-    commands = {"analyze": cmd_analyze, "validate": cmd_validate, "intervene": cmd_intervene, "revise": cmd_revise, "score": cmd_score}
+    commands = {"analyze": cmd_analyze, "validate": cmd_validate, "intervene": cmd_intervene, "revise": cmd_revise, "score": cmd_score,
+                "export": cmd_export}
     commands[args.command](args, tasks, Sandbox())
 
 

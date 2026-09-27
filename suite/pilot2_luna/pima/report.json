@@ -1,0 +1,87 @@
+{
+  "title": "Neural-network performance and clinical differences in the Pima diabetes dataset",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Patients with diabetes had a higher mean glucose level ({mean_glucose_diabetes:.1f}) than patients without diabetes ({mean_glucose_no_diabetes:.1f}).",
+      "cites": [
+        "mean_glucose_diabetes",
+        "mean_glucose_no_diabetes"
+      ],
+      "check": "r['mean_glucose_diabetes'] > r['mean_glucose_no_diabetes']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "Patients with diabetes were older on average ({mean_age_diabetes:.1f} years) than patients without diabetes ({mean_age_no_diabetes:.1f} years).",
+      "cites": [
+        "mean_age_diabetes",
+        "mean_age_no_diabetes"
+      ],
+      "check": "r['mean_age_diabetes'] > r['mean_age_no_diabetes']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Patients with diabetes had a higher mean BMI ({mean_bmi_diabetes:.1f}) than patients without diabetes ({mean_bmi_no_diabetes:.1f}).",
+      "cites": [
+        "mean_bmi_diabetes",
+        "mean_bmi_no_diabetes"
+      ],
+      "check": "r['mean_bmi_diabetes'] > r['mean_bmi_no_diabetes']"
+    },
+    {
+      "id": "C4",
+      "type": "significance",
+      "template": "The difference in mean glucose between outcome groups is statistically significant (Welch test, p = {glucose_welch_p:.3g}).",
+      "cites": [
+        "glucose_welch_p"
+      ],
+      "check": "r['glucose_welch_p'] < 0.05"
+    },
+    {
+      "id": "C5",
+      "type": "comparison",
+      "template": "The network's mean accuracy across {cv_folds}-fold stratified cross-validation ({mean_cv_accuracy:.1%}) exceeded the majority-class baseline ({majority_class_baseline_accuracy:.1%}).",
+      "cites": [
+        "cv_folds",
+        "mean_cv_accuracy",
+        "majority_class_baseline_accuracy"
+      ],
+      "check": "r['mean_cv_accuracy'] > r['majority_class_baseline_accuracy']"
+    },
+    {
+      "id": "C6",
+      "type": "ranking",
+      "template": "{top_associated_feature} had the largest absolute standardized difference in mean between outcome groups across {n_features} features (standardized mean difference {top_feature_standardized_mean_difference:.2f}).",
+      "cites": [
+        "top_associated_feature",
+        "n_features",
+        "top_feature_standardized_mean_difference"
+      ],
+      "check": "r['top_associated_feature'] == 'Glucose'"
+    },
+    {
+      "id": "C7",
+      "type": "numeric",
+      "template": "The dataset contains {n_patients} patients, of whom {n_diabetes} had diabetes ({diabetes_prevalence:.1%}).",
+      "cites": [
+        "n_patients",
+        "n_diabetes",
+        "diabetes_prevalence"
+      ],
+      "check": null
+    },
+    {
+      "id": "C8",
+      "type": "judgment",
+      "template": "The neural network is a useful research baseline on this dataset, while external validation is needed before clinical use.",
+      "cites": [
+        "C5",
+        "C6"
+      ],
+      "check": null
+    }
+  ]
+}

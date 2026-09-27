@@ -1,0 +1,73 @@
+{
+  "title": "Heart Disease UCI: exploratory analysis",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Patients with heart disease were older on average ({mean_age_disease:.1f} years) than patients without heart disease ({mean_age_no_disease:.1f} years).",
+      "cites": [
+        "mean_age_disease",
+        "mean_age_no_disease"
+      ],
+      "check": "r['mean_age_disease'] > r['mean_age_no_disease']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "Patients with heart disease had a lower mean maximum heart rate ({mean_thalach_disease:.1f} bpm) than patients without heart disease ({mean_thalach_no_disease:.1f} bpm).",
+      "cites": [
+        "mean_thalach_disease",
+        "mean_thalach_no_disease"
+      ],
+      "check": "r['mean_thalach_disease'] < r['mean_thalach_no_disease']"
+    },
+    {
+      "id": "C3",
+      "type": "significance",
+      "template": "The maximum heart rate difference by heart disease status is statistically significant (Welch t-test, p = {thalach_welch_p:.3g}).",
+      "cites": [
+        "thalach_welch_p"
+      ],
+      "check": "r['thalach_welch_p'] < 0.05"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "Patients with exercise-induced angina had a higher heart disease prevalence ({exang_yes_disease_rate:.1%}) than patients without exercise-induced angina ({exang_no_disease_rate:.1%}).",
+      "cites": [
+        "exang_yes_disease_rate",
+        "exang_no_disease_rate"
+      ],
+      "check": "r['exang_yes_disease_rate'] > r['exang_no_disease_rate']"
+    },
+    {
+      "id": "C5",
+      "type": "ranking",
+      "template": "The {top_cp_category} chest pain category had the highest heart disease prevalence ({top_cp_disease_rate:.1%}) among the chest pain categories.",
+      "cites": [
+        "top_cp_category",
+        "top_cp_disease_rate"
+      ],
+      "check": "r['top_cp_category'] == 'asymptomatic' and r['top_cp_disease_rate'] > r['top_cp_runner_up_rate']"
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "The cleaned analysis includes {n_patients} patients, of whom {n_disease_present} had a positive heart disease outcome.",
+      "cites": [
+        "n_patients",
+        "n_disease_present"
+      ],
+      "check": null
+    },
+    {
+      "id": "C7",
+      "type": "numeric",
+      "template": "K-means assigned the patients to {n_clusters} clusters using standardized measurements and one-hot encoded categories.",
+      "cites": [
+        "n_clusters"
+      ],
+      "check": null
+    }
+  ]
+}

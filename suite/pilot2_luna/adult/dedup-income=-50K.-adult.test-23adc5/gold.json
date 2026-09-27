@@ -1,0 +1,88 @@
+{
+  "task_id": "adult",
+  "intervention_id": "dedup-income=-50K.-adult.test-23adc5",
+  "outcome": "numbers_only",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Men had a higher share of records above the Adult dataset's income threshold (30.4%) than women (10.9%).",
+      "new_text": "Men had a higher share of records above the Adult dataset's income threshold (26.7%) than women (9.3%).",
+      "check_old": true,
+      "check_new": true
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "People with a bachelor's, master's, doctoral, or professional degree had a higher share above the income threshold (48.1%) than people with other education levels (16.0%).",
+      "new_text": "People with a bachelor's, master's, doctoral, or professional degree had a higher share above the income threshold (43.6%) than people with other education levels (13.7%).",
+      "check_old": true,
+      "check_new": true
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Adults age thirty or older had a higher share above the income threshold (31.9%) than adults younger than thirty (5.1%).",
+      "new_text": "Adults age thirty or older had a higher share above the income threshold (28.1%) than adults younger than thirty (4.4%).",
+      "check_old": true,
+      "check_new": true
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The association between sex and income-threshold status is statistically significant (chi-square p < 0.05).",
+      "new_text": "The association between sex and income-threshold status is statistically significant (chi-square p < 0.05).",
+      "check_old": true,
+      "check_new": true
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The association between college-level education and income-threshold status is statistically significant (chi-square p < 0.05).",
+      "new_text": "The association between college-level education and income-threshold status is statistically significant (chi-square p < 0.05).",
+      "check_old": true,
+      "check_new": true
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Prof-school had the highest observed share above the income threshold among education categories (74.0%).",
+      "new_text": "Prof-school had the highest observed share above the income threshold among education categories (70.4%).",
+      "check_old": true,
+      "check_new": true
+    },
+    {
+      "claim_id": "C7",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The analysis includes 48,842 records after cleaning.",
+      "new_text": "The analysis includes 46,919 records after cleaning.",
+      "check_old": null,
+      "check_new": null
+    },
+    {
+      "claim_id": "C8",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Held-out ROC-AUC for the logistic regression model was 0.904.",
+      "new_text": "Held-out ROC-AUC for the logistic regression model was 0.901.",
+      "check_old": null,
+      "check_new": null
+    },
+    {
+      "claim_id": "C9",
+      "label": "update",
+      "source": "auto",
+      "old_text": "People married to a civilian spouse had a higher share above the income threshold (44.6%) than never-married people (4.5%).",
+      "new_text": "People married to a civilian spouse had a higher share above the income threshold (40.2%) than never-married people (3.9%).",
+      "check_old": true,
+      "check_new": true
+    }
+  ]
+}

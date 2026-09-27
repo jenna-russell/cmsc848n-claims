@@ -1,0 +1,70 @@
+{
+  "task_id": "penguins",
+  "intervention_id": "groupscale-Body-Mass-g-Island=Biscoe-x0.1-penguins-lter.csv-82137f",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The cleaned dataset contains 344 penguins across 3 species.",
+      "new_text": "The cleaned dataset contains 344 penguins across 3 species.",
+      "check_old": null,
+      "check_new": null
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The most frequently observed species was Adelie Penguin (Pygoscelis adeliae), with 152 penguins.",
+      "new_text": "The most frequently observed species was Adelie Penguin (Pygoscelis adeliae), with 152 penguins.",
+      "check_old": true,
+      "check_new": true
+    },
+    {
+      "claim_id": "C3",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "Gentoo penguins had higher mean body mass (5067.7 g) than Adelie penguins (3703.0 g; Welch p = 4.8e-64).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Gentoo penguins had longer mean flippers (217.0 mm) than Adelie penguins (190.0 mm; Welch p = 8.2e-97).",
+      "new_text": "Gentoo penguins had longer mean flippers (217.0 mm) than Adelie penguins (190.0 mm; Welch p = 8.2e-97).",
+      "check_old": true,
+      "check_new": true
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Chinstrap penguins had longer mean bills (48.8 mm) than Adelie penguins (38.8 mm; Welch p = 3.5e-41).",
+      "new_text": "Chinstrap penguins had longer mean bills (48.8 mm) than Adelie penguins (38.8 mm; Welch p = 3.5e-41).",
+      "check_old": true,
+      "check_new": true
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Bill length and flipper length had a positive Pearson correlation (r = 0.66; p = 1.1e-43).",
+      "new_text": "Bill length and flipper length had a positive Pearson correlation (r = 0.66; p = 1.1e-43).",
+      "check_old": null,
+      "check_new": null
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Figure `correlation_analysis.png` shows a positive linear trend between bill length and flipper length.",
+      "new_text": "Figure `correlation_analysis.png` shows a positive linear trend between bill length and flipper length.",
+      "check_old": true,
+      "check_new": true
+    }
+  ]
+}

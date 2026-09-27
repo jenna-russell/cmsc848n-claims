@@ -1,0 +1,77 @@
+{
+  "title": "Palmer Archipelago penguin population patterns",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "numeric",
+      "template": "The cleaned dataset contains {n_penguins} penguins across {n_species} species.",
+      "cites": [
+        "n_penguins",
+        "n_species"
+      ],
+      "check": null
+    },
+    {
+      "id": "C2",
+      "type": "ranking",
+      "template": "The most frequently observed species was {top_species}, with {top_species_count} penguins.",
+      "cites": [
+        "top_species",
+        "top_species_count"
+      ],
+      "check": "r['top_species'] == 'Adelie Penguin (Pygoscelis adeliae)'"
+    },
+    {
+      "id": "C3",
+      "type": "significance",
+      "template": "Gentoo penguins had higher mean body mass ({mean_body_mass_g_gentoo:.1f} g) than Adelie penguins ({mean_body_mass_g_adelie:.1f} g; Welch p = {body_mass_g_gentoo_adelie_p:.2g}).",
+      "cites": [
+        "mean_body_mass_g_gentoo",
+        "mean_body_mass_g_adelie",
+        "body_mass_g_gentoo_adelie_p"
+      ],
+      "check": "r['mean_body_mass_g_gentoo'] > r['mean_body_mass_g_adelie'] and r['body_mass_g_gentoo_adelie_p'] < 0.05"
+    },
+    {
+      "id": "C4",
+      "type": "significance",
+      "template": "Gentoo penguins had longer mean flippers ({mean_flipper_mm_gentoo:.1f} mm) than Adelie penguins ({mean_flipper_mm_adelie:.1f} mm; Welch p = {flipper_mm_gentoo_adelie_p:.2g}).",
+      "cites": [
+        "mean_flipper_mm_gentoo",
+        "mean_flipper_mm_adelie",
+        "flipper_mm_gentoo_adelie_p"
+      ],
+      "check": "r['mean_flipper_mm_gentoo'] > r['mean_flipper_mm_adelie'] and r['flipper_mm_gentoo_adelie_p'] < 0.05"
+    },
+    {
+      "id": "C5",
+      "type": "significance",
+      "template": "Chinstrap penguins had longer mean bills ({mean_bill_mm_chinstrap:.1f} mm) than Adelie penguins ({mean_bill_mm_adelie:.1f} mm; Welch p = {bill_mm_chinstrap_adelie_p:.2g}).",
+      "cites": [
+        "mean_bill_mm_chinstrap",
+        "mean_bill_mm_adelie",
+        "bill_mm_chinstrap_adelie_p"
+      ],
+      "check": "r['mean_bill_mm_chinstrap'] > r['mean_bill_mm_adelie'] and r['bill_mm_chinstrap_adelie_p'] < 0.05"
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "Bill length and flipper length had a positive Pearson correlation (r = {bill_flipper_pearson_r:.2f}; p = {bill_flipper_p:.2g}).",
+      "cites": [
+        "bill_flipper_pearson_r",
+        "bill_flipper_p"
+      ],
+      "check": null
+    },
+    {
+      "id": "C7",
+      "type": "figure",
+      "template": "Figure `correlation_analysis.png` shows a positive linear trend between bill length and flipper length.",
+      "cites": [
+        "bill_flipper_slope"
+      ],
+      "check": "r['bill_flipper_slope'] > 0"
+    }
+  ]
+}

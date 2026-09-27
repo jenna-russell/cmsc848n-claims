@@ -1,0 +1,93 @@
+{
+  "title": "UCI Adult Income: group patterns, prediction, and clustering",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Men had a higher share of records above the Adult dataset's income threshold ({male_income_over_50k_share:.1%}) than women ({female_income_over_50k_share:.1%}).",
+      "cites": [
+        "male_income_over_50k_share",
+        "female_income_over_50k_share"
+      ],
+      "check": "r['male_income_over_50k_share'] > r['female_income_over_50k_share']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "People with a bachelor's, master's, doctoral, or professional degree had a higher share above the income threshold ({college_income_over_50k_share:.1%}) than people with other education levels ({noncollege_income_over_50k_share:.1%}).",
+      "cites": [
+        "college_income_over_50k_share",
+        "noncollege_income_over_50k_share"
+      ],
+      "check": "r['college_income_over_50k_share'] > r['noncollege_income_over_50k_share']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Adults age thirty or older had a higher share above the income threshold ({age_30_plus_income_over_50k_share:.1%}) than adults younger than thirty ({under_30_income_over_50k_share:.1%}).",
+      "cites": [
+        "age_30_plus_income_over_50k_share",
+        "under_30_income_over_50k_share"
+      ],
+      "check": "r['age_30_plus_income_over_50k_share'] > r['under_30_income_over_50k_share']"
+    },
+    {
+      "id": "C4",
+      "type": "significance",
+      "template": "The association between sex and income-threshold status is statistically significant (chi-square p < {significance_alpha:.2f}).",
+      "cites": [
+        "male_female_chi2_p",
+        "significance_alpha"
+      ],
+      "check": "r['male_female_chi2_p'] < r['significance_alpha']"
+    },
+    {
+      "id": "C5",
+      "type": "significance",
+      "template": "The association between college-level education and income-threshold status is statistically significant (chi-square p < {significance_alpha:.2f}).",
+      "cites": [
+        "college_noncollege_chi2_p",
+        "significance_alpha"
+      ],
+      "check": "r['college_noncollege_chi2_p'] < r['significance_alpha']"
+    },
+    {
+      "id": "C6",
+      "type": "ranking",
+      "template": "{top_education} had the highest observed share above the income threshold among education categories ({top_education_income_share:.1%}).",
+      "cites": [
+        "top_education",
+        "top_education_income_share"
+      ],
+      "check": "r['top_education'] == 'Prof-school'"
+    },
+    {
+      "id": "C7",
+      "type": "numeric",
+      "template": "The analysis includes {n_records:,} records after cleaning.",
+      "cites": [
+        "n_records"
+      ],
+      "check": null
+    },
+    {
+      "id": "C8",
+      "type": "numeric",
+      "template": "Held-out ROC-AUC for the logistic regression model was {roc_auc:.3f}.",
+      "cites": [
+        "roc_auc"
+      ],
+      "check": null
+    },
+    {
+      "id": "C9",
+      "type": "comparison",
+      "template": "People married to a civilian spouse had a higher share above the income threshold ({married_civ_spouse_income_over_50k_share:.1%}) than never-married people ({never_married_income_over_50k_share:.1%}).",
+      "cites": [
+        "married_civ_spouse_income_over_50k_share",
+        "never_married_income_over_50k_share"
+      ],
+      "check": "r['married_civ_spouse_income_over_50k_share'] > r['never_married_income_over_50k_share']"
+    }
+  ]
+}

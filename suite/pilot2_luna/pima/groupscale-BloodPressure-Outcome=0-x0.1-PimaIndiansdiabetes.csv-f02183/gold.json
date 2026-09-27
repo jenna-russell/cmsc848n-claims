@@ -1,0 +1,79 @@
+{
+  "task_id": "pima",
+  "intervention_id": "groupscale-BloodPressure-Outcome=0-x0.1-PimaIndiansdiabetes.csv-f02183",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Patients with diabetes had a higher mean glucose level (142.3) than patients without diabetes (110.6).",
+      "new_text": "Patients with diabetes had a higher mean glucose level (142.3) than patients without diabetes (110.6).",
+      "check_old": true,
+      "check_new": true
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Patients with diabetes were older on average (37.1 years) than patients without diabetes (31.2 years).",
+      "new_text": "Patients with diabetes were older on average (37.1 years) than patients without diabetes (31.2 years).",
+      "check_old": true,
+      "check_new": true
+    },
+    {
+      "claim_id": "C3",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Patients with diabetes had a higher mean BMI (35.4) than patients without diabetes (30.9).",
+      "new_text": "Patients with diabetes had a higher mean BMI (35.4) than patients without diabetes (30.9).",
+      "check_old": true,
+      "check_new": true
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The difference in mean glucose between outcome groups is statistically significant (Welch test, p = 2.84e-41).",
+      "new_text": "The difference in mean glucose between outcome groups is statistically significant (Welch test, p = 2.84e-41).",
+      "check_old": true,
+      "check_new": true
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The network's mean accuracy across 10-fold stratified cross-validation (77.1%) exceeded the majority-class baseline (65.1%).",
+      "new_text": "The network's mean accuracy across 10-fold stratified cross-validation (97.3%) exceeded the majority-class baseline (65.1%).",
+      "check_old": true,
+      "check_new": true
+    },
+    {
+      "claim_id": "C6",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "Glucose had the largest absolute standardized difference in mean between outcome groups across 8 features (standardized mean difference 1.16).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The dataset contains 768 patients, of whom 268 had diabetes (34.9%).",
+      "new_text": "The dataset contains 768 patients, of whom 268 had diabetes (34.9%).",
+      "check_old": null,
+      "check_new": null
+    },
+    {
+      "claim_id": "C8",
+      "label": null,
+      "source": "pending",
+      "old_text": "The neural network is a useful research baseline on this dataset, while external validation is needed before clinical use.",
+      "new_text": null,
+      "check_old": null,
+      "check_new": null
+    }
+  ]
+}

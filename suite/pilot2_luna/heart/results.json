@@ -1,0 +1,19 @@
+{
+  "n_patients": 303,
+  "n_disease_present": 139,
+  "n_no_disease": 164,
+  "n_exact_duplicates_removed": 0,
+  "n_missing_cells_imputed": 6,
+  "mean_age_disease": 56.62589928057554,
+  "mean_age_no_disease": 52.58536585365854,
+  "mean_thalach_disease": 139.25899280575538,
+  "mean_thalach_no_disease": 158.3780487804878,
+  "thalach_welch_p": 9.106165923728838e-14,
+  "exang_yes_disease_rate": 0.7676767676767676,
+  "exang_no_disease_rate": 0.3088235294117647,
+  "top_cp_category": "asymptomatic",
+  "top_cp_disease_rate": 0.7291666666666666,
+  "top_cp_runner_up_rate": 0.30434782608695654,
+  "n_clusters": 3,
+  "cluster_0_disease_rate": 0.20833333333333334
+}

@@ -1,0 +1,30 @@
+{
+  "id": "dedup-Clutch-Completion=No-penguins-lter.csv-5bf8a9",
+  "kind": "remove_records",
+  "file": "penguins_lter.csv",
+  "changelog": "18 records with Clutch Completion = No were duplicate entries and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      6,
+      29,
+      38,
+      68,
+      69,
+      130,
+      131,
+      138,
+      139,
+      192,
+      198,
+      270,
+      276,
+      277,
+      292,
+      300,
+      303,
+      315
+    ]
+  },
+  "generator": "dedup_Clutch Completion=No"
+}

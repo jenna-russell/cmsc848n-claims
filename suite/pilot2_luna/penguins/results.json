@@ -1,0 +1,18 @@
+{
+  "n_penguins": 344,
+  "n_species": 3,
+  "top_species": "Adelie Penguin (Pygoscelis adeliae)",
+  "top_species_count": 152,
+  "mean_body_mass_g_gentoo": 5067.741935483871,
+  "mean_body_mass_g_adelie": 3702.9605263157896,
+  "body_mass_g_gentoo_adelie_p": 4.785409842790623e-64,
+  "mean_flipper_mm_gentoo": 217.0241935483871,
+  "mean_flipper_mm_adelie": 190.0,
+  "flipper_mm_gentoo_adelie_p": 8.180069542309464e-97,
+  "mean_bill_mm_chinstrap": 48.83382352941177,
+  "mean_bill_mm_adelie": 38.82861842105264,
+  "bill_mm_chinstrap_adelie_p": 3.487485194547885e-41,
+  "bill_flipper_pearson_r": 0.6558581947136155,
+  "bill_flipper_slope": 1.6895652233795975,
+  "bill_flipper_p": 1.12512556008475e-43
+}

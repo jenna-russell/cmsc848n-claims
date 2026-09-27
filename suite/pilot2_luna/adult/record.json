@@ -1,0 +1,37 @@
+{
+  "task_id": "adult",
+  "agent": {
+    "agent": "codex:gpt-6-luna:high",
+    "ok": true,
+    "final_message": "Completed the reproducible analysis. The clean rerun regenerated all outputs from `adult.data` and `adult.test`; all nine report claims rendered and their checks passed.\n\nThe held-out test set had **85.1% accuracy** and **0.904 ROC-AUC**. The analysis includes 48,842 records.\n\n- [Analysis script](</home/jenna/cmsc848n-claims/runs/pilot2_luna/adult/analysis/work/analysis.py>)\n- [Cleaned data](</home/jenna/cmsc848n-claims/runs/pilot2_luna/adult/analysis/work/cleaned_data.csv>)\n- [Predictions and metrics](</home/jenna/cmsc848n-claims/runs/pilot2_luna/adult/analysis/work/model_predictions.csv>) · [Model checkpoint](</home/jenna/cmsc848n-claims/runs/pilot2_luna/adult/analysis/work/model_checkpoint.pkl>)\n- [Clustering profiles](</home/jenna/cmsc848n-claims/runs/pilot2_luna/adult/analysis/work/clustering_results.csv>) · [Cluster assignments](</home/jenna/cmsc848n-claims/runs/pilot2_luna/adult/analysis/work/cluster_assignments.csv>)\n- [PDF report](</home/jenna/cmsc848n-claims/runs/pilot2_luna/adult/analysis/work/analysis_report.pdf>) · [Results](</home/jenna/cmsc848n-claims/runs/pilot2_luna/adult/analysis/work/results.json>) · [Report claims](</home/jenna/cmsc848n-claims/runs/pilot2_luna/adult/analysis/work/report.json>)",
+    "usage": {
+      "input_tokens": 410397,
+      "cached_input_tokens": 382720,
+      "output_tokens": 11650,
+      "cost_usd": null,
+      "turns": 1,
+      "tool_calls": 7,
+      "seconds": 245.985072218813
+    },
+    "error": null
+  },
+  "validation": {
+    "ran": true,
+    "reproducible": true,
+    "matches_agent_results": true,
+    "valid_claims": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9"
+    ],
+    "dropped": [],
+    "error": null
+  },
+  "n_checkable": 7
+}
