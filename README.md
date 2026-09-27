@@ -73,6 +73,22 @@ uv run claimrev score     --run pilot
 
 Outputs go to `runs/<run>/<task>/` (set `CLAIMREV_RUNS` to move them).
 
+### Models
+
+All local models are served in BF16 (no FP8 or other quantized checkpoints). Chosen on 2026-09-27 for agentic
+capability among open-weight models that fit one 8×H100 node in BF16 (AA = Artificial Analysis, independent;
+V = vendor-reported):
+
+| Preset | Model | Params (active) | GPUs | Evidence |
+|---|---|---|---|---|
+| `qwen3.8-flash-next` | Qwen/Qwen3.8-Flash-Next | 180B MoE (6B) | 8 | AA intelligence 39.8, Terminal-Bench 2.1 86.1; V SWE-bench Pro 62.5 |
+| `qwen3.8-27b` | Qwen/Qwen3.8-27B | 27.8B dense | 1–2 | AA 33.7, TB2.1 79.8; V SWE-bench Pro 61.7 |
+| `laguna-s-2.1` | poolside/Laguna-S-2.1 | 118B MoE (8B) | 4 | V only: TB2.1 70.2, SWE-bench Pro 59.4 |
+| `k2-horizon-36b` | IFM/K2-Horizon-MoVA-36B-A4B | 37B MoE (~4B) | 2 | AA 25.3, TB2.1 56.6 |
+
+Excluded: natively FP8/FP4 releases (MiniMax-M2.7, Mistral Small 4, DeepSeek-V4-Flash, Devstral 2) and models
+too large for 640 GB in BF16 (GLM-5.2, Kimi K3, DeepSeek-V4-Pro). gpt-oss-20b was used only for early pilots.
+
 ### Agents
 
 | Spec | Agent |

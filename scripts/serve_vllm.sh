@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Serve a local model with an OpenAI-compatible API (chat completions + tool calls).
 # Usage: scripts/serve_vllm.sh <preset> <gpu-list> <port>
-#   scripts/serve_vllm.sh qwen3.8-27b 0,1 8000
-#   scripts/serve_vllm.sh gpt-oss-20b 2 8001
+#   scripts/serve_vllm.sh qwen3.8-27b 0 8000              one GPU
+#   MODE=dp scripts/serve_vllm.sh qwen3.8-27b 2,3,4,5 8002  data-parallel replicas behind one endpoint
+#   scripts/serve_vllm.sh qwen3.8-flash-next 0,1,2,3,4,5,6,7 8000   tensor-parallel across GPUs
+# All weights are served in BF16 (no FP8/quantized checkpoints).
 set -euo pipefail
 preset=${1:?preset}; gpus=${2:?gpus}; port=${3:?port}
 repo=$(cd "$(dirname "$0")/.." && pwd)
-tp=$(awk -F, '{print NF}' <<<"$gpus")
+n=$(awk -F, '{print NF}' <<<"$gpus")
+if [[ "${MODE:-tp}" == dp ]]; then par=(--data-parallel-size "$n" --tensor-parallel-size 1); else par=(--tensor-parallel-size "$n"); fi
 
 case "$preset" in
   qwen3.8-27b)
@@ -16,6 +19,16 @@ case "$preset" in
   qwen3-32b)
     model=Qwen/Qwen3-32B
     extra=(--tool-call-parser hermes --reasoning-parser qwen3 --max-model-len 40960) ;;
+  qwen3.8-flash-next)
+    model=Qwen/Qwen3.8-Flash-Next; export HF_HOME=${CLAIMREV_HF_HOME:-/scratch/jenna/cmsc848n/hf}
+    extra=(--tool-call-parser qwen3_coder --reasoning-parser qwen3 --max-model-len 131072
+           --max-num-seqs 256 --enable-expert-parallel --no-enable-flashinfer-autotune) ;;
+  laguna-s-2.1)
+    model=poolside/Laguna-S-2.1; export HF_HOME=${CLAIMREV_HF_HOME:-/scratch/jenna/cmsc848n/hf}
+    extra=(--tool-call-parser poolside_v1 --reasoning-parser poolside_v1 --max-model-len 131072) ;;
+  k2-horizon-36b)
+    model=IFM/K2-Horizon-MoVA-36B-A4B; export HF_HOME=${CLAIMREV_HF_HOME:-/scratch/jenna/cmsc848n/hf}
+    extra=(--tool-call-parser k2_horizon --reasoning-parser k2_horizon --max-model-len 131072) ;;
   gpt-oss-20b)
     model=openai/gpt-oss-20b
     extra=(--tool-call-parser openai --reasoning-parser openai_gptoss --max-model-len 131072) ;;
@@ -26,6 +39,6 @@ mkdir -p "$repo/runs/logs"
 export CUDA_VISIBLE_DEVICES=$gpus
 export PATH="$repo/.venv-vllm/bin:/usr/local/cuda/bin:$PATH"
 exec "$repo/.venv-vllm/bin/vllm" serve "$model" \
-  --served-model-name "$preset" --port "$port" --tensor-parallel-size "$tp" \
+  --served-model-name "$preset" --port "$port" "${par[@]}" \
   --enable-auto-tool-choice --enable-prefix-caching --gpu-memory-utilization 0.90 \
   "${extra[@]}"
