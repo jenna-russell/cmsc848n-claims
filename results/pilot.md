@@ -24,12 +24,28 @@ A failed revision (no valid output) is scored as leaving the report unchanged; `
 | Qwen3.8-27B, no-trace agent | 0.88 | 0.07 | 0.02 | 0.03 | 0.94 | 0.91 | 0.00 | 786k |
 | Qwen3.8-27B, B1 rerun | 0.80 | 0.01 | 0.01 | 0.01 | 0.96 | 0.90 | 0.00 | 773k |
 | Qwen3.8-27B, B2a critique | 0.16 | 0.15 | 0.01 | 0.17 | 0.55 | 0.53 | 0.13 | 451k |
+| Qwen3.8-Flash-Next, B2b agent (with code) | 1.00 | 0.05 | 0.01 | 0.00 | 0.97 | 0.97 | 0.00 | 263k |
+| Qwen3.8-Flash-Next, no-trace agent | 0.81 | 0.08 | 0.02 | 0.07 | 0.91 | 0.87 | 0.04 | 644k |
+| Qwen3.8-Flash-Next, B1 rerun (21/23; 2 crashed, fixed) | 0.85 | 0.08 | 0.02 | 0.00 | 0.94 | 0.89 | 0.00 | 688k |
+| Qwen3.8-Flash-Next, B2a critique | 0.19 | 0.25 | 0.00 | 0.00 | 0.55 | 0.49 | 0.00 | 414k |
 | gpt-oss-20b, B2b agent (with code) | 0.65 | 0.02 | 0.04 | 0.33 | 0.77 | 0.81 | 0.09 | 239k |
 | gpt-oss-20b, B2a critique | 0.14 | 0.13 | 0.00 | 0.31 | 0.56 | 0.53 | 0.00 | 65k |
 | gpt-oss-20b, B1 rerun | 0.28 | 0.48 | 0.11 | 0.24 | 0.55 | 0.41 | 0.13 | 256k |
 | B0 none | 0.00 | 0.00 | 0.00 | 1.00 | 0.53 | 0.53 | 0.00 | 0 |
 
-Qwen3.8-Flash-Next, Laguna-S-2.1 and K2-Horizon are queued.
+Laguna-S-2.1 (poolside) and K2-Horizon (IFM) are running; B3 retrieval-assisted revision is implemented and queued.
+
+### The same models as analysts (stage 1, 4 pilot tasks)
+
+| Analyst | Usable analyses | Checkable claims kept | Dropped (fragile / invalid) | Median output tokens | Median input tokens |
+|---|---|---|---|---|---|
+| Codex gpt-6-luna (high) | 4/4 | 23 | 0 / 0 | 12k | 418k |
+| Qwen3.8-27B | 3/4 (heart hit the context limit; re-running) | 29 | 0 / 0 | 50k | 1,596k |
+| Qwen3.8-Flash-Next | 2/4 (adult: no report in 60 turns; pima: not reproducible) | 19 | 2 / 0 | 68k | 3,039k |
+| gpt-oss-20b | 1/4 | 3 | 4 / 4 | 23k | 562k |
+
+Open models write longer, richer reports but need 4-7x the output tokens and far more context, and they fail
+the reproducibility contract more often (an unseeded neural network in Flash-Next's pima analysis).
 
 By correction outcome (`claimrev score --run pilot2_luna --by-outcome`):
 
@@ -47,8 +63,8 @@ Reading the tables:
   The suite in this setting is too easy to separate strong methods. Headroom is in (a) weaker/cheaper models,
   (b) settings without the original code (B1-style), (c) corrections near decision thresholds, (d) judgment
   claims, and (e) multiple rounds of corrections.
-- An open 27B model on one GPU (Qwen3.8-27B) matches the frontier agent when it has the code (1.00), so the
-  with-code setting is saturated for strong models. gpt-oss-20b with the same tools is much weaker (0.81),
+- An open 27B model on one GPU (Qwen3.8-27B) matches the frontier agent when it has the code (1.00), and the
+  much larger Qwen3.8-Flash-Next is no better (0.97), so the with-code setting is saturated for strong models. gpt-oss-20b with the same tools is much weaker (0.81),
   mostly by leaving claims stale (33%).
 - **Without the analysis code (no-trace), accuracy drops to 0.91 and over-revision appears (19% of claims
   after null corrections; flip recall 0.86)**: the agent must reconstruct how each number was computed. This is the setting where
