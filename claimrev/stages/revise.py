@@ -5,6 +5,8 @@ Method specs:
   critique:<model>@<url>   B2a: one LLM call with the report and changelog, no tools
   agent:<agent-spec>       B2b: tool-using agent with original code/outputs and corrected inputs
   rerun:<agent-spec>       B1: redo the analysis from scratch on corrected inputs, then revise
+  notrace:<agent-spec>     tool-using agent with original and corrected inputs but no analysis code or outputs:
+                           it must reconstruct how each claim was computed
 """
 
 from __future__ import annotations
@@ -38,6 +40,15 @@ WITH_TOOLS = """## Materials in the current directory
 
 You may read files and write and run Python scripts, for example a copy of `analysis.py` that
 reads from `corrected/`."""
+
+NO_TRACE = """## Materials in the current directory
+
+- `original/`: the original input files the report was computed from.
+- `corrected/`: the corrected input files.
+
+The code that produced the report is not available. Work out how each claim's numbers were computed from
+the original data (reproduce them), then recompute them on the corrected data. You may write and run
+Python scripts."""
 
 RERUN = """## Materials in the current directory
 
@@ -80,9 +91,9 @@ def run_revision(task: TaskSpec, frozen: Path, idir: Path, method: str, out: Pat
         record = RevisionRecord(**base, ok=True, revised=RevisedReport(revisions=keep), usage=Usage())
     elif kind == "critique":
         record = _critique(base, spec, _prompt(text, intervention, NO_TOOLS), seed)
-    elif kind in ("agent", "rerun"):
-        section = WITH_TOOLS if kind == "agent" else RERUN.format(task_prompt=task.prompt)
-        work = _workdir(task, frozen, idir, out / "work", with_original=kind == "agent")
+    elif kind in ("agent", "rerun", "notrace"):
+        section = {"agent": WITH_TOOLS, "notrace": NO_TRACE, "rerun": RERUN.format(task_prompt=task.prompt)}[kind]
+        work = _workdir(task, frozen, idir, out / "work", with_inputs=kind != "rerun", with_trace=kind == "agent")
         agent = make_agent(spec, transcript_path=out / "transcript.jsonl", seed=seed)
         result = agent.run(_prompt(text, intervention, section), work, required_files=("revised_report.json",))
         revised, error = _parse(work / "revised_report.json")
@@ -100,16 +111,18 @@ def _prompt(report_text: str, intervention: Intervention, section: str) -> str:
         report=report_text, changelog=intervention.changelog, method_section=section)
 
 
-def _workdir(task: TaskSpec, frozen: Path, idir: Path, work: Path, with_original: bool) -> Path:
+def _workdir(task: TaskSpec, frozen: Path, idir: Path, work: Path, with_inputs: bool, with_trace: bool) -> Path:
+    """corrected/ always; original/ gets the original inputs, and the analysis trace only if ``with_trace``."""
     remove_tree(work)
     shutil.copytree(idir / "data", work / "corrected")
     make_readonly(work / "corrected")
-    if with_original:
+    if with_inputs:
         (work / "original").mkdir()
         for f in task.data_files():
             shutil.copy2(f, work / "original" / f.name)
-        for name in ("analysis.py", "results.json"):
-            shutil.copy2(frozen / name, work / "original" / name)
+        if with_trace:
+            for name in ("analysis.py", "results.json"):
+                shutil.copy2(frozen / name, work / "original" / name)
         make_readonly(work / "original")
     return work
 
