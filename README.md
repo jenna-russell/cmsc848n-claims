@@ -86,6 +86,10 @@ V = vendor-reported):
 | `laguna-s-2.1` | poolside/Laguna-S-2.1 | 118B MoE (8B) | 4 | V only: TB2.1 70.2, SWE-bench Pro 59.4 |
 | `k2-horizon-36b` | IFM/K2-Horizon-MoVA-36B-A4B | 37B MoE (~4B) | 2 | AA 25.3, TB2.1 56.6 |
 
+**Lineup used going forward (decided 2026-09-27):** Codex `gpt-6-luna` (API reference), Qwen3.8-27B (main open
+model), Laguna-S-2.1 and K2-Horizon (second and third families). Qwen3.8-Flash-Next and gpt-oss-20b were run in
+the pilot only: Flash-Next was no better than Qwen3.8-27B on this task and needs the whole node.
+
 Excluded: natively FP8/FP4 releases (MiniMax-M2.7, Mistral Small 4, DeepSeek-V4-Flash, Devstral 2) and models
 too large for 640 GB in BF16 (GLM-5.2, Kimi K3, DeepSeek-V4-Pro). gpt-oss-20b was used only for early pilots.
 
