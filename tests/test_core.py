@@ -230,3 +230,19 @@ def test_sandbox_kills_background_jobs(tmp_path: Path):
     assert Sandbox().run_script(tmp_path, "bg.py").ok
     left = subprocess.run(["pgrep", "-f", "^sleep 61.5$"], capture_output=True, text=True).stdout.split()
     assert left == []
+
+
+def test_sandbox_bounds_process_count(tmp_path: Path):
+    from claimrev.sandbox import Sandbox
+    (tmp_path / "fork.py").write_text(
+        "import subprocess\nps = []\ntry:\n    for _ in range(100):\n        ps.append(subprocess.Popen(['sleep', '5']))\n"
+        "except OSError:\n    pass\nprint(len(ps))\nfor p in ps:\n    p.kill()\n")
+    res = Sandbox(max_tasks=32).run_script(tmp_path, "fork.py")
+    assert res.ok and int(res.stdout) < 32
+
+
+def test_reproducibility_ignores_last_bit_float_noise():
+    from claimrev.stages.analyze import same_results
+    assert same_results({"mae": 17516.50331476331, "n": 3, "g": ["a"]}, {"mae": 17516.503314763308, "n": 3, "g": ["a"]})
+    assert not same_results({"mae": 17516.5}, {"mae": 17516.6})
+    assert not same_results({"p": 1e-20}, {"p": 2e-20})

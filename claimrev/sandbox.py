@@ -1,4 +1,9 @@
-"""Run analysis scripts in a working directory with no network access."""
+"""Run analysis scripts in a working directory with no network access and bounded resources.
+
+Each script runs in its own PID namespace (everything it starts dies with it, including detached background jobs)
+inside a systemd user scope with a task limit (agent code cannot fork hundreds of workers on a many-core host),
+with BLAS and joblib/loky pools capped at ``threads``. Unbounded agent code once exhausted the host's open-file
+table: orphaned multiprocessing searches, and 32 concurrent re-runs of n_jobs=-1 scripts on 224 cores."""
 
 from __future__ import annotations
 
@@ -8,6 +13,7 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -41,6 +47,8 @@ class Sandbox:
     timeout_s: int = 300
     isolate_network: bool = True
     threads: int = 4
+    max_tasks: int = 256
+    """cgroup limit on processes and threads per script."""
     extra_env: dict[str, str] = field(default_factory=dict)
 
     def _env(self, workdir: Path) -> dict[str, str]:
@@ -50,16 +58,16 @@ class Sandbox:
             "HOME": str(workdir),
             "MPLBACKEND": "Agg",
             "PYTHONHASHSEED": "0",
-            "OMP_NUM_THREADS": n, "MKL_NUM_THREADS": n, "OPENBLAS_NUM_THREADS": n,
+            "OMP_NUM_THREADS": n, "MKL_NUM_THREADS": n, "OPENBLAS_NUM_THREADS": n, "LOKY_MAX_CPU_COUNT": n,
+            "XDG_RUNTIME_DIR": os.environ.get("XDG_RUNTIME_DIR", ""),  # systemd-run --user finds the user bus here
             **self.extra_env,
         }
 
     def run_script(self, workdir: Path, script: str = "analysis.py") -> ExecResult:
-        # A new PID namespace: when the script exits (or is killed on timeout) the kernel kills everything it
-        # started, including background jobs an agent detaches with nohup/& (these once exhausted the host's
-        # open-file table).
+        _require_user_scopes()
         ns = "-rn" if self.isolate_network else "-r"
-        cmd = ["unshare", ns, "--pid", "--fork", "--kill-child", str(self.python), script]
+        cmd = ["systemd-run", "--user", "--scope", "--quiet", "-p", f"TasksMax={self.max_tasks}",
+               "unshare", ns, "--pid", "--fork", "--kill-child", str(self.python), script]
         start = time.monotonic()
         try:
             proc = subprocess.run(cmd, cwd=workdir, env=self._env(workdir), capture_output=True,
@@ -69,6 +77,14 @@ class Sandbox:
         except subprocess.TimeoutExpired as e:
             return ExecResult(returncode=-1, stdout=_decode(e.stdout), stderr=_decode(e.stderr),
                               timed_out=True, seconds=time.monotonic() - start)
+
+
+@cache
+def _require_user_scopes() -> None:
+    """Fail loudly, once, if systemd user scopes are unavailable (otherwise every script would just 'fail')."""
+    proc = subprocess.run(["systemd-run", "--user", "--scope", "--quiet", "true"], capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise RuntimeError(f"systemd-run --user --scope unavailable (needs XDG_RUNTIME_DIR): {proc.stderr.strip()}")
 
 
 def _decode(data: bytes | str | None) -> str:

@@ -10,6 +10,7 @@ Output layout under ``<run>/<task>/analysis/``:
 from __future__ import annotations
 
 import json
+import math
 import shutil
 from pathlib import Path
 
@@ -106,6 +107,18 @@ def screen(task: TaskSpec, validation: AnalysisValidation, report: Report | None
     return validation, Report(title=report.title, claims=kept), results
 
 
+def same_results(a: object, b: object, rel_tol: float = 1e-9) -> bool:
+    """Equal up to floating-point noise, such as the last-bit differences parallel reductions (n_jobs=-1) give
+    from run to run; no claim is stated anywhere near that precision."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same_results(a[k], b[k], rel_tol) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same_results(x, y, rel_tol) for x, y in zip(a, b))
+    if isinstance(a, float) and isinstance(b, float):
+        return (math.isnan(a) and math.isnan(b)) or math.isclose(a, b, rel_tol=rel_tol)
+    return a == b
+
+
 def validate(work: Path, inputs: list[Path], scratch: Path, sandbox: Sandbox
              ) -> tuple[AnalysisValidation, Report | None, Results | None]:
     def fail(msg: str) -> tuple[AnalysisValidation, None, None]:
@@ -127,8 +140,8 @@ def validate(work: Path, inputs: list[Path], scratch: Path, sandbox: Sandbox
     for claim in report.claims:
         reason = claim_issue(claim, results, {c.id for c in report.claims})
         (dropped.append(ClaimIssue(claim_id=claim.id, reason=reason)) if reason else kept.append(claim))
-    validation = AnalysisValidation(ran=True, reproducible=reruns[0] == reruns[1],
-                                    matches_agent_results=agent_results == results,
+    validation = AnalysisValidation(ran=True, reproducible=same_results(reruns[0], reruns[1]),
+                                    matches_agent_results=same_results(agent_results, results),
                                     valid_claims=[c.id for c in kept], dropped=dropped)
     return validation, Report(title=report.title, claims=kept), results
 
