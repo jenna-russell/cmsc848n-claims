@@ -21,8 +21,7 @@ from pathlib import Path
 from openai import OpenAI
 from pydantic import BaseModel, ValidationError
 
-from claimrev.agents import Usage, make_agent
-from claimrev.agents.react import SAMPLING
+from claimrev.agents import Usage, make_agent, parse_endpoint
 from claimrev.checks import render
 from claimrev.paths import PROMPTS_DIR
 from claimrev.retrieval import retrieve
@@ -163,12 +162,12 @@ def _parse(path: Path) -> tuple[RevisedReport | None, str | None]:
 
 
 def _critique(base: dict, spec: str, prompt: str, seed: int) -> RevisionRecord:
-    model, _, url = spec.partition("@")
-    client = OpenAI(base_url=url, api_key="local", timeout=1800)
+    ep = parse_endpoint(spec)
+    client = OpenAI(base_url=ep.url, api_key="local", timeout=1800)
     start = time.monotonic()
     resp = client.chat.completions.create(
-        model=model, messages=[{"role": "user", "content": prompt}], temperature=1.0, seed=seed,
-        max_tokens=32768, extra_body=dict(SAMPLING), response_format={"type": "json_schema", "json_schema": {
+        model=ep.model, messages=[{"role": "user", "content": prompt}], temperature=1.0, seed=seed,
+        max_tokens=32768, extra_body=ep.extra_body, response_format={"type": "json_schema", "json_schema": {
             "name": "revised_report", "schema": RevisedReport.model_json_schema()}})
     usage = Usage(input_tokens=resp.usage.prompt_tokens, output_tokens=resp.usage.completion_tokens,
                   turns=1, seconds=time.monotonic() - start)

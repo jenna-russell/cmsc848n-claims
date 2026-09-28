@@ -149,3 +149,14 @@ def test_retrieval_ranks_value_matches_first():
     keys = [e.key for e in ev]
     assert set(keys[:3]) == {"mean_age_disease", "mean_age_no_disease", "share_male"}
     assert ev[keys.index("mean_age_disease")].new == 57.1
+
+
+def test_endpoint_options_and_slug():
+    from claimrev.agents import parse_endpoint
+    from claimrev.cli import slug
+    ep = parse_endpoint("qwen3.8-27b@http://localhost:8007/v1?effort=low&thinking=on&budget=2048")
+    assert ep.url == "http://localhost:8007/v1"
+    assert ep.extra_body["chat_template_kwargs"] == {"reasoning_effort": "low", "enable_thinking": True}
+    assert ep.extra_body["thinking_token_budget"] == 2048 and ep.extra_body["top_k"] == 20
+    assert slug("agent:react:qwen3.8-27b@http://x/v1?thinking=off") == "agent_react_qwen3.8-27b__thinking_off"
+    assert slug("agent:react:qwen3.8-27b@http://x/v1") == "agent_react_qwen3.8-27b"

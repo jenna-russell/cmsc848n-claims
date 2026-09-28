@@ -29,7 +29,11 @@ R = TypeVar("R")
 
 
 def slug(method: str) -> str:
-    return re.sub(r"[^A-Za-z0-9.+-]+", "_", method.split("@")[0])
+    """Directory-safe method name: the spec without its URL, plus any reasoning options."""
+    head, _, rest = method.partition("@")
+    opts = rest.partition("?")[2]
+    clean = lambda text: re.sub(r"[^A-Za-z0-9.+-]+", "_", text)  # noqa: E731
+    return clean(head) + (f"__{clean(opts)}" if opts else "")
 
 
 def pmap(fn: Callable[[T], R], items: list[T], workers: int) -> list[R]:
