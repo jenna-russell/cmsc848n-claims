@@ -165,6 +165,16 @@ def revise_with_graph(texts: dict[str, str], changelog: str, analysis_py: Path, 
         random.Random(seed).shuffle(perm)
         links = {**links, **{a: links[b].model_copy(update={"id": a}) for a, b in zip(ids, perm)}}
 
+    revised, attention = decide_and_rewrite(texts, links, verified, original, new, changelog, llm, variant)
+    diag = {"variant": variant, "linked": len(links), "verified": sorted(verified), "attention": attention,
+            "links": {cid: c.model_dump() for cid, c in links.items()}}
+    return revised, llm.usage, diag
+
+
+def decide_and_rewrite(texts: dict[str, str], links: dict[str, Claim], verified: set[str], original: Results,
+                       new: Results, changelog: str, llm: _Llm, variant: Variant = "full"
+                       ) -> tuple[RevisedReport, dict[str, str]]:
+    """Steps 4-5: label verified claims by their checks and re-rendered templates; send the rest to one LLM call."""
     decisions: dict[str, ClaimRevision] = {}
     attention: dict[str, str] = {}
     for cid, text in texts.items():
@@ -222,6 +232,4 @@ def revise_with_graph(texts: dict[str, str], changelog: str, analysis_py: Path, 
             pass
     revisions = [decisions.get(cid, ClaimRevision(claim_id=cid, label=RevisionLabel.KEEP, new_text=t, rationale="no decision"))
                  for cid, t in texts.items()]
-    diag = {"variant": variant, "linked": len(links), "verified": sorted(verified), "attention": attention,
-            "links": {cid: c.model_dump() for cid, c in links.items()}}
-    return RevisedReport(revisions=revisions), llm.usage, diag
+    return RevisedReport(revisions=revisions), attention

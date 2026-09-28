@@ -11,6 +11,8 @@ Method specs:
   rerun:<agent-spec>       B1: redo the analysis from scratch on corrected inputs, then revise
   depgraph:<endpoint>      RQ2 method: link claims to outputs, verify, re-execute, decide by checks, rewrite flagged
   depgraph-shuffle / depgraph-nocheck / reexec:<endpoint>   RQ3 ablations (see claimrev.methods.depgraph)
+  depgraph-notrace:<agent-spec>  no-trace method: an agent compiles the claims into a verified program once per
+                           report (cached), which is re-run on corrected inputs (see claimrev.methods.compiled)
 An endpoint is ``<served-model>@<url>[?opts]`` (see claimrev.agents.parse_endpoint).
 """
 
@@ -27,6 +29,7 @@ from pydantic import BaseModel, ValidationError
 
 from claimrev.agents import Usage, make_agent, parse_endpoint
 from claimrev.checks import render
+from claimrev.methods.compiled import revise_by_compiling
 from claimrev.methods.depgraph import revise_with_graph
 from claimrev.paths import PROMPTS_DIR
 from claimrev.retrieval import retrieve
@@ -150,6 +153,13 @@ def revise(ctx: RevisionContext, method: str, out: Path, seed: int = 0) -> Revis
             record = RevisionRecord(**base, ok=True, revised=revised, usage=usage)
         except (ValidationError, json.JSONDecodeError) as e:
             record = RevisionRecord(**base, ok=False, revised=None, usage=Usage(), error=f"linking failed: {e}"[:2000])
+    elif kind == "depgraph-notrace":
+        revised, usage, diag = revise_by_compiling(ctx.texts, ctx.title, ctx.changelog, ctx.original_inputs,
+                                                   ctx.corrected_inputs, out, spec, seed, rerun)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "graph.json").write_text(json.dumps(diag, indent=2, default=str))
+        record = RevisionRecord(**base, ok=revised is not None, revised=revised, usage=usage,
+                                error=diag.get("error"))
     elif kind in ("agent", "rerun", "notrace"):
         section = {"agent": WITH_TOOLS, "notrace": NO_TRACE, "rerun": RERUN.format(task_prompt=ctx.task.prompt)}[kind]
         work = _workdir(ctx, out / "work", with_inputs=kind != "rerun", with_trace=kind == "agent")
