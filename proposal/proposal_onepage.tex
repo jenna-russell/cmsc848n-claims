@@ -1,0 +1,82 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.6in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+
+\titlespacing*{\section}{0pt}{4pt}{1pt}
+\titleformat*{\section}{\normalsize\bfseries}
+\setlist{itemsep=0pt,topsep=1pt,parsep=0pt,leftmargin=1.1em}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries Claims That Survive Evidence Interventions: Dependency-Tracked Report Revision for Data-Analysis Agents}\\[2pt]
+Muhammad Islam \quad Jenna Russell \quad Aditya Sarkar \;·\; {\small CMSC 848N Proposal (P0) · Project 01 · Research track · Sep 27, 2026}
+\end{center}
+\vspace{-6pt}
+
+\section*{Problem and research questions}
+Data-analysis agents write reports, and the data behind a report is often corrected afterwards (duplicates removed, a mislabeled group fixed, a table replaced). The report should change exactly where the correction reaches and nowhere else. Agents today either rerun everything (costly; rewrites sentences that were fine) or reread and guess, and LLMs self-correct poorly without external feedback (Huang et al., 2024). \textbf{Central question:} can a coding agent trace each conclusion back to the data and computations it depends on, and revise \emph{only} the affected conclusions?
+\begin{itemize}
+\item \textbf{RQ1} How accurately and selectively do current coding agents revise reports after one controlled data correction?
+\item \textbf{RQ2} Does linking each claim to its executed computation and input columns beat full reruns, retrieval-assisted revision, and self-critique, and at what cost? \textbf{RQ3} Do the links themselves explain the gain (remove, coarsen, shuffle them)?
+\item \textbf{RQ4} How does accuracy change with a claim's \emph{dependency depth} (computation steps between the corrected data and the claim)? \textbf{RQ5} Do errors accumulate when corrections arrive in rounds?
+\end{itemize}
+\textbf{Hypotheses:} linked revision matches rerun recall with fewer unnecessary edits at lower cost; shuffled links remove the gain; misses concentrate at depth $\geq 2$ and in judgment claims; self-critique and retrieval drift across rounds while linked revision stays stable on checked claims.
+
+\section*{Task contract}
+{\small
+\begin{tabularx}{\linewidth}{@{}p{2.1cm}L@{}}
+\toprule
+\textbf{Given} & Original data $D$; the agent's frozen analysis (code, outputs, figures); its report $R$ with claims $c_1..c_n$; one correction $\delta$ as a machine-readable patch ($D\to D'$) plus a one-line changelog. \\
+\textbf{Produce} & Revised report $R'$; per claim a label (keep / update / reverse / caveat), a pointer to re-executed evidence, and a rationale naming the corrected rows or columns. \\
+\textbf{Allowed / not} & Python sandbox over $D$ and $D'$, the original trace, LLM calls. No internet, no reference analysis, no gold labels. \\
+\textbf{Success} & Label matches the pre-registered expected revision, and numeric, directional, and significance claims pass their executable check on $D'$. Report level: no stale claims, no unnecessary changes, no unsupported new claims. \\
+\textbf{Budget} & Fixed token and wall-clock cap per instance (one full rerun); cost always reported; methods compared at matched budget. \\
+\bottomrule
+\end{tabularx}}
+
+\section*{Environment: an intervention suite on DataSciBench}
+We use DataSciBench (Zhang et al., 2025) prompts with tabular inputs, scoped to \emph{comparative and effect analyses} (group differences, treatment vs.\ control, correlations, regressions). A report-writing step makes each claim a sentence template over the analysis outputs plus an \emph{executable check} (e.g.\ \texttt{p < 0.05}, sign, rank). Analyses must rerun bit-for-bit; claims failing their own check are dropped. \textbf{Corrections}, one at a time: remove records, correct values (unit fixes, relabeled groups), replace evidence, plus null and numbers-only controls, at several severities. \textbf{Gold labels} are written before any agent runs: the reference analysis is re-executed on $D'$ to label executable claims automatically; two annotators label judgment claims ($\kappa$ reported). \textbf{Scale:} pilot of 10 analyses $\times$ 5 corrections, then $\sim$30 $\times$ 6; the held-out split is untouched until the week-10 freeze; second benchmark QRData or BLADE. Tabular data is the committed scope; images or other unstructured data are added if compute and time allow.
+
+\section*{Method, baselines, and metrics}
+\textbf{Method:} an instrumented sandbox records a claim--evidence dependency graph (data columns $\to$ executed computations $\to$ claims $\to$ synthesis claims). Given $\delta$, it re-executes only the downstream computations, re-evaluates each affected check, and asks the LLM to rewrite only flagged sentences, in the spirit of a truth maintenance system (Doyle, 1979). \textbf{Baselines:} no revision, full rerun, self-critique with and without tools (ReAct; Reflexion-style feedback), retrieval-assisted revision (RARR-style), all with the same report, changelog, sandbox, and budget. \textbf{Ablations:} no, shuffled, or coarse links; no checks; re-execution only. \textbf{Metrics:} revision recall, over-revision, churn, stale and unsupported-claim rates, check adequacy, rationale accuracy, cost (tokens, time); paired bootstrap CIs over 3 seeds; results by claim type, correction type, and dependency depth. \textbf{Agents:} coding agents only (local open-weight models via vLLM, plus one API agent).
+
+\section*{Plan}
+{\small
+\begin{tabularx}{\linewidth}{@{}p{2.3cm}L@{}}
+Sep 28--Oct 11 & Sandbox, claim schema, correction generator, pre-registered pilot labels; runnable B0--B2 baselines and evidence bundle. \\
+Oct 15 & \textbf{Midterm}: pilot baseline results. \\
+Oct 16--Nov 10 & Dependency-graph method, retrieval baseline, ablations on the development split; scale the suite; \textbf{evaluation freeze} (held-out split, metrics, budgets). \\
+Nov 11--22 & Held-out comparison, ablations, dependency-depth analysis, multi-round experiment; artifact audit. \\
+Dec 8/10 & \textbf{Final}: report, code, presentation. \\
+\end{tabularx}}
+\textbf{Stretch} (compute permitting): reasoning-budget sweep; unstructured data; structured revision memory across instances. \textbf{Roles:} Islam: method, ablations, metrics, dependency depth. Russell: sandbox, lineage, correction suite. Sarkar: ReAct/Reflexion baselines, revision memory. All label judgment claims.
+
+\newpage
+\section*{References}
+{\small
+\begin{itemize}[leftmargin=1em,itemsep=2pt]
+\item P.~Buneman, S.~Khanna, and W.-C.~Tan. Why and where: A characterization of data provenance. \emph{ICDT}, 2001.
+\item J.~Doyle. A truth maintenance system. \emph{Artificial Intelligence}, 12(3):231--272, 1979.
+\item L.~Gao et al. RARR: Researching and revising what language models say, using language models. \emph{ACL}, 2023.
+\item K.~Gu et al. BLADE: Benchmarking language model agents for data-driven science. \emph{Findings of EMNLP}, 2024.
+\item J.~Huang et al. Large language models cannot self-correct reasoning yet. \emph{ICLR}, 2024.
+\item D.~Kim, H.~Miao, and S.~Liu. LEDGER: Claim-to-evidence trace graphs for auditing LLM agents. arXiv:2608.18398, 2026.
+\item X.~Liu et al. Are LLMs capable of data-based statistical and causal reasoning? Benchmarking advanced quantitative reasoning with data (QRData). \emph{Findings of ACL}, 2024.
+\item S.~Macke et al. Fine-grained lineage for safer notebook interactions. \emph{PVLDB}, 14(6), 2021.
+\item N.~Shinn et al. Reflexion: Language agents with verbal reinforcement learning. \emph{NeurIPS}, 2023.
+\item S.~Yao et al. ReAct: Synergizing reasoning and acting in language models. \emph{ICLR}, 2023.
+\item D.~Zhang et al. DataSciBench: An LLM agent benchmark for data science. arXiv:2502.13897, 2025.
+\end{itemize}}
+
+\end{document}
