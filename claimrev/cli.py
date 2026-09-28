@@ -87,9 +87,10 @@ def cmd_revise(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox
     def one(job: tuple[TaskSpec, str, str]) -> str:
         task, iid, method = job
         base = args.run_dir / task.id
+        method_dir = slug(method) + (f"__seed{args.seed}" if args.seed else "")
         try:
             rec = run_revision(task, base / "analysis" / "frozen", base / "interventions" / iid, method,
-                               base / "revisions" / slug(method) / iid, seed=args.seed)
+                               base / "revisions" / method_dir / iid, seed=args.seed)
         except Exception as e:  # one broken job must not stop the batch; it is reported and has no record
             return f"{task.id:10s} {iid:40s} {slug(method):28s} CRASHED {type(e).__name__}: {str(e)[:100]}"
         return f"{task.id:10s} {iid:40s} {slug(method):28s} ok={rec.ok} err={(rec.error or '')[:80]}"

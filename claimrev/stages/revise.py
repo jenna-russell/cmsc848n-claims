@@ -79,6 +79,7 @@ class RevisionRecord(BaseModel):
     task_id: str
     intervention_id: str
     method: str
+    seed: int = 0
     ok: bool
     revised: RevisedReport | None
     usage: Usage
@@ -97,7 +98,7 @@ def run_revision(task: TaskSpec, frozen: Path, idir: Path, method: str, out: Pat
     intervention = Intervention.model_validate_json((idir / "intervention.json").read_text())
     text = rendered_report(report, results)
     kind, _, spec = method.partition(":")
-    base = dict(task_id=task.id, intervention_id=intervention.id, method=method)
+    base = dict(task_id=task.id, intervention_id=intervention.id, method=method, seed=seed)
     if kind == "none":
         keep = [ClaimRevision(claim_id=c.id, label=RevisionLabel.KEEP, new_text=render(c.template, results))
                 for c in report.claims]
