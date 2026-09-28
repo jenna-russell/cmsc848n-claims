@@ -9,6 +9,8 @@ Method specs:
   notrace:<agent-spec>     tool-using agent with original and corrected inputs but no analysis code or outputs:
                            it must reconstruct how each claim was computed
   rerun:<agent-spec>       B1: redo the analysis from scratch on corrected inputs, then revise
+  depgraph:<endpoint>      RQ2 method: link claims to outputs, verify, re-execute, decide by checks, rewrite flagged
+  depgraph-shuffle / depgraph-nocheck / reexec:<endpoint>   RQ3 ablations (see claimrev.methods.depgraph)
 An endpoint is ``<served-model>@<url>[?opts]`` (see claimrev.agents.parse_endpoint).
 """
 
@@ -25,6 +27,7 @@ from pydantic import BaseModel, ValidationError
 
 from claimrev.agents import Usage, make_agent, parse_endpoint
 from claimrev.checks import render
+from claimrev.methods.depgraph import revise_with_graph
 from claimrev.paths import PROMPTS_DIR
 from claimrev.retrieval import retrieve
 from claimrev.sandbox import Sandbox, make_readonly, remove_tree
@@ -137,6 +140,16 @@ def revise(ctx: RevisionContext, method: str, out: Path, seed: int = 0) -> Revis
         record = _single_call(base, spec, _prompt(ctx, NO_TOOLS), seed)
     elif kind == "retrieve":
         record = _single_call(base, spec, _prompt(ctx, _evidence_section(ctx, out)), seed)
+    elif kind in ("depgraph", "depgraph-shuffle", "depgraph-nocheck", "reexec"):
+        variant = {"depgraph": "full", "depgraph-shuffle": "shuffle", "depgraph-nocheck": "nocheck", "reexec": "reexec"}[kind]
+        try:
+            revised, usage, diag = revise_with_graph(ctx.texts, ctx.changelog, ctx.analysis_py, ctx.original_results,
+                                                     ctx.corrected_inputs, out, spec, seed, variant, rerun)
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "graph.json").write_text(json.dumps(diag, indent=2, default=str))
+            record = RevisionRecord(**base, ok=True, revised=revised, usage=usage)
+        except (ValidationError, json.JSONDecodeError) as e:
+            record = RevisionRecord(**base, ok=False, revised=None, usage=Usage(), error=f"linking failed: {e}"[:2000])
     elif kind in ("agent", "rerun", "notrace"):
         section = {"agent": WITH_TOOLS, "notrace": NO_TRACE, "rerun": RERUN.format(task_prompt=ctx.task.prompt)}[kind]
         work = _workdir(ctx, out / "work", with_inputs=kind != "rerun", with_trace=kind == "agent")

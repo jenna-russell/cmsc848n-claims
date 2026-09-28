@@ -41,22 +41,23 @@ class RevisionScore(BaseModel):
 
 
 def numbers_in(text: str) -> list[tuple[float, int]]:
-    """(value, decimals) for every number in the text; scientific notation is exact (no rounding slack)."""
+    """(value, decimals) for every number in the text. For scientific notation the precision comes from the
+    mantissa digits and the exponent: 9.11e-14 is precise to 1e-16 (decimals = 16)."""
     out = []
     for m in NUMBER.findall(text):
         s = m.replace(",", "")
-        mantissa = s.lower().split("e")[0]
-        decimals = 12 if "e" in s.lower() else (len(mantissa.split(".")[1]) if "." in mantissa else 0)
-        out.append((float(s), decimals))
+        mantissa, _, exponent = s.lower().partition("e")
+        decimals = len(mantissa.split(".")[1]) if "." in mantissa else 0
+        out.append((float(s), decimals - int(exponent) if exponent else decimals))
     return out
 
 
 def numbers_match(gold_text: str, pred_text: str) -> bool:
     """Every number in the gold sentence appears in the prediction, within one unit of the gold's last digit."""
+    def tol(value: float, d: int) -> float:  # decimals may differ by one rounding unit; integers must match
+        return (10.0 ** -d if d > 0 else 0.5) + 1e-12 * abs(value)
     pred = [v for v, _ in numbers_in(pred_text)]
-    def tol(d: int) -> float:  # decimals may differ by one rounding unit; integers must match exactly
-        return 10 ** -d + 1e-9 if d > 0 else 0.5
-    return all(any(abs(p - g) <= tol(d) for p in pred) for g, d in numbers_in(gold_text))
+    return all(any(abs(p - g) <= tol(g, d) for p in pred) for g, d in numbers_in(gold_text))
 
 
 def score(gold: GoldRevision, revised: RevisedReport | None) -> RevisionScore:

@@ -33,7 +33,7 @@ def _value_matches(value: object, sentence_numbers: list[tuple[float, int]]) -> 
     if not isinstance(value, (int, float)) or isinstance(value, bool):
         return False
     candidates = [float(value), float(value) * 100]  # shares are often reported as percentages
-    return any(abs(c - n) <= 0.5 * 10 ** -d + 1e-9 for c in candidates for n, d in sentence_numbers)
+    return any(abs(c - n) <= 0.5 * 10.0 ** -d + 1e-12 * abs(n) for c in candidates for n, d in sentence_numbers)
 
 
 def retrieve(sentence: str, old: Results, new: Results | None, code: str, k: int = 4) -> list[Evidence]:

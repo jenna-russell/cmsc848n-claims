@@ -170,3 +170,9 @@ def test_apply_all_is_order_independent_for_commuting_patches(tmp_path: Path):
     t.apply_all([p1, p2]).write(tmp_path / "o1.csv")
     t.apply_all([p2, p1]).write(tmp_path / "o2.csv")
     assert (tmp_path / "o1.csv").read_text() == (tmp_path / "o2.csv").read_text() == "a,b\n2,y\n3,q\n4,w\n"
+
+
+def test_small_pvalues_are_compared_at_their_precision():
+    assert not numbers_match("p = 9.11e-14", "p = 2.95e-11")
+    assert numbers_match("p = 9.11e-14", "p = 9.106e-14")
+    assert numbers_match("p = 0.000", "p = 3.1e-273")
