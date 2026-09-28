@@ -15,6 +15,7 @@ from typing import TypeVar
 
 from claimrev.depth import label_depths, load_depths, save_depths
 from claimrev.export import export_suite
+from claimrev.noexport import build_noexport
 from claimrev.paths import REPO_ROOT, RUNS_DIR
 from claimrev.sandbox import Sandbox
 from claimrev.schema import ClaimType, GoldRevision, Report
@@ -22,6 +23,7 @@ from claimrev.agents import Usage
 from claimrev.score import RevisionScore, score, summarize
 from claimrev.stages.analyze import AnalysisRecord, revalidate, run_analysis
 from claimrev.score_rounds import order_disagreement, score_chain
+from claimrev.stages.combos import build_combo_suite
 from claimrev.stages.intervene import regold, run_interventions
 from claimrev.stages.rounds import build_chains, prepare, run_chain
 from claimrev.stages.revise import RevisionRecord, run_revision
@@ -37,6 +39,11 @@ def slug(method: str) -> str:
     opts = rest.partition("?")[2]
     clean = lambda text: re.sub(r"[^A-Za-z0-9.+-]+", "_", text)  # noqa: E731
     return clean(head) + (f"__{clean(opts)}" if opts else "")
+
+
+def _method_dir(method: str, args: argparse.Namespace) -> str:
+    return (slug(method) + (f"__seed{args.seed}" if args.seed else "")
+            + (f"__cl-{args.changelog}" if args.changelog != "full" else ""))
 
 
 def pmap(fn: Callable[[T], R], items: list[T], workers: int) -> list[R]:
@@ -91,16 +98,16 @@ def cmd_revise(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox
     only = set(filter(None, args.interventions.split(",")))
     jobs = [(t, i, m) for t in tasks for i in _selected(args.run_dir, t) if not only or i in only for m in args.method]
     if args.skip_existing:
-        jobs = [(t, i, m) for t, i, m in jobs if not (
-            args.run_dir / t.id / "revisions" / (slug(m) + (f"__seed{args.seed}" if args.seed else "")) / i / "record.json").exists()]
+        jobs = [(t, i, m) for t, i, m in jobs
+                if not (args.run_dir / t.id / "revisions" / _method_dir(m, args) / i / "record.json").exists()]
 
     def one(job: tuple[TaskSpec, str, str]) -> str:
         task, iid, method = job
         base = args.run_dir / task.id
-        method_dir = slug(method) + (f"__seed{args.seed}" if args.seed else "")
+        method_dir = _method_dir(method, args)
         try:
             rec = run_revision(task, base / "analysis" / "frozen", base / "interventions" / iid, method,
-                               base / "revisions" / method_dir / iid, seed=args.seed)
+                               base / "revisions" / method_dir / iid, seed=args.seed, changelog=args.changelog)
         except Exception as e:  # one broken job must not stop the batch; it is reported and has no record
             return f"{task.id:10s} {iid:40s} {slug(method):28s} CRASHED {type(e).__name__}: {str(e)[:100]}"
         return f"{task.id:10s} {iid:40s} {slug(method):28s} ok={rec.ok} err={(rec.error or '')[:80]}"
@@ -156,6 +163,24 @@ def cmd_depth(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox)
             return f"{task.id:10s} FAILED {type(e).__name__}: {str(e)[:120]}"
         save_depths(frozen, labels)
         return f"{task.id:10s} " + " ".join(f"{l.claim_id}={l.depth}" for l in labels.labels)
+    print("\n".join(pmap(one, tasks, args.workers)))
+
+
+def cmd_combos(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
+    dst = RUNS_DIR / args.out
+
+    def one(task: TaskSpec) -> str:
+        return f"{task.id:10s} selected={build_combo_suite(task, args.run_dir, dst, sandbox)}"
+    print("\n".join(pmap(one, tasks, args.workers)))
+
+
+def cmd_noexport(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
+    def one(task: TaskSpec) -> str:
+        a = args.run_dir / task.id / "analysis"
+        if not (a / "frozen" / "analysis.py").exists():
+            return f"{task.id:10s} no frozen analysis"
+        st = build_noexport(a / "frozen", task.data_files(), sandbox, a / "noexport_check")
+        return f"{task.id:10s} ok={st.ok} renamed={st.renamed} kept={st.kept} {st.reason[:80]}"
     print("\n".join(pmap(one, tasks, args.workers)))
 
 
@@ -232,15 +257,18 @@ def _selected(run_dir: Path, task: TaskSpec) -> list[str]:
 def main() -> None:
     p = argparse.ArgumentParser(prog="claimrev")
     p.add_argument("command", choices=["analyze", "validate", "intervene", "regold", "revise", "score", "export", "chains", "rounds",
-                                          "score-rounds", "depth"])
+                                          "score-rounds", "depth", "combos", "noexport"])
     p.add_argument("--run", required=True, help="run name under runs/")
     p.add_argument("--tasks", default="", help="comma-separated task ids (default: all pilot tasks)")
     p.add_argument("--agent", default="react:qwen3.8-27b@http://localhost:8000/v1")
     p.add_argument("--method", action="append", default=[], help="revision method spec (repeatable)")
     p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--out", default="", help="combos: name of the new run to create")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--interventions", default="", help="revise: comma-separated intervention ids (default: all selected)")
     p.add_argument("--by-outcome", action="store_true", help="score: break results down by correction outcome")
+    p.add_argument("--changelog", choices=["full", "vague", "silent"], default="full",
+                   help="revise: what the reviser is told about the correction")
     p.add_argument("--skip-existing", action="store_true", help="revise/rounds: skip jobs that already have records")
     p.add_argument("--by-depth", action="store_true", help="score: break results down by claim dependency depth")
     args = p.parse_args()
@@ -249,7 +277,8 @@ def main() -> None:
     tasks = [t for t in load_tasks() if not wanted or t.id in wanted]
     commands = {"analyze": cmd_analyze, "validate": cmd_validate, "intervene": cmd_intervene, "regold": cmd_regold, "revise": cmd_revise, "score": cmd_score,
                 "export": cmd_export, "chains": cmd_chains, "rounds": cmd_rounds, "score-rounds": cmd_score_rounds,
-                "depth": cmd_depth}
+                "depth": cmd_depth, "combos": cmd_combos,
+                "noexport": cmd_noexport}
     commands[args.command](args, tasks, Sandbox())
 
 

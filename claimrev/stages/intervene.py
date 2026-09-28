@@ -27,10 +27,11 @@ QUOTA = {InterventionOutcome.NULL: 1, InterventionOutcome.NUMBERS_ONLY: 2, Inter
 def corrected_inputs(task: TaskSpec, intervention: Intervention, dest: Path) -> list[Path]:
     dest.mkdir(parents=True, exist_ok=True)
     out = []
+    patches = intervention.patches_by_file()
     for f in task.data_files():
         target = dest / f.name
-        if f.name == intervention.file:
-            TextTable.load(f, task.patch_file(f.name)).apply(intervention.patch).write(target)
+        if f.name in patches:
+            TextTable.load(f, task.patch_file(f.name)).apply_all(patches[f.name]).write(target)
         else:
             shutil.copy2(f, target)
         out.append(target)
@@ -80,10 +81,10 @@ def regold(task: TaskSpec, analysis_dir: Path, out: Path) -> int:
     return n
 
 
-def select(golds: list[GoldRevision]) -> list[str]:
-    """Up to QUOTA per outcome, taking one per generator family before repeating a family."""
+def select(golds: list[GoldRevision], quota: dict[InterventionOutcome, int] = QUOTA) -> list[str]:
+    """Up to ``quota`` per outcome, taking one per generator family before repeating a family."""
     chosen: list[str] = []
-    for outcome, k in QUOTA.items():
+    for outcome, k in quota.items():
         pool = sorted(g.intervention_id for g in golds if g.outcome == outcome)
         families: dict[str, list[str]] = {}
         for gid in pool:

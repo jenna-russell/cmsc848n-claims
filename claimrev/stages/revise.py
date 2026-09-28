@@ -11,6 +11,8 @@ Method specs:
   rerun:<agent-spec>       B1: redo the analysis from scratch on corrected inputs, then revise
   depgraph:<endpoint>      RQ2 method: link claims to outputs, verify, re-execute, decide by checks, rewrite flagged
   depgraph-shuffle / depgraph-nocheck / reexec:<endpoint>   RQ3 ablations (see claimrev.methods.depgraph)
+  agent-noexport:<agent-spec>    tool-using agent with the script stripped of named outputs (see claimrev.noexport)
+  depgraph-noexport:<agent-spec> compile method with that script visible
   depgraph-notrace:<agent-spec>  no-trace method: an agent compiles the claims into a verified program once per
                            report (cached), which is re-run on corrected inputs (see claimrev.methods.compiled)
 An endpoint is ``<served-model>@<url>[?opts]`` (see claimrev.agents.parse_endpoint).
@@ -23,6 +25,7 @@ import shutil
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 from openai import OpenAI
 from pydantic import BaseModel, ValidationError
@@ -69,6 +72,16 @@ that look most relevant (value before -> after the correction) and the code line
 {evidence}
 
 You cannot run code. Revise using this evidence and reply with the JSON object only (no file)."""
+
+NO_EXPORT = """## Materials in the current directory
+
+- `original/`: the original input files and `analysis.py`, the script that produced the report. It computes
+  everything but exports nothing under meaningful names (its outputs use opaque ids and its export goes to
+  /dev/null), so you must find where each of the report's numbers is computed.
+- `corrected/`: the corrected input files.
+
+You may read the script and write and run Python scripts, for example an instrumented copy of it that reads
+from `corrected/`."""
 
 RERUN = """## Materials in the current directory
 
@@ -117,20 +130,35 @@ def rendered_report(report: Report, results: dict) -> str:
     return "\n".join(lines)
 
 
-def context_for(task: TaskSpec, frozen: Path, idir: Path) -> RevisionContext:
+ChangelogMode = Literal["full", "vague", "silent"]
+
+
+def changelog_text(intervention: Intervention, mode: ChangelogMode) -> str:
+    """What the reviser is told: the full changelog, only which file(s) changed, or only that data changed."""
+    if mode == "full":
+        return intervention.changelog
+    if mode == "vague":
+        files = sorted({intervention.file, *(m.file for m in intervention.more)})
+        return f"The data provider delivered a corrected version of {', '.join(files)}."
+    return "A corrected version of the input data has been provided."
+
+
+def context_for(task: TaskSpec, frozen: Path, idir: Path, changelog: ChangelogMode = "full") -> RevisionContext:
     """Context for a single correction of the frozen reference report."""
     report = Report.model_validate_json((frozen / "report.json").read_text())
     results = json.loads((frozen / "results.json").read_text())
     intervention = Intervention.model_validate_json((idir / "intervention.json").read_text())
     return RevisionContext(
         task=task, intervention_id=intervention.id, title=report.title,
-        texts={c.id: render(c.template, results) for c in report.claims}, changelog=intervention.changelog,
+        texts={c.id: render(c.template, results) for c in report.claims},
+        changelog=changelog_text(intervention, changelog),
         original_inputs=task.data_files(), corrected_inputs=sorted((idir / "data").iterdir()),
         analysis_py=frozen / "analysis.py", original_results=results)
 
 
-def run_revision(task: TaskSpec, frozen: Path, idir: Path, method: str, out: Path, seed: int = 0) -> RevisionRecord:
-    return revise(context_for(task, frozen, idir), method, out, seed)
+def run_revision(task: TaskSpec, frozen: Path, idir: Path, method: str, out: Path, seed: int = 0,
+                 changelog: ChangelogMode = "full") -> RevisionRecord:
+    return revise(context_for(task, frozen, idir, changelog), method, out, seed)
 
 
 def revise(ctx: RevisionContext, method: str, out: Path, seed: int = 0) -> RevisionRecord:
@@ -153,16 +181,19 @@ def revise(ctx: RevisionContext, method: str, out: Path, seed: int = 0) -> Revis
             record = RevisionRecord(**base, ok=True, revised=revised, usage=usage)
         except (ValidationError, json.JSONDecodeError) as e:
             record = RevisionRecord(**base, ok=False, revised=None, usage=Usage(), error=f"linking failed: {e}"[:2000])
-    elif kind == "depgraph-notrace":
+    elif kind in ("depgraph-notrace", "depgraph-noexport"):
+        script = _noexport_script(ctx) if kind == "depgraph-noexport" else None
         revised, usage, diag = revise_by_compiling(ctx.texts, ctx.title, ctx.changelog, ctx.original_inputs,
-                                                   ctx.corrected_inputs, out, spec, seed, rerun)
+                                                   ctx.corrected_inputs, out, spec, seed, rerun, script)
         out.mkdir(parents=True, exist_ok=True)
         (out / "graph.json").write_text(json.dumps(diag, indent=2, default=str))
         record = RevisionRecord(**base, ok=revised is not None, revised=revised, usage=usage,
                                 error=diag.get("error"))
-    elif kind in ("agent", "rerun", "notrace"):
-        section = {"agent": WITH_TOOLS, "notrace": NO_TRACE, "rerun": RERUN.format(task_prompt=ctx.task.prompt)}[kind]
-        work = _workdir(ctx, out / "work", with_inputs=kind != "rerun", with_trace=kind == "agent")
+    elif kind in ("agent", "rerun", "notrace", "agent-noexport"):
+        section = {"agent": WITH_TOOLS, "notrace": NO_TRACE, "agent-noexport": NO_EXPORT,
+                   "rerun": RERUN.format(task_prompt=ctx.task.prompt)}[kind]
+        trace = {"agent": "full", "agent-noexport": "script"}.get(kind, "none")
+        work = _workdir(ctx, out / "work", with_inputs=kind != "rerun", trace=trace)
         agent = make_agent(spec, transcript_path=out / "transcript.jsonl", seed=seed)
         result = agent.run(_prompt(ctx, section), work, required_files=("revised_report.json",))
         revised, error = _parse(work / "revised_report.json")
@@ -192,8 +223,17 @@ def _evidence_section(ctx: RevisionContext, out: Path) -> str:
     return EVIDENCE.format(evidence="\n\n".join(blocks))
 
 
-def _workdir(ctx: RevisionContext, work: Path, with_inputs: bool, with_trace: bool) -> Path:
-    """corrected/ always; original/ gets the original inputs, and the analysis trace only if ``with_trace``."""
+def _noexport_script(ctx: RevisionContext) -> Path:
+    path = ctx.analysis_py.parent / "analysis_noexport.py"
+    status = json.loads((ctx.analysis_py.parent / "noexport.json").read_text()) if path.exists() else {"ok": False}
+    if not status.get("ok"):
+        raise ValueError("no verified no-export script; run `claimrev noexport` first")
+    return path
+
+
+def _workdir(ctx: RevisionContext, work: Path, with_inputs: bool, trace: Literal["full", "script", "none"]) -> Path:
+    """corrected/ always; original/ gets the original inputs plus the analysis trace: script and outputs ("full"),
+    the no-export script only ("script"), or nothing ("none")."""
     remove_tree(work)
     (work / "corrected").mkdir(parents=True)
     for f in ctx.corrected_inputs:
@@ -203,9 +243,11 @@ def _workdir(ctx: RevisionContext, work: Path, with_inputs: bool, with_trace: bo
         (work / "original").mkdir()
         for f in ctx.original_inputs:
             shutil.copy2(f, work / "original" / f.name)
-        if with_trace:
+        if trace == "full":
             shutil.copy2(ctx.analysis_py, work / "original" / "analysis.py")
             (work / "original" / "results.json").write_text(json.dumps(ctx.original_results, indent=2))
+        elif trace == "script":
+            shutil.copy2(_noexport_script(ctx), work / "original" / "analysis.py")
         make_readonly(work / "original")
     return work
 

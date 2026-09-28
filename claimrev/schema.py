@@ -67,8 +67,14 @@ class InterventionKind(StrEnum):
     NULL = "null"
 
 
+class FilePatch(BaseModel):
+    file: str
+    patch: Patch
+
+
 class Intervention(BaseModel):
-    """A machine-readable correction to one input file, plus the changelog agents see."""
+    """A machine-readable correction to one input file (plus optional further corrections applied in the same
+    round, ``more``), and the changelog agents see."""
 
     id: str
     kind: InterventionKind
@@ -76,6 +82,13 @@ class Intervention(BaseModel):
     changelog: str
     patch: Patch
     generator: str
+    more: list[FilePatch] = []
+
+    def patches_by_file(self) -> dict[str, list[Patch]]:
+        out: dict[str, list[Patch]] = {self.file: [self.patch]}
+        for m in self.more:
+            out.setdefault(m.file, []).append(m.patch)
+        return out
 
 
 class InterventionOutcome(StrEnum):

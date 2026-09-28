@@ -28,7 +28,7 @@ from claimrev.schema import ClaimType, RevisedReport
 
 COMPILE_PROMPT = """# Reconstruct how a report's numbers were computed
 
-The report below came from a data analysis whose code is not available. The input files it used are in
+{intro} The input files it used are in
 `original/` (read-only). Write two files in the current directory:
 
 1. `claims.py`: a self-contained script that reads the input files from ITS CURRENT WORKING DIRECTORY by file
@@ -51,9 +51,15 @@ every claim, whether the rendered template reproduces the sentence's numbers and
 Iterate until every claim you can reproduce passes, then call finish. Keep your best attempt for any claim you
 cannot reproduce.
 
+{script_note}
 ## Report
 
 {report}
+"""
+
+SCRIPT_NOTE = """The analysis script is available as `original/analysis.py` (read-only). It computes everything but
+exports nothing under meaningful names: its outputs use opaque ids and its export goes to /dev/null. Use it
+to find how each number is computed; your claims.py may copy code from it.
 """
 
 VERIFY_PY = r'''"""Runs claims.py on a copy of original/ and checks every claim in claims_spec.json against the report."""
@@ -120,7 +126,7 @@ def _cache_key(texts: dict[str, str], inputs: list[Path]) -> str:
 
 
 def compile_claims(texts: dict[str, str], title: str, inputs: list[Path], agent_spec: str, cache_root: Path,
-                   seed: int) -> tuple[Path, Compiled]:
+                   seed: int, reference_script: Path | None = None) -> tuple[Path, Compiled]:
     """Compile once per (report, inputs); concurrent callers wait on a lock and reuse the result."""
     d = cache_root / _cache_key(texts, inputs)
     d.mkdir(parents=True, exist_ok=True)
@@ -133,12 +139,17 @@ def compile_claims(texts: dict[str, str], title: str, inputs: list[Path], agent_
         (work / "original").mkdir(parents=True)
         for f in inputs:
             shutil.copy2(f, work / "original" / f.name)
+        if reference_script is not None:
+            shutil.copy2(reference_script, work / "original" / "analysis.py")
         make_readonly(work / "original")
         (work / "report.json").write_text(json.dumps(texts, indent=2))
         (work / "verify.py").write_text(VERIFY_PY)
         report = "\n".join([f"**{title}**", "", *(f"- {cid}: {t}" for cid, t in texts.items())])
         agent = make_agent(agent_spec, transcript_path=d / "transcript.jsonl", seed=seed)
-        result = agent.run(COMPILE_PROMPT.format(report=report), work, required_files=("claims.py", "claims_spec.json"))
+        intro = ("The report below came from a data analysis whose script is available but exports nothing by name."
+                 if reference_script else "The report below came from a data analysis whose code is not available.")
+        prompt = COMPILE_PROMPT.format(intro=intro, report=report, script_note=SCRIPT_NOTE if reference_script else "")
+        result = agent.run(prompt, work, required_files=("claims.py", "claims_spec.json"))
         ok = (work / "claims.py").is_file() and (work / "claims_spec.json").is_file()
         compiled = Compiled(ok=ok, usage=result.usage, error=None if ok else (result.error or "no claims.py/claims_spec.json"))
         (d / "compiled.json").write_text(compiled.model_dump_json(indent=2))
@@ -146,10 +157,11 @@ def compile_claims(texts: dict[str, str], title: str, inputs: list[Path], agent_
 
 
 def revise_by_compiling(texts: dict[str, str], title: str, changelog: str, original_inputs: list[Path],
-                        corrected_inputs: list[Path], out: Path, agent_spec: str, seed: int, rerun_fn
-                        ) -> tuple[RevisedReport | None, Usage, dict]:
+                        corrected_inputs: list[Path], out: Path, agent_spec: str, seed: int, rerun_fn,
+                        reference_script: Path | None = None) -> tuple[RevisedReport | None, Usage, dict]:
     endpoint = agent_spec.partition(":")[2]  # react:<endpoint> -> <endpoint> for the rewrite call
-    cache, compiled = compile_claims(texts, title, original_inputs, agent_spec, out.parent / "_compiled", seed)
+    cache, compiled = compile_claims(texts, title, original_inputs, agent_spec, out.parent / "_compiled", seed,
+                                     reference_script)
     diag: dict = {"compile_dir": str(cache), "compile_ok": compiled.ok, "compile_usage": compiled.usage.model_dump()}
     if not compiled.ok:
         return None, Usage(), {**diag, "error": compiled.error}

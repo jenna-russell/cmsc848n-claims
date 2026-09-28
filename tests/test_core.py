@@ -194,3 +194,13 @@ def test_round_state_judges_text_against_data():
     assert not state_correct(c, now, "The disease group is older (18.7 vs 41.0 years).")
     assert state_correct(c, now, "This comparison was withdrawn after the correction.")
     assert state_correct(c, {"a": 50.0, "b": 41.0}, "Patients with disease are older on average (50.0 vs 41.0 years).")
+
+
+def test_noexport_rewrite_renames_keys_consistently():
+    from claimrev.noexport import rewrite
+    src = ('import json\nmean_age = 3.0\ndf = {}\nr = {"mean_age": mean_age}\n'
+           'json.dump(r, open("results.json", "w"))\n')
+    out, n = rewrite(src, ["mean_age"])
+    assert "mean_age" not in out and "/dev/null" in out and n >= 1
+    ns: dict = {}
+    exec(compile(out, "<t>", "exec"), ns)  # still runs
