@@ -1,9 +1,10 @@
 """Scoring for multi-round corrections (RQ5).
 
-State accuracy after round k: each claim of the method's current report is compared with the reference
-analysis re-run on round k's data, relative to the ORIGINAL report (gold_revision(original -> round k)):
-  keep/update  -> the claim must still be asserted and its numbers must match the re-rendered sentence
-  reverse      -> the claim must have been withdrawn (last non-keep label was 'reverse'), or correctly restated
+State accuracy after round k judges each claim's CURRENT TEXT against the reference analysis re-run on round
+k's data. Labels are not used: they are relative to the previous round's report, not to the data.
+  conclusion still holds  -> numbers and data-derived category names match the re-rendered sentence
+  conclusion fails        -> withdrawn (no numbers left), or restated: numbers match the re-rendered sentence
+                             and the wording differs from it (so the old conclusion with new numbers fails)
 """
 
 from __future__ import annotations
@@ -11,12 +12,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import re
+
 from pydantic import BaseModel
 
-from claimrev.checks import render
-from claimrev.gold import gold_revision
-from claimrev.schema import GoldLabel, Report, RevisionLabel
-from claimrev.score import numbers_match
+from claimrev.checks import evaluate_check, render, template_keys
+from claimrev.schema import Claim, ClaimType, Report, Results, RevisionLabel
+from claimrev.score import NUMBER, numbers_in, numbers_match
 from claimrev.stages.revise import RevisionRecord
 from claimrev.stages.rounds import Chain
 
@@ -47,12 +49,24 @@ def _states(report: Report, results: dict, records: list[RevisionRecord]) -> lis
     return out
 
 
-def state_correct(g: GoldLabel, s: ClaimState) -> bool:
-    if g.label in (RevisionLabel.KEEP, RevisionLabel.UPDATE):
-        return not s.withdrawn and numbers_match(g.new_text or g.old_text, s.text)
-    restated = bool(g.restatement and numbers_match(g.restatement, s.text)
-                    and all(c.lower() in s.text.lower() for c in g.changed_categories))
-    return s.withdrawn or restated
+def _skeleton(text: str) -> str:
+    """Wording with numbers and punctuation removed."""
+    return " ".join(re.sub(r"[^a-z]+", " ", NUMBER.sub(" ", text.lower())).split())
+
+
+def state_correct(claim: Claim, results: Results | None, text: str) -> bool:
+    try:
+        expected = render(claim.template, results or {})
+    except (KeyError, ValueError, IndexError, TypeError):
+        return not numbers_in(text)  # the claim's outputs no longer exist: only a withdrawal is right
+    categories = [str(results[k]) for k in template_keys(claim.template) if isinstance((results or {}).get(k), str)]
+    names_ok = all(c.lower() in text.lower() for c in categories)
+    holds = claim.check is None or evaluate_check(claim.check, results or {}).passed is True
+    if holds:
+        return names_ok and numbers_match(expected, text)
+    withdrawn = not numbers_in(text)
+    restated = names_ok and numbers_match(expected, text) and _skeleton(text) != _skeleton(expected)
+    return withdrawn or restated
 
 
 def score_chain(frozen: Path, chain_dir: Path, method_dir: str) -> ChainScore | None:
@@ -67,19 +81,24 @@ def score_chain(frozen: Path, chain_dir: Path, method_dir: str) -> ChainScore | 
         recs.append(RevisionRecord.model_validate_json(path.read_text()))
     states = _states(report, original, recs)
     accuracy = []
+    claims = [c for c in report.claims if c.type != ClaimType.JUDGMENT]
     for k, state in enumerate(states, start=1):
         path = chain_dir / f"step{k}" / "rerun" / "results.json"
         new = json.loads(path.read_text()) if path.exists() else None
-        gold = gold_revision("", "", report, original, new)
-        scored = [state_correct(g, state[g.claim_id]) for g in gold.labels if g.source == "auto" and g.label]
+        scored = [state_correct(c, new, state[c.id].text) for c in claims]
         accuracy.append(sum(scored) / len(scored) if scored else 0.0)
     return ChainScore(chain_id=chain.id, kind=chain.kind, state_accuracy=accuracy, final_states=states[-1],
                       failures=sum(r.revised is None for r in recs))
 
 
-def order_disagreement(a: dict[str, ClaimState], b: dict[str, ClaimState]) -> float:
-    """Share of claims on which two final reports (same final data, different correction order) disagree."""
-    ids = sorted(set(a) & set(b))
-    differ = [a[i].withdrawn != b[i].withdrawn
-              or not (numbers_match(a[i].text, b[i].text) and numbers_match(b[i].text, a[i].text)) for i in ids]
-    return sum(differ) / len(ids) if ids else 0.0
+def order_disagreement(a: dict[str, ClaimState], b: dict[str, ClaimState], claims: list[Claim],
+                       final: Results | None) -> float:
+    """Share of claims on which two final reports (same final data, different correction order) disagree: their
+    numbers differ, or one is correct for the final data and the other is not. Paraphrase alone is not a
+    disagreement."""
+    differ = []
+    for c in claims:
+        ta, tb = a[c.id].text, b[c.id].text
+        same_numbers = numbers_match(ta, tb) and numbers_match(tb, ta)
+        differ.append(not same_numbers or state_correct(c, final, ta) != state_correct(c, final, tb))
+    return sum(differ) / len(differ) if differ else 0.0

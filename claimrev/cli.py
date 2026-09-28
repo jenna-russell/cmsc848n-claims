@@ -17,7 +17,7 @@ from claimrev.depth import label_depths, load_depths, save_depths
 from claimrev.export import export_suite
 from claimrev.paths import REPO_ROOT, RUNS_DIR
 from claimrev.sandbox import Sandbox
-from claimrev.schema import GoldRevision
+from claimrev.schema import ClaimType, GoldRevision, Report
 from claimrev.agents import Usage
 from claimrev.score import RevisionScore, score, summarize
 from claimrev.stages.analyze import AnalysisRecord, revalidate, run_analysis
@@ -208,8 +208,15 @@ def cmd_score_rounds(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: S
     for method_dir, kinds in sorted(rows.items()):
         chain = kinds.get("chain", [])
         mean = [sum(a[i] for a in chain) / len(chain) for i in range(3)] if chain and all(len(a) == 3 for a in chain) else []
-        dis = [order_disagreement(f["chain"], f["reordered"]) for (m, _), f in finals.items()
-               if m == method_dir and "chain" in f and "reordered" in f]
+        dis = []
+        for (m, tid), f in finals.items():
+            if m == method_dir and "chain" in f and "reordered" in f:
+                base = args.run_dir / tid
+                report = Report.model_validate_json((base / "analysis" / "frozen" / "report.json").read_text())
+                final_path = base / "rounds" / "chain" / "step3" / "rerun" / "results.json"
+                final = json.loads(final_path.read_text()) if final_path.exists() else None
+                claims = [c for c in report.claims if c.type != ClaimType.JUDGMENT]
+                dis.append(order_disagreement(f["chain"], f["reordered"], claims, final))
         rt = kinds.get("roundtrip", [])
         residue = 1 - sum(a[-1] for a in rt) / len(rt) if rt else None
         fmt = lambda x: f"{x:.2f}" if x is not None else "-"  # noqa: E731

@@ -183,3 +183,14 @@ def test_depgraph_keys_tolerate_unsafe_checks():
     c = Claim(id="C1", type=ClaimType.COMPARISON, template="A is {a:.1f}.", cites=["a"], check="len(r) > 0")
     assert _keys(c) == {"a"}
     assert not _verified(c, "A is 1.0.", {"a": 1.0})
+
+
+def test_round_state_judges_text_against_data():
+    from claimrev.score_rounds import state_correct
+    c = Claim(id="C1", type=ClaimType.COMPARISON, template="The disease group is older ({a:.1f} vs {b:.1f} years).",
+              cites=["a", "b"], check="r['a'] > r['b']")
+    now = {"a": 18.7, "b": 41.0}  # conclusion reversed
+    assert state_correct(c, now, "The disease group is younger (18.7 vs 41.0 years).")
+    assert not state_correct(c, now, "The disease group is older (18.7 vs 41.0 years).")
+    assert state_correct(c, now, "This comparison was withdrawn after the correction.")
+    assert state_correct(c, {"a": 50.0, "b": 41.0}, "Patients with disease are older on average (50.0 vs 41.0 years).")
