@@ -40,8 +40,10 @@ class TaskSpec(BaseModel):
         return data_sources.build(self.data_source, DATA_DIR / self.data_source)
 
 
-def load_tasks(path: Path = REPO_ROOT / "configs" / "pilot_tasks.json") -> list[TaskSpec]:
-    return [TaskSpec.model_validate(t) for t in json.loads(path.read_text())]
+def load_tasks(paths: list[Path] | None = None) -> list[TaskSpec]:
+    """All tasks from configs/*_tasks.json (pilot tasks first)."""
+    paths = paths or sorted((REPO_ROOT / "configs").glob("*_tasks.json"), key=lambda p: p.name != "pilot_tasks.json")
+    return [TaskSpec.model_validate(t) for path in paths for t in json.loads(path.read_text())]
 
 
 def get_task(task_id: str) -> TaskSpec:

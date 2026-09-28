@@ -27,18 +27,24 @@ class TextTable:
     rows: tuple[str, ...]
     trailer: tuple[str, ...]
     columns: tuple[str, ...]
+    eol: str = "\n"
+    final_eol: bool = True
 
     @classmethod
     def read(cls, path: Path, header: bool, columns: list[str] | None = None, preamble: int = 0) -> TextTable:
-        all_lines = path.read_text().splitlines()
+        with path.open(newline="") as fh:  # keep the file's own line terminators
+            text = fh.read()
+        eol = "\r\n" if "\r\n" in text else "\n"
+        final_eol = text.endswith(eol)
+        all_lines = (text[: -len(eol)] if final_eol else text).split(eol)
         pre, lines = tuple(all_lines[:preamble]), all_lines[preamble:]
         head = lines[0] if header else None
         body = lines[1:] if header else lines
         n = len(body)
         while n and not body[n - 1].strip():
             n -= 1
-        names = columns or next(csv.reader([head or ""], skipinitialspace=True))
-        return cls(pre, head, tuple(body[:n]), tuple(body[n:]), tuple(names))
+        names = columns or [n.lstrip("\ufeff") for n in next(csv.reader([head or ""], skipinitialspace=True))]
+        return cls(pre, head, tuple(body[:n]), tuple(body[n:]), tuple(names), eol, final_eol)
 
     @classmethod
     def load(cls, path: Path, spec: PatchFile) -> TextTable:
@@ -78,4 +84,5 @@ class TextTable:
 
     def write(self, path: Path) -> None:
         lines = [*self.preamble, *([self.header] if self.header is not None else []), *self.rows, *self.trailer]
-        path.write_text("\n".join(lines) + "\n")
+        with path.open("w", newline="") as fh:
+            fh.write(self.eol.join(lines) + (self.eol if self.final_eol else ""))

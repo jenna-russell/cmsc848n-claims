@@ -8,6 +8,8 @@ original public sources. Every builder is deterministic given the download.
 from __future__ import annotations
 
 import io
+import os
+import shutil
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
@@ -75,8 +77,26 @@ BUILDERS: dict[str, Callable[[Path], None]] = {
 }
 
 
+DSB_DATA = Path(os.environ.get("CLAIMREV_DSB_DATA", "/scratch/jenna/cmsc848n/datascibench/DataSciBench-data"))
+"""Local copy of the gated DataSciBench data bundle (huggingface.co/datasets/zd21/DataSciBench)."""
+
+
+def datascibench(task_id: str, dest: Path) -> None:
+    """Copy a DataSciBench task's input files (everything but prompt.json and OS metadata)."""
+    src = DSB_DATA / task_id
+    if not src.is_dir():
+        raise FileNotFoundError(f"{src} missing: download zd21/DataSciBench (gated) and set CLAIMREV_DSB_DATA")
+    for f in sorted(src.iterdir()):
+        if f.is_file() and f.name not in ("prompt.json", ".DS_Store"):
+            shutil.copy2(f, dest / f.name)
+
+
 def build(source: str, dest: Path) -> list[Path]:
+    """``source`` is a builder name, or ``dsb:<task_id>`` for a file from the DataSciBench bundle."""
     dest.mkdir(parents=True, exist_ok=True)
     if not any(dest.iterdir()):
-        BUILDERS[source](dest)
+        if source.startswith("dsb:"):
+            datascibench(source.removeprefix("dsb:"), dest)
+        else:
+            BUILDERS[source](dest)
     return sorted(p for p in dest.iterdir() if p.is_file())
