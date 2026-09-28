@@ -46,7 +46,8 @@ def _subsample(task: TaskSpec, dest: Path, frac: float, seed: int) -> Inputs:
         target.parent.mkdir(parents=True, exist_ok=True)
         if name in specs:
             table = load_table(f, specs[name])
-            rows = sorted(rng.choice(len(table), size=int(frac * len(table)), replace=False).tolist())
+            # at least one row: 5% of a 5-row table rounds to none, which would make the screen vacuous
+            rows = sorted(rng.choice(len(table), size=max(1, int(frac * len(table))), replace=False).tolist())
             table.apply(RemoveRows(rows=rows)).write(target)
         else:
             shutil.copy2(f, target)

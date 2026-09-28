@@ -191,8 +191,13 @@ def _load_json(path: Path) -> Results | None:
 
 
 def _freeze(work: Path, dest: Path, report: Report, results: Results) -> None:
+    """Write the frozen analysis. Files derived from it (no-export script, ladder) live alongside, so an unchanged
+    analysis is left untouched and a changed one replaces the whole folder."""
+    frozen = {"analysis.py": (work / "analysis.py").read_text(), "results.json": json.dumps(results, indent=2),
+              "report.json": report.model_dump_json(indent=2)}
+    if all((dest / name).exists() and (dest / name).read_text() == text for name, text in frozen.items()):
+        return
     remove_tree(dest)
     dest.mkdir(parents=True)
-    shutil.copy2(work / "analysis.py", dest / "analysis.py")
-    (dest / "results.json").write_text(json.dumps(results, indent=2))
-    (dest / "report.json").write_text(report.model_dump_json(indent=2))
+    for name, text in frozen.items():
+        (dest / name).write_text(text)

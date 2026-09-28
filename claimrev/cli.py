@@ -57,7 +57,7 @@ def cmd_analyze(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbo
         tasks = [t for t in tasks if (args.run_dir / t.id / "analysis" / "record.json").exists()
                  and not _usable(args.run_dir, t)]
         for t in tasks:
-            (args.run_dir / t.id / "analysis").rename(args.run_dir / t.id / f"analysis_attempt_seed{args.seed - 1}")
+            _archive(args.run_dir / t.id, f"attempt_seed{args.seed - 1}")
 
     def one(task: TaskSpec) -> str:
         try:
@@ -273,6 +273,14 @@ def cmd_score_rounds(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: S
               f"{fmt(sum(dis) / len(dis) if dis else None):>14s} {fmt(residue):>17s}")
 
 
+def _archive(task_dir: Path, name: str) -> None:
+    """Move a task's analysis and everything built on it into task_dir/<name>/."""
+    (task_dir / name).mkdir()
+    for part in ("analysis", "interventions", "revisions", "rounds"):
+        if (task_dir / part).exists():
+            (task_dir / part).rename(task_dir / name / part)
+
+
 def _usable(run_dir: Path, task: TaskSpec) -> bool:
     record = run_dir / task.id / "analysis" / "record.json"
     return record.exists() and AnalysisRecord.model_validate_json(record.read_text()).usable
@@ -303,7 +311,7 @@ def main() -> None:
     p.add_argument("--decoy-runs", default="", help="ladder: comma-separated runs whose analyses of the same task are decoys")
     p.add_argument("--force", action="store_true", help="ladder: rebuild even if built")
     p.add_argument("--retry-unusable", action="store_true",
-                   help="analyze: re-run only tasks whose analysis is unusable (previous attempt kept as analysis_attempt_seed<seed-1>)")
+                   help="analyze: re-run only tasks whose analysis is unusable (previous attempt moved to <task>/attempt_seed<seed-1>/)")
     args = p.parse_args()
     args.run_dir = RUNS_DIR / args.run
     wanted = set(filter(None, args.tasks.split(",")))
