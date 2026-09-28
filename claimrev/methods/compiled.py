@@ -107,9 +107,10 @@ def match(gold, pred):
 
 report = json.loads(Path("report.json").read_text())
 tmp = Path(tempfile.mkdtemp())
-for f in Path("original").iterdir():
+for f in Path("original").rglob("*"):
     if f.is_file():
-        shutil.copy2(f, tmp / f.name)
+        (tmp / f.relative_to("original")).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, tmp / f.relative_to("original"))
 shutil.copy2("claims.py", tmp / "claims.py")
 proc = subprocess.run([sys.executable, "claims.py"], cwd=tmp, capture_output=True, text=True, timeout=600)
 if proc.returncode != 0 or not (tmp / "results.json").exists():
@@ -142,18 +143,18 @@ class Compiled(BaseModel):
     error: str | None = None
 
 
-def _cache_key(texts: dict[str, str], inputs: list[Path], agent_spec: str, reference: Reference | None) -> str:
+def _cache_key(texts: dict[str, str], inputs: dict[str, Path], agent_spec: str, reference: Reference | None) -> str:
     """Everything a compilation depends on: the report, the inputs, the model (not its URL), and the code shown."""
     h = hashlib.sha1(json.dumps(texts, sort_keys=True).encode())
     h.update(agent_spec.split("@")[0].encode())
     code = [reference.files[k] for k in sorted(reference.files)] if reference else []
-    for f in sorted(inputs) + code:
+    for f in sorted(inputs.values()) + code:
         h.update(f.name.encode())
         h.update(hashlib.sha1(f.read_bytes()).digest())
     return h.hexdigest()[:16]
 
 
-def compile_claims(texts: dict[str, str], title: str, inputs: list[Path], agent_spec: str, cache_root: Path,
+def compile_claims(texts: dict[str, str], title: str, inputs: dict[str, Path], agent_spec: str, cache_root: Path,
                    seed: int, reference: Reference | None = None) -> tuple[Path, Compiled]:
     """Compile once per (report, inputs); concurrent callers wait on a lock and reuse the result."""
     d = cache_root / _cache_key(texts, inputs, agent_spec, reference)
@@ -165,9 +166,7 @@ def compile_claims(texts: dict[str, str], title: str, inputs: list[Path], agent_
         work = d / "work"
         remove_tree(work)
         (work / "original").mkdir(parents=True)
-        for f in inputs:
-            shutil.copy2(f, work / "original" / f.name)
-        for name, src in (reference.files if reference else {}).items():
+        for name, src in {**inputs, **(reference.files if reference else {})}.items():
             (work / "original" / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, work / "original" / name)
         make_readonly(work / "original")
@@ -184,8 +183,8 @@ def compile_claims(texts: dict[str, str], title: str, inputs: list[Path], agent_
         return d, compiled
 
 
-def revise_by_compiling(texts: dict[str, str], title: str, changelog: str, original_inputs: list[Path],
-                        corrected_inputs: list[Path], out: Path, agent_spec: str, seed: int, rerun_fn,
+def revise_by_compiling(texts: dict[str, str], title: str, changelog: str, original_inputs: dict[str, Path],
+                        corrected_inputs: dict[str, Path], out: Path, agent_spec: str, seed: int, rerun_fn,
                         reference: Reference | None = None, cache_root: Path | None = None
                         ) -> tuple[RevisedReport | None, Usage, dict]:
     """``cache_root`` is shared by every correction, changelog mode and suite of the same analysis."""

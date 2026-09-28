@@ -1,0 +1,386 @@
+[
+ {
+  "id": "dsb_csv_excel_1",
+  "datascibench_id": "csv_excel_1",
+  "data_source": "dsb:csv_excel_1",
+  "patch_files": [
+   {
+    "name": "source.xlsx"
+   }
+  ]
+ },
+ {
+  "id": "dsb_csv_excel_10",
+  "datascibench_id": "csv_excel_10",
+  "data_source": "dsb:csv_excel_10",
+  "patch_files": [
+   {
+    "name": "input_data.csv"
+   },
+   {
+    "name": "output_data.csv"
+   }
+  ]
+ },
+ {
+  "id": "dsb_csv_excel_11",
+  "datascibench_id": "csv_excel_11",
+  "data_source": "dsb:csv_excel_11",
+  "patch_files": [
+   {
+    "name": "12_Input.csv"
+   },
+   {
+    "name": "a_full.csv"
+   }
+  ]
+ },
+ {
+  "id": "dsb_csv_excel_2",
+  "datascibench_id": "csv_excel_2",
+  "data_source": "dsb:csv_excel_2",
+  "patch_files": [
+   {
+    "name": "test.csv"
+   },
+   {
+    "name": "train.csv"
+   }
+  ]
+ },
+ {
+  "id": "dsb_csv_excel_29",
+  "datascibench_id": "csv_excel_29",
+  "data_source": "dsb:csv_excel_29",
+  "patch_files": [
+   {
+    "name": "data.csv"
+   }
+  ]
+ },
+ {
+  "id": "dsb_csv_excel_4",
+  "datascibench_id": "csv_excel_4",
+  "data_source": "dsb:csv_excel_4",
+  "patch_files": [
+   {
+    "name": "smoothed_ultimate_data.csv"
+   },
+   {
+    "name": "ultimate_data.csv"
+   }
+  ]
+ },
+ {
+  "id": "dsb_csv_excel_41",
+  "datascibench_id": "csv_excel_41",
+  "data_source": "dsb:csv_excel_41",
+  "patch_files": [
+   {
+    "name": "data.csv"
+   }
+  ]
+ },
+ {
+  "id": "dsb_csv_excel_46",
+  "datascibench_id": "csv_excel_46",
+  "data_source": "dsb:csv_excel_46",
+  "patch_files": [
+   {
+    "name": "data.csv"
+   }
+  ]
+ },
+ {
+  "id": "dsb_csv_excel_8",
+  "datascibench_id": "csv_excel_8",
+  "data_source": "dsb:csv_excel_8",
+  "patch_files": [
+   {
+    "name": "negative.csv"
+   },
+   {
+    "name": "positive.csv"
+   }
+  ]
+ },
+ {
+  "id": "dsb_dl_0",
+  "datascibench_id": "dl_0",
+  "data_source": "dsb:dl_0",
+  "patch_files": [
+   {
+    "name": "data/data_1.xlsx"
+   },
+   {
+    "name": "data/data_2.xlsx"
+   },
+   {
+    "name": "data/data_3.xlsx"
+   },
+   {
+    "name": "data/data_4.xlsx"
+   },
+   {
+    "name": "data/data_5.xlsx"
+   }
+  ]
+ },
+ {
+  "id": "dsb_dl_1",
+  "datascibench_id": "dl_1",
+  "data_source": "dsb:dl_1",
+  "patch_files": [
+   {
+    "name": "data.xlsx"
+   }
+  ]
+ },
+ {
+  "id": "dsb_dl_10",
+  "datascibench_id": "dl_10",
+  "data_source": "dsb:dl_10",
+  "patch_files": [
+   {
+    "name": "data.csv"
+   }
+  ]
+ },
+ {
+  "id": "dsb_dl_13",
+  "datascibench_id": "dl_13",
+  "data_source": "dsb:dl_13",
+  "patch_files": [
+   {
+    "name": "y.npy"
+   }
+  ]
+ },
+ {
+  "id": "dsb_dl_15",
+  "datascibench_id": "dl_15",
+  "data_source": "dsb:dl_15",
+  "patch_files": [
+   {
+    "name": "test.csv"
+   },
+   {
+    "name": "train.csv"
+   }
+  ]
+ },
+ {
+  "id": "dsb_dl_16",
+  "datascibench_id": "dl_16",
+  "data_source": "dsb:dl_16",
+  "patch_files": [
+   {
+    "name": "data.csv"
+   }
+  ]
+ },
+ {
+  "id": "dsb_dl_30",
+  "datascibench_id": "dl_30",
+  "data_source": "dsb:dl_30",
+  "patch_files": [
+   {
+    "name": "data.csv"
+   }
+  ]
+ },
+ {
+  "id": "dsb_dl_31",
+  "datascibench_id": "dl_31",
+  "data_source": "dsb:dl_31",
+  "patch_files": [
+   {
+    "name": "data.txt",
+    "delimiter": "\t",
+    "header": false,
+    "columns": [
+     "red_1",
+     "red_2",
+     "red_3",
+     "red_4",
+     "red_5",
+     "red_6",
+     "blue"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dsb_dl_9",
+  "datascibench_id": "dl_9",
+  "data_source": "dsb:dl_9",
+  "patch_files": [
+   {
+    "name": "data.csv",
+    "delimiter": "\t"
+   }
+  ]
+ },
+ {
+  "id": "dsb_human_0",
+  "datascibench_id": "human_0",
+  "data_source": "dsb:human_0",
+  "patch_files": [
+   {
+    "name": "data.csv"
+   }
+  ]
+ },
+ {
+  "id": "dsb_human_141",
+  "datascibench_id": "human_141",
+  "data_source": "credit_default",
+  "patch_files": [
+   {
+    "name": "default of credit card clients.xls",
+    "preamble": 1
+   }
+  ]
+ },
+ {
+  "id": "dsb_human_142",
+  "datascibench_id": "human_142",
+  "data_source": "credit_default",
+  "patch_files": [
+   {
+    "name": "default of credit card clients.xls",
+    "preamble": 1
+   }
+  ]
+ },
+ {
+  "id": "dsb_human_2",
+  "datascibench_id": "human_2",
+  "data_source": "dsb:human_2",
+  "patch_files": [
+   {
+    "name": "campaign_data.csv"
+   }
+  ]
+ },
+ {
+  "id": "dsb_human_22",
+  "datascibench_id": "human_22",
+  "data_source": "dsb:human_22",
+  "patch_files": [
+   {
+    "name": "data.csv"
+   }
+  ]
+ },
+ {
+  "id": "dsb_human_3",
+  "datascibench_id": "human_3",
+  "data_source": "dsb:human_3",
+  "patch_files": [
+   {
+    "name": "data.csv"
+   },
+   {
+    "name": "passwords.npy"
+   }
+  ]
+ },
+ {
+  "id": "dsb_human_7",
+  "datascibench_id": "human_7",
+  "data_source": "dsb:human_7",
+  "patch_files": [
+   {
+    "name": "online_retail_II.xlsx"
+   }
+  ]
+ },
+ {
+  "id": "dsb_human_9",
+  "datascibench_id": "human_9",
+  "data_source": "dsb:human_9",
+  "patch_files": [
+   {
+    "name": "heart+disease/processed.cleveland.data",
+    "header": false,
+    "columns": [
+     "age",
+     "sex",
+     "cp",
+     "trestbps",
+     "chol",
+     "fbs",
+     "restecg",
+     "thalach",
+     "exang",
+     "oldpeak",
+     "slope",
+     "ca",
+     "thal",
+     "num"
+    ]
+   },
+   {
+    "name": "heart+disease/processed.hungarian.data",
+    "header": false,
+    "columns": [
+     "age",
+     "sex",
+     "cp",
+     "trestbps",
+     "chol",
+     "fbs",
+     "restecg",
+     "thalach",
+     "exang",
+     "oldpeak",
+     "slope",
+     "ca",
+     "thal",
+     "num"
+    ]
+   },
+   {
+    "name": "heart+disease/processed.switzerland.data",
+    "header": false,
+    "columns": [
+     "age",
+     "sex",
+     "cp",
+     "trestbps",
+     "chol",
+     "fbs",
+     "restecg",
+     "thalach",
+     "exang",
+     "oldpeak",
+     "slope",
+     "ca",
+     "thal",
+     "num"
+    ]
+   },
+   {
+    "name": "heart+disease/processed.va.data",
+    "header": false,
+    "columns": [
+     "age",
+     "sex",
+     "cp",
+     "trestbps",
+     "chol",
+     "fbs",
+     "restecg",
+     "thalach",
+     "exang",
+     "oldpeak",
+     "slope",
+     "ca",
+     "thal",
+     "num"
+    ]
+   }
+  ]
+ }
+]

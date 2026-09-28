@@ -15,7 +15,6 @@ Layout under ``<run>/<task>/rounds/<chain>/``: chain.json, step<k>/data, step<k>
 from __future__ import annotations
 
 import json
-import shutil
 from pathlib import Path
 from typing import Literal
 
@@ -27,7 +26,8 @@ from claimrev.sandbox import Sandbox, remove_tree
 from claimrev.schema import GoldRevision, Intervention, InterventionOutcome, Patch, Report, SetValues
 from claimrev.stages.analyze import rerun
 from claimrev.stages.revise import RevisionContext, RevisionRecord, revise
-from claimrev.tables import TextTable
+from claimrev.data_sources import inputs_in
+from claimrev.stages.intervene import load_tables, write_inputs
 from claimrev.tasks import TaskSpec
 
 REVERT = "revert:"
@@ -101,6 +101,7 @@ def prepare(task: TaskSpec, frozen: Path, idir: Path, chain: Chain, out: Path, s
         (idir / s.removeprefix(REVERT) / "intervention.json").read_text()) for s in chain.steps}
     report = Report.model_validate_json((frozen / "report.json").read_text())
     prev = json.loads((frozen / "results.json").read_text())
+    tables = load_tables(task)
     golds = []
     for k in range(1, len(chain.steps) + 1):
         d = out / f"step{k}"
@@ -109,12 +110,8 @@ def prepare(task: TaskSpec, frozen: Path, idir: Path, chain: Chain, out: Path, s
         patches: dict[str, list[Patch]] = {}
         for iid in _applied(chain.steps, k):
             patches.setdefault(ivs[iid].file, []).append(ivs[iid].patch)
-        for f in task.data_files():
-            if f.name in patches:
-                TextTable.load(f, task.patch_file(f.name)).apply_all(patches[f.name]).write(d / "data" / f.name)
-            else:
-                shutil.copy2(f, d / "data" / f.name)
-        new = rerun(frozen / "analysis.py", sorted((d / "data").iterdir()), d / "rerun", sandbox)
+        inputs = write_inputs(task, patches, d / "data", tables)
+        new = rerun(frozen / "analysis.py", inputs, d / "rerun", sandbox)
         gold = gold_revision(task.id, f"{chain.id}/step{k}", report, prev, new)
         (d / "gold.json").write_text(gold.model_dump_json(indent=2))
         (d / "changelog.txt").write_text(_changelog(chain.steps[k - 1], ivs))
@@ -130,19 +127,19 @@ def run_chain(task: TaskSpec, frozen: Path, chain_dir: Path, method: str, method
     report = Report.model_validate_json((frozen / "report.json").read_text())
     results = json.loads((frozen / "results.json").read_text())
     texts = {c.id: render(c.template, results) for c in report.claims}
-    inputs = task.data_files()
+    inputs = task.inputs()
     records = []
     for k in range(1, len(chain.steps) + 1):
         d = chain_dir / f"step{k}"
         new_results = json.loads((d / "rerun" / "results.json").read_text()) if (d / "rerun" / "results.json").exists() else results
         ctx = RevisionContext(task=task, intervention_id=f"{chain.id}/step{k}", title=report.title, texts=texts,
                               changelog=(d / "changelog.txt").read_text(), original_inputs=inputs,
-                              corrected_inputs=sorted((d / "data").iterdir()), analysis_py=frozen / "analysis.py",
+                              corrected_inputs=inputs_in(d / "data"), analysis_py=frozen / "analysis.py",
                               original_results=results)
         rec = revise(ctx, method, chain_dir / method_dir / f"step{k}", seed)
         records.append(rec)
         if rec.revised is not None:
             texts = {**texts, **{r.claim_id: r.new_text for r in rec.revised.revisions if r.claim_id in texts}}
-        inputs, results = sorted((d / "data").iterdir()), new_results
+        inputs, results = inputs_in(d / "data"), new_results
     return records
 

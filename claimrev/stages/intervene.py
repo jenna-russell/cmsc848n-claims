@@ -11,7 +11,8 @@ from __future__ import annotations
 
 import json
 import shutil
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -19,7 +20,7 @@ from pydantic import BaseModel
 from claimrev.generators import candidates
 from claimrev.gold import gold_revision
 from claimrev.sandbox import ExecResult, Sandbox
-from claimrev.schema import GoldRevision, Intervention, InterventionOutcome, Report
+from claimrev.schema import GoldRevision, Intervention, InterventionOutcome, Patch, Report
 from claimrev.stages.analyze import rerun, same_results
 from claimrev.tables import Table, load_table
 from claimrev.tasks import Inputs, TaskSpec
@@ -37,9 +38,12 @@ def load_tables(task: TaskSpec) -> Tables:
 
 
 def corrected_inputs(task: TaskSpec, intervention: Intervention, dest: Path, tables: Tables | None = None) -> Inputs:
-    """Write the corrected input folder; files the correction does not touch are copied unchanged."""
+    return write_inputs(task, intervention.patches_by_file(), dest, tables)
+
+
+def write_inputs(task: TaskSpec, patches: dict[str, list[Patch]], dest: Path, tables: Tables | None = None) -> Inputs:
+    """Write an input folder with ``patches`` (by file) applied; other files are copied unchanged."""
     tables = tables if tables is not None else load_tables(task)
-    patches = intervention.patches_by_file()
     out: Inputs = {}
     for name, f in task.inputs().items():
         target = dest / name
@@ -91,6 +95,20 @@ def label_candidate(task: TaskSpec, frozen: Path, intervention: Intervention, ou
     return gold
 
 
+_worker: tuple[TaskSpec, Path, Path, Sandbox, Tables] | None = None
+
+
+def _init_worker(task: TaskSpec, frozen: Path, out: Path, sandbox: Sandbox) -> None:
+    global _worker
+    _worker = (task, frozen, out, sandbox, load_tables(task))
+
+
+def _label(intervention: Intervention) -> GoldRevision:
+    assert _worker is not None
+    task, frozen, out, sandbox, tables = _worker
+    return label_candidate(task, frozen, intervention, out, sandbox, tables)
+
+
 def run_interventions(task: TaskSpec, analysis_dir: Path, out: Path, sandbox: Sandbox,
                       workers: int = 32, seed: int = 0) -> list[str]:
     frozen = analysis_dir / "frozen"
@@ -100,8 +118,11 @@ def run_interventions(task: TaskSpec, analysis_dir: Path, out: Path, sandbox: Sa
         (out / "selected.json").write_text("[]")
         return []
     cands = [c for name, table in tables.items() for c in candidates(table, name, frozen / "analysis.py", seed=seed)]
-    with ThreadPoolExecutor(workers) as pool:
-        golds = list(pool.map(lambda c: label_candidate(task, frozen, c, out, sandbox, tables), cands))
+    # Worker processes, not threads: writing a corrected workbook is CPU-bound Python (minutes for a 44 MB .xlsx),
+    # so threads would serialise on the GIL. Each worker loads the task's tables once.
+    with ProcessPoolExecutor(workers, mp_context=get_context("spawn"), initializer=_init_worker,
+                             initargs=(task, frozen, out, sandbox)) as pool:
+        golds = list(pool.map(_label, cands))
     selected = select(golds)
     (out / "selected.json").write_text(json.dumps(selected, indent=2))
     (out / "summary.json").write_text(json.dumps({g.intervention_id: g.outcome for g in golds}, indent=2))

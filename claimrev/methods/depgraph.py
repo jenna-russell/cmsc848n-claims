@@ -150,7 +150,7 @@ def _keys(claim: Claim) -> set[str]:
 
 
 def revise_with_graph(texts: dict[str, str], changelog: str, analysis_py: Path, original: Results,
-                      corrected_inputs: list[Path], out: Path, spec: str, seed: int, variant: Variant,
+                      corrected_inputs: dict[str, Path], out: Path, spec: str, seed: int, variant: Variant,
                       rerun_fn) -> tuple[RevisedReport, Usage, dict]:
     """Returns the revision, token usage, and a diagnostics dict (links, verification, decisions)."""
     llm = _Llm(spec, seed, Usage())

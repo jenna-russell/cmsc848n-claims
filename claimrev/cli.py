@@ -53,6 +53,12 @@ def pmap(fn: Callable[[T], R], items: list[T], workers: int) -> list[R]:
 
 
 def cmd_analyze(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
+    if args.retry_unusable:  # another attempt only where the last one is unusable; keep that attempt for the record
+        tasks = [t for t in tasks if (args.run_dir / t.id / "analysis" / "record.json").exists()
+                 and not _usable(args.run_dir, t)]
+        for t in tasks:
+            (args.run_dir / t.id / "analysis").rename(args.run_dir / t.id / f"analysis_attempt_seed{args.seed - 1}")
+
     def one(task: TaskSpec) -> str:
         try:
             rec = run_analysis(task, args.agent, args.run_dir / task.id / "analysis", sandbox, seed=args.seed)
@@ -295,6 +301,8 @@ def main() -> None:
     p.add_argument("--by-depth", action="store_true", help="score: break results down by claim dependency depth")
     p.add_argument("--decoy-runs", default="", help="ladder: comma-separated runs whose analyses of the same task are decoys")
     p.add_argument("--force", action="store_true", help="ladder: rebuild even if built")
+    p.add_argument("--retry-unusable", action="store_true",
+                   help="analyze: re-run only tasks whose analysis is unusable (previous attempt kept as analysis_attempt_seed<seed-1>)")
     args = p.parse_args()
     args.run_dir = RUNS_DIR / args.run
     wanted = set(filter(None, args.tasks.split(",")))

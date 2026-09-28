@@ -42,7 +42,8 @@ from claimrev.retrieval import retrieve
 from claimrev.sandbox import Sandbox, make_readonly, remove_tree
 from claimrev.schema import ClaimRevision, Intervention, Report, Results, RevisedReport, RevisionLabel
 from claimrev.stages.analyze import rerun
-from claimrev.tasks import TaskSpec
+from claimrev.data_sources import inputs_in
+from claimrev.tasks import Inputs, TaskSpec
 
 NO_TOOLS = """## How to work
 
@@ -148,8 +149,8 @@ class RevisionContext:
     title: str
     texts: dict[str, str]
     changelog: str
-    original_inputs: list[Path]
-    corrected_inputs: list[Path]
+    original_inputs: Inputs
+    corrected_inputs: Inputs
     analysis_py: Path
     original_results: Results
 
@@ -185,7 +186,7 @@ def context_for(task: TaskSpec, frozen: Path, idir: Path, changelog: ChangelogMo
         task=task, intervention_id=intervention.id, title=report.title,
         texts={c.id: render(c.template, results) for c in report.claims},
         changelog=changelog_text(intervention, changelog),
-        original_inputs=task.data_files(), corrected_inputs=sorted((idir / "data").iterdir()),
+        original_inputs=task.inputs(), corrected_inputs=inputs_in(idir / "data"),
         analysis_py=frozen / "analysis.py", original_results=results)
 
 
@@ -283,20 +284,20 @@ def _workdir(ctx: RevisionContext, work: Path, with_inputs: bool, trace: Trace) 
     "full", the original outputs)."""
     remove_tree(work)
     (work / "corrected").mkdir(parents=True)
-    for f in ctx.corrected_inputs:
-        shutil.copy2(f, work / "corrected" / f.name)
+    _copy_into(work / "corrected", ctx.corrected_inputs)
     make_readonly(work / "corrected")
     if with_inputs:
-        (work / "original").mkdir()
-        for f in ctx.original_inputs:
-            shutil.copy2(f, work / "original" / f.name)
-        for name, src in _trace_files(ctx, trace).items():
-            (work / "original" / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, work / "original" / name)
+        _copy_into(work / "original", {**ctx.original_inputs, **_trace_files(ctx, trace)})
         if trace == "full":
             (work / "original" / "results.json").write_text(json.dumps(ctx.original_results, indent=2))
         make_readonly(work / "original")
     return work
+
+
+def _copy_into(folder: Path, files: dict[str, Path]) -> None:
+    for name, src in files.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, folder / name)
 
 
 def _parse(path: Path) -> tuple[RevisedReport | None, str | None]:

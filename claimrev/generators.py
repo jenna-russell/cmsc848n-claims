@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 from claimrev.schema import Intervention, InterventionKind, RemoveRows, SetValues
-from claimrev.tables import TextTable
+from claimrev.tables import Table
 
 
 def used_columns(analysis_py: Path, columns: tuple[str, ...]) -> list[str]:
@@ -39,7 +39,7 @@ def _fmt(values: pd.Series, like: pd.Series) -> list[str]:
     return [str(int(round(v))) if integral else f"{v:.6g}" for v in values]
 
 
-def candidates(table: TextTable, file: str, analysis_py: Path, seed: int = 0) -> list[Intervention]:
+def candidates(table: Table, file: str, analysis_py: Path, seed: int = 0) -> list[Intervention]:
     df = table.frame()
     rng = np.random.default_rng(seed)
     used = used_columns(analysis_py, table.columns)

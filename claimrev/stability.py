@@ -16,8 +16,8 @@ import numpy as np
 from claimrev.gold import gold_revision
 from claimrev.sandbox import Sandbox
 from claimrev.schema import RemoveRows, Report, Results, RevisionLabel
-from claimrev.tables import TextTable
-from claimrev.tasks import TaskSpec
+from claimrev.tables import load_table
+from claimrev.tasks import Inputs, TaskSpec
 
 
 def fragile_claims(task: TaskSpec, report: Report, analysis_py: Path, results: Results, sandbox: Sandbox,
@@ -37,18 +37,18 @@ def fragile_claims(task: TaskSpec, report: Report, analysis_py: Path, results: R
     return reasons
 
 
-def _subsample(task: TaskSpec, dest: Path, frac: float, seed: int) -> list[Path]:
+def _subsample(task: TaskSpec, dest: Path, frac: float, seed: int) -> Inputs:
     rng = np.random.default_rng(1000 + seed)
-    dest.mkdir(parents=True, exist_ok=True)
-    out = []
-    for f in task.data_files():
-        target = dest / f.name
-        spec = next((p for p in task.patch_files if p.name == f.name), None)
-        if spec is None:
-            shutil.copy2(f, target)
-        else:
-            table = TextTable.load(f, spec)
-            rows = sorted(rng.choice(len(table.rows), size=int(frac * len(table.rows)), replace=False).tolist())
+    specs = {p.name: p for p in task.patch_files}
+    out: Inputs = {}
+    for name, f in task.inputs().items():
+        target = dest / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if name in specs:
+            table = load_table(f, specs[name])
+            rows = sorted(rng.choice(len(table), size=int(frac * len(table)), replace=False).tolist())
             table.apply(RemoveRows(rows=rows)).write(target)
-        out.append(target)
+        else:
+            shutil.copy2(f, target)
+        out[name] = target
     return out

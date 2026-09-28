@@ -246,3 +246,71 @@ def test_reproducibility_ignores_last_bit_float_noise():
     assert same_results({"mae": 17516.50331476331, "n": 3, "g": ["a"]}, {"mae": 17516.503314763308, "n": 3, "g": ["a"]})
     assert not same_results({"mae": 17516.5}, {"mae": 17516.6})
     assert not same_results({"p": 1e-20}, {"p": 2e-20})
+
+
+def _roundtrip_spec(name: str, **kw):
+    from claimrev.tasks import PatchFile
+    return PatchFile(name=name, **kw)
+
+
+def test_tab_delimited_text_patches(tmp_path: Path):
+    from claimrev.tables import load_table
+    (tmp_path / "d.txt").write_text("a\tb\n1\tx\n2\ty\n")
+    t = load_table(tmp_path / "d.txt", _roundtrip_spec("d.txt", delimiter="\t"))
+    assert list(t.frame()["b"]) == ["x", "y"]
+    t.apply_all([SetValues(column="a", rows=[1], values=["5"]), RemoveRows(rows=[0])]).write(tmp_path / "o.txt")
+    assert (tmp_path / "o.txt").read_text() == "a\tb\n5\ty\n"
+
+
+@pytest.mark.parametrize("suffix", [".xlsx", ".xls"])
+def test_excel_patches_keep_types_and_header_rows(tmp_path: Path, suffix: str):
+    import datetime as dt
+    import pandas as pd
+    from claimrev.tables import load_table
+    rows = [["note", None, None], ["id", "amount", "when"], [1, 10.5, dt.datetime(2020, 1, 2)],
+            [2, 20.0, dt.datetime(2020, 1, 3)], [3, 30.0, dt.datetime(2020, 1, 4)]]
+    src = tmp_path / f"s{suffix}"
+    if suffix == ".xlsx":
+        import openpyxl
+        wb = openpyxl.Workbook(); ws = wb.active; ws.title = "data"
+        for r in rows:
+            ws.append(r)
+        wb.save(src)
+    else:
+        import xlwt
+        wb = xlwt.Workbook(); ws = wb.add_sheet("data"); date = xlwt.easyxf(num_format_str="yyyy-mm-dd")
+        for i, r in enumerate(rows):
+            for j, v in enumerate(r):
+                if v is not None:
+                    ws.write(i, j, v, date) if isinstance(v, dt.datetime) else ws.write(i, j, v)
+        wb.save(str(src))
+    t = load_table(src, _roundtrip_spec(src.name, preamble=1))
+    assert t.columns == ("id", "amount", "when") and len(t) == 3
+    t.write(tmp_path / f"noop{suffix}")
+    before = pd.read_excel(src, header=1)
+    pd.testing.assert_frame_equal(pd.read_excel(tmp_path / f"noop{suffix}", header=1), before)
+    t.apply_all([SetValues(column="amount", rows=[2], values=["15"]), RemoveRows(rows=[0])]).write(tmp_path / f"o{suffix}")
+    after = pd.read_excel(tmp_path / f"o{suffix}", header=1)
+    assert list(after["id"]) == [2, 3] and list(after["amount"]) == [20.0, 15.0]
+    assert pd.api.types.is_datetime64_any_dtype(after["when"])
+
+
+def test_npy_patches(tmp_path: Path):
+    import numpy as np
+    from claimrev.tables import load_table
+    np.save(tmp_path / "x.npy", np.array([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]]))
+    t = load_table(tmp_path / "x.npy", _roundtrip_spec("x.npy"))
+    t.apply_all([SetValues(column="c1", rows=[2], values=["7"]), RemoveRows(rows=[0])]).write(tmp_path / "o.npy")
+    assert np.load(tmp_path / "o.npy").tolist() == [[3.0, 4.0], [5.0, 7.0]]
+
+
+def test_nested_inputs_are_copied_by_relative_path(tmp_path: Path):
+    from claimrev.data_sources import inputs_in
+    from claimrev.sandbox import fresh_copy
+    (tmp_path / "src" / "heart+disease").mkdir(parents=True)
+    (tmp_path / "src" / "heart+disease" / "a.data").write_text("1\n")
+    (tmp_path / "src" / "top.csv").write_text("x\n")
+    files = inputs_in(tmp_path / "src")
+    assert sorted(files) == ["heart+disease/a.data", "top.csv"]
+    dest = fresh_copy(files, tmp_path / "dest")
+    assert (dest / "heart+disease" / "a.data").read_text() == "1\n"
