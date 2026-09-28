@@ -20,7 +20,9 @@ from claimrev.schema import GoldRevision
 from claimrev.agents import Usage
 from claimrev.score import RevisionScore, score, summarize
 from claimrev.stages.analyze import AnalysisRecord, revalidate, run_analysis
+from claimrev.score_rounds import order_disagreement, score_chain
 from claimrev.stages.intervene import regold, run_interventions
+from claimrev.stages.rounds import build_chains, prepare, run_chain
 from claimrev.stages.revise import RevisionRecord, run_revision
 from claimrev.tasks import TaskSpec, load_tasks
 
@@ -130,6 +132,58 @@ def cmd_export(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox
     print(f"exported {n} claims to {dest.relative_to(REPO_ROOT)}")
 
 
+def cmd_chains(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
+    for task in tasks:
+        base = args.run_dir / task.id
+        if not (base / "interventions" / "summary.json").exists():
+            continue
+        for chain in build_chains(task, base / "interventions"):
+            golds = prepare(task, base / "analysis" / "frozen", base / "interventions", chain,
+                            base / "rounds" / chain.id, sandbox)
+            print(f"{task.id:10s} {chain.id:10s} steps={chain.steps} outcomes={[g.outcome.value for g in golds]}")
+
+
+def cmd_rounds(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
+    jobs = [(t, d, m) for t in tasks for d in sorted((args.run_dir / t.id / "rounds").glob("*/chain.json"))
+            for m in args.method]
+
+    def one(job: tuple[TaskSpec, Path, str]) -> str:
+        task, chain_json, method = job
+        method_dir = slug(method) + (f"__seed{args.seed}" if args.seed else "")
+        try:
+            recs = run_chain(task, args.run_dir / task.id / "analysis" / "frozen", chain_json.parent, method,
+                             method_dir, seed=args.seed)
+        except Exception as e:  # one broken chain must not stop the batch
+            return f"{task.id:10s} {chain_json.parent.name:10s} {method_dir:36s} CRASHED {type(e).__name__}: {str(e)[:100]}"
+        return f"{task.id:10s} {chain_json.parent.name:10s} {method_dir:36s} ok={[r.ok for r in recs]}"
+    print("\n".join(pmap(one, jobs, args.workers)))
+
+
+def cmd_score_rounds(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
+    rows: dict[str, dict[str, list]] = {}
+    finals: dict[tuple[str, str], dict[str, object]] = {}
+    for task in tasks:
+        base = args.run_dir / task.id
+        for chain_json in sorted((base / "rounds").glob("*/chain.json")):
+            for method_dir in sorted(p.name for p in chain_json.parent.iterdir() if p.is_dir() and not p.name.startswith("step")):
+                sc = score_chain(base / "analysis" / "frozen", chain_json.parent, method_dir)
+                if sc is None:
+                    continue
+                rows.setdefault(method_dir, {}).setdefault(sc.kind, []).append(sc.state_accuracy)
+                finals.setdefault((method_dir, task.id), {})[sc.kind] = sc.final_states
+    print(f"{'method':40s} {'chain: acc after r1/r2/r3':28s} {'order disagree':>14s} {'roundtrip residue':>17s}")
+    for method_dir, kinds in sorted(rows.items()):
+        chain = kinds.get("chain", [])
+        mean = [sum(a[i] for a in chain) / len(chain) for i in range(3)] if chain and all(len(a) == 3 for a in chain) else []
+        dis = [order_disagreement(f["chain"], f["reordered"]) for (m, _), f in finals.items()
+               if m == method_dir and "chain" in f and "reordered" in f]
+        rt = kinds.get("roundtrip", [])
+        residue = 1 - sum(a[-1] for a in rt) / len(rt) if rt else None
+        fmt = lambda x: f"{x:.2f}" if x is not None else "-"  # noqa: E731
+        print(f"{method_dir:40s} {'/'.join(f'{x:.2f}' for x in mean) or '-':28s} "
+              f"{fmt(sum(dis) / len(dis) if dis else None):>14s} {fmt(residue):>17s}")
+
+
 def _selected(run_dir: Path, task: TaskSpec) -> list[str]:
     path = run_dir / task.id / "interventions" / "selected.json"
     return json.loads(path.read_text()) if path.exists() else []
@@ -137,7 +191,8 @@ def _selected(run_dir: Path, task: TaskSpec) -> list[str]:
 
 def main() -> None:
     p = argparse.ArgumentParser(prog="claimrev")
-    p.add_argument("command", choices=["analyze", "validate", "intervene", "regold", "revise", "score", "export"])
+    p.add_argument("command", choices=["analyze", "validate", "intervene", "regold", "revise", "score", "export", "chains", "rounds",
+                                          "score-rounds"])
     p.add_argument("--run", required=True, help="run name under runs/")
     p.add_argument("--tasks", default="", help="comma-separated task ids (default: all pilot tasks)")
     p.add_argument("--agent", default="react:qwen3.8-27b@http://localhost:8000/v1")
@@ -151,7 +206,7 @@ def main() -> None:
     wanted = set(filter(None, args.tasks.split(",")))
     tasks = [t for t in load_tasks() if not wanted or t.id in wanted]
     commands = {"analyze": cmd_analyze, "validate": cmd_validate, "intervene": cmd_intervene, "regold": cmd_regold, "revise": cmd_revise, "score": cmd_score,
-                "export": cmd_export}
+                "export": cmd_export, "chains": cmd_chains, "rounds": cmd_rounds, "score-rounds": cmd_score_rounds}
     commands[args.command](args, tasks, Sandbox())
 
 

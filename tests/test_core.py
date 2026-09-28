@@ -160,3 +160,13 @@ def test_endpoint_options_and_slug():
     assert ep.extra_body["thinking_token_budget"] == 2048 and ep.extra_body["top_k"] == 20
     assert slug("agent:react:qwen3.8-27b@http://x/v1?thinking=off") == "agent_react_qwen3.8-27b__thinking_off"
     assert slug("agent:react:qwen3.8-27b@http://x/v1") == "agent_react_qwen3.8-27b"
+
+
+def test_apply_all_is_order_independent_for_commuting_patches(tmp_path: Path):
+    src = tmp_path / "t.csv"
+    src.write_text("a,b\n1,x\n2,y\n3,z\n4,w\n")
+    t = TextTable.read(src, header=True)
+    p1, p2 = RemoveRows(rows=[0]), SetValues(column="b", rows=[2], values=["q"])
+    t.apply_all([p1, p2]).write(tmp_path / "o1.csv")
+    t.apply_all([p2, p1]).write(tmp_path / "o2.csv")
+    assert (tmp_path / "o1.csv").read_text() == (tmp_path / "o2.csv").read_text() == "a,b\n2,y\n3,q\n4,w\n"

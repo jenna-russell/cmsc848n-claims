@@ -55,6 +55,15 @@ class TextTable:
             return replace(self, rows=tuple(r for i, r in enumerate(self.rows) if i not in drop))
         return replace(self, rows=self._set_values(patch))
 
+    def apply_all(self, patches: list[Patch]) -> TextTable:
+        """Apply several patches whose row ids all refer to this (original) table: edits first, then removals."""
+        table = self
+        for p in patches:
+            if isinstance(p, SetValues):
+                table = table.apply(p)
+        removed = sorted({r for p in patches if isinstance(p, RemoveRows) for r in p.rows})
+        return table.apply(RemoveRows(rows=removed)) if removed else table
+
     def _set_values(self, patch: SetValues) -> tuple[str, ...]:
         col = self.columns.index(patch.column)
         rows = list(self.rows)

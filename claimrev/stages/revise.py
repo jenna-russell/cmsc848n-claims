@@ -2,13 +2,14 @@
 
 Method specs:
   none                     B0: return the report unchanged
-  critique:<model>@<url>   B2a: one LLM call with the report and changelog, no tools
+  critique:<endpoint>      B2a: one LLM call with the report and changelog, no tools
+  retrieve:<endpoint>      B3: re-run the analysis on corrected inputs, retrieve per-claim evidence (outputs +
+                           code lines), then one LLM call revises the report
   agent:<agent-spec>       B2b: tool-using agent with original code/outputs and corrected inputs
-  rerun:<agent-spec>       B1: redo the analysis from scratch on corrected inputs, then revise
   notrace:<agent-spec>     tool-using agent with original and corrected inputs but no analysis code or outputs:
                            it must reconstruct how each claim was computed
-  retrieve:<model>@<url>   B3: re-run the analysis on corrected inputs, retrieve per-claim evidence (outputs +
-                           code lines), then one LLM call revises the report
+  rerun:<agent-spec>       B1: redo the analysis from scratch on corrected inputs, then revise
+An endpoint is ``<served-model>@<url>[?opts]`` (see claimrev.agents.parse_endpoint).
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from __future__ import annotations
 import json
 import shutil
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 from openai import OpenAI
@@ -26,8 +28,8 @@ from claimrev.checks import render
 from claimrev.paths import PROMPTS_DIR
 from claimrev.retrieval import retrieve
 from claimrev.sandbox import Sandbox, make_readonly, remove_tree
+from claimrev.schema import ClaimRevision, Intervention, Report, Results, RevisedReport, RevisionLabel
 from claimrev.stages.analyze import rerun
-from claimrev.schema import ClaimRevision, Intervention, Report, RevisedReport, RevisionLabel
 from claimrev.tasks import TaskSpec
 
 NO_TOOLS = """## How to work
@@ -85,42 +87,61 @@ class RevisionRecord(BaseModel):
     error: str | None = None
 
 
+@dataclass(frozen=True)
+class RevisionContext:
+    """Everything a revision method may see. ``texts`` is the report being revised (claim id -> sentence)."""
+
+    task: TaskSpec
+    intervention_id: str
+    title: str
+    texts: dict[str, str]
+    changelog: str
+    original_inputs: list[Path]
+    corrected_inputs: list[Path]
+    analysis_py: Path
+    original_results: Results
+
+    def report_text(self) -> str:
+        return "\n".join([f"**{self.title}**", "", *(f"- {cid}: {t}" for cid, t in self.texts.items())])
+
+
 def rendered_report(report: Report, results: dict) -> str:
     lines = [f"**{report.title}**", ""]
     lines += [f"- {c.id}: {render(c.template, results)}" for c in report.claims]
     return "\n".join(lines)
 
 
-def run_revision(task: TaskSpec, frozen: Path, idir: Path, method: str, out: Path, seed: int = 0) -> RevisionRecord:
+def context_for(task: TaskSpec, frozen: Path, idir: Path) -> RevisionContext:
+    """Context for a single correction of the frozen reference report."""
     report = Report.model_validate_json((frozen / "report.json").read_text())
     results = json.loads((frozen / "results.json").read_text())
     intervention = Intervention.model_validate_json((idir / "intervention.json").read_text())
-    text = rendered_report(report, results)
+    return RevisionContext(
+        task=task, intervention_id=intervention.id, title=report.title,
+        texts={c.id: render(c.template, results) for c in report.claims}, changelog=intervention.changelog,
+        original_inputs=task.data_files(), corrected_inputs=sorted((idir / "data").iterdir()),
+        analysis_py=frozen / "analysis.py", original_results=results)
+
+
+def run_revision(task: TaskSpec, frozen: Path, idir: Path, method: str, out: Path, seed: int = 0) -> RevisionRecord:
+    return revise(context_for(task, frozen, idir), method, out, seed)
+
+
+def revise(ctx: RevisionContext, method: str, out: Path, seed: int = 0) -> RevisionRecord:
     kind, _, spec = method.partition(":")
-    base = dict(task_id=task.id, intervention_id=intervention.id, method=method, seed=seed)
+    base = dict(task_id=ctx.task.id, intervention_id=ctx.intervention_id, method=method, seed=seed)
     if kind == "none":
-        keep = [ClaimRevision(claim_id=c.id, label=RevisionLabel.KEEP, new_text=render(c.template, results))
-                for c in report.claims]
+        keep = [ClaimRevision(claim_id=cid, label=RevisionLabel.KEEP, new_text=t) for cid, t in ctx.texts.items()]
         record = RevisionRecord(**base, ok=True, revised=RevisedReport(revisions=keep), usage=Usage())
     elif kind == "critique":
-        record = _critique(base, spec, _prompt(text, intervention, NO_TOOLS), seed)
+        record = _single_call(base, spec, _prompt(ctx, NO_TOOLS), seed)
     elif kind == "retrieve":
-        new = rerun(frozen / "analysis.py", sorted((idir / "data").iterdir()), out / "rerun", Sandbox())
-        code = (frozen / "analysis.py").read_text()
-        blocks = []
-        for c in report.claims:
-            sentence = render(c.template, results)
-            ev = retrieve(sentence, results, new, code)
-            lines = [f"  - {e.key}: {e.old!r} -> {e.new!r}" + (f"   (code: {' | '.join(e.code)})" if e.code else "")
-                     for e in ev] or ["  - (no matching outputs found)"]
-            blocks.append(f"{c.id}: {sentence}\n" + "\n".join(lines))
-        section = EVIDENCE.format(evidence="\n\n".join(blocks))
-        record = _critique(base, spec, _prompt(text, intervention, section), seed)
+        record = _single_call(base, spec, _prompt(ctx, _evidence_section(ctx, out)), seed)
     elif kind in ("agent", "rerun", "notrace"):
-        section = {"agent": WITH_TOOLS, "notrace": NO_TRACE, "rerun": RERUN.format(task_prompt=task.prompt)}[kind]
-        work = _workdir(task, frozen, idir, out / "work", with_inputs=kind != "rerun", with_trace=kind == "agent")
+        section = {"agent": WITH_TOOLS, "notrace": NO_TRACE, "rerun": RERUN.format(task_prompt=ctx.task.prompt)}[kind]
+        work = _workdir(ctx, out / "work", with_inputs=kind != "rerun", with_trace=kind == "agent")
         agent = make_agent(spec, transcript_path=out / "transcript.jsonl", seed=seed)
-        result = agent.run(_prompt(text, intervention, section), work, required_files=("revised_report.json",))
+        result = agent.run(_prompt(ctx, section), work, required_files=("revised_report.json",))
         revised, error = _parse(work / "revised_report.json")
         record = RevisionRecord(**base, ok=revised is not None, revised=revised, usage=result.usage,
                                 error=error or result.error)
@@ -131,23 +152,37 @@ def run_revision(task: TaskSpec, frozen: Path, idir: Path, method: str, out: Pat
     return record
 
 
-def _prompt(report_text: str, intervention: Intervention, section: str) -> str:
+def _prompt(ctx: RevisionContext, section: str) -> str:
     return (PROMPTS_DIR / "revise.md").read_text().format(
-        report=report_text, changelog=intervention.changelog, method_section=section)
+        report=ctx.report_text(), changelog=ctx.changelog, method_section=section)
 
 
-def _workdir(task: TaskSpec, frozen: Path, idir: Path, work: Path, with_inputs: bool, with_trace: bool) -> Path:
+def _evidence_section(ctx: RevisionContext, out: Path) -> str:
+    new = rerun(ctx.analysis_py, ctx.corrected_inputs, out / "rerun", Sandbox())
+    code = ctx.analysis_py.read_text()
+    blocks = []
+    for cid, sentence in ctx.texts.items():
+        ev = retrieve(sentence, ctx.original_results, new, code)
+        lines = [f"  - {e.key}: {e.old!r} -> {e.new!r}" + (f"   (code: {' | '.join(e.code)})" if e.code else "")
+                 for e in ev] or ["  - (no matching outputs found)"]
+        blocks.append(f"{cid}: {sentence}\n" + "\n".join(lines))
+    return EVIDENCE.format(evidence="\n\n".join(blocks))
+
+
+def _workdir(ctx: RevisionContext, work: Path, with_inputs: bool, with_trace: bool) -> Path:
     """corrected/ always; original/ gets the original inputs, and the analysis trace only if ``with_trace``."""
     remove_tree(work)
-    shutil.copytree(idir / "data", work / "corrected")
+    (work / "corrected").mkdir(parents=True)
+    for f in ctx.corrected_inputs:
+        shutil.copy2(f, work / "corrected" / f.name)
     make_readonly(work / "corrected")
     if with_inputs:
         (work / "original").mkdir()
-        for f in task.data_files():
+        for f in ctx.original_inputs:
             shutil.copy2(f, work / "original" / f.name)
         if with_trace:
-            for name in ("analysis.py", "results.json"):
-                shutil.copy2(frozen / name, work / "original" / name)
+            shutil.copy2(ctx.analysis_py, work / "original" / "analysis.py")
+            (work / "original" / "results.json").write_text(json.dumps(ctx.original_results, indent=2))
         make_readonly(work / "original")
     return work
 
@@ -161,7 +196,7 @@ def _parse(path: Path) -> tuple[RevisedReport | None, str | None]:
         return None, f"revised_report.json invalid: {e}"[:2000]
 
 
-def _critique(base: dict, spec: str, prompt: str, seed: int) -> RevisionRecord:
+def _single_call(base: dict, spec: str, prompt: str, seed: int) -> RevisionRecord:
     ep = parse_endpoint(spec)
     client = OpenAI(base_url=ep.url, api_key="local", timeout=1800)
     start = time.monotonic()
