@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import TypeVar
 
+from claimrev.depth import label_depths, load_depths, save_depths
 from claimrev.export import export_suite
 from claimrev.paths import REPO_ROOT, RUNS_DIR
 from claimrev.sandbox import Sandbox
@@ -89,6 +90,9 @@ def cmd_regold(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox
 def cmd_revise(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
     only = set(filter(None, args.interventions.split(",")))
     jobs = [(t, i, m) for t in tasks for i in _selected(args.run_dir, t) if not only or i in only for m in args.method]
+    if args.skip_existing:
+        jobs = [(t, i, m) for t, i, m in jobs if not (
+            args.run_dir / t.id / "revisions" / (slug(m) + (f"__seed{args.seed}" if args.seed else "")) / i / "record.json").exists()]
 
     def one(job: tuple[TaskSpec, str, str]) -> str:
         task, iid, method = job
@@ -110,8 +114,15 @@ def cmd_score(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox)
         for rec_path in sorted((base / "revisions").glob("*/*/record.json")):
             rec = RevisionRecord.model_validate_json(rec_path.read_text())
             gold = GoldRevision.model_validate_json((base / "interventions" / rec.intervention_id / "gold.json").read_text())
-            rows.append((rec.method, gold.outcome.value, score(gold, rec.revised), rec.usage))
-    groups = sorted({(m, o if args.by_outcome else "all") for m, o, _, _ in rows})
+            sc = score(gold, rec.revised)
+            if args.by_depth:
+                depths = load_depths(base / "analysis" / "frozen")
+                for d in sorted({depths.get(c.claim_id, 0) for c in sc.claims}):
+                    part = sc.model_copy(update={"claims": [c for c in sc.claims if depths.get(c.claim_id, 0) == d]})
+                    rows.append((rec.method, f"depth{d}" if d else "depth?", part, Usage()))
+            else:
+                rows.append((rec.method, gold.outcome.value, sc, rec.usage))
+    groups = sorted({(m, o if (args.by_outcome or args.by_depth) else "all") for m, o, _, _ in rows})
     print(f"{'method':40s} {'outcome':12s} {'inst':>4s} {'claims':>6s} {'recall':>7s} {'over':>6s} {'churn':>6s} "
           f"{'stale':>6s} {'lbl_acc':>7s} {'acc':>6s} {'fail':>5s} {'out_tok':>8s} {'tok/fix':>8s}")
     for method, outcome in groups:
@@ -132,6 +143,22 @@ def cmd_export(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox
     print(f"exported {n} claims to {dest.relative_to(REPO_ROOT)}")
 
 
+def cmd_depth(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
+    endpoint = args.agent.partition(":")[2] if args.agent.startswith("react:") else args.agent
+
+    def one(task: TaskSpec) -> str:
+        frozen = args.run_dir / task.id / "analysis" / "frozen"
+        if not (frozen / "report.json").exists():
+            return f"{task.id:10s} no frozen analysis"
+        try:
+            labels = label_depths(frozen, endpoint)
+        except Exception as e:  # noqa: BLE001 - report and continue
+            return f"{task.id:10s} FAILED {type(e).__name__}: {str(e)[:120]}"
+        save_depths(frozen, labels)
+        return f"{task.id:10s} " + " ".join(f"{l.claim_id}={l.depth}" for l in labels.labels)
+    print("\n".join(pmap(one, tasks, args.workers)))
+
+
 def cmd_chains(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
     for task in tasks:
         base = args.run_dir / task.id
@@ -146,6 +173,12 @@ def cmd_chains(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox
 def cmd_rounds(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
     jobs = [(t, d, m) for t in tasks for d in sorted((args.run_dir / t.id / "rounds").glob("*/chain.json"))
             for m in args.method]
+    if args.skip_existing:
+        def done(d: Path, m: str) -> bool:
+            n = len(json.loads(d.read_text())["steps"])
+            md = slug(m) + (f"__seed{args.seed}" if args.seed else "")
+            return all((d.parent / md / f"step{k}" / "record.json").exists() for k in range(1, n + 1))
+        jobs = [(t, d, m) for t, d, m in jobs if not done(d, m)]
 
     def one(job: tuple[TaskSpec, Path, str]) -> str:
         task, chain_json, method = job
@@ -192,7 +225,7 @@ def _selected(run_dir: Path, task: TaskSpec) -> list[str]:
 def main() -> None:
     p = argparse.ArgumentParser(prog="claimrev")
     p.add_argument("command", choices=["analyze", "validate", "intervene", "regold", "revise", "score", "export", "chains", "rounds",
-                                          "score-rounds"])
+                                          "score-rounds", "depth"])
     p.add_argument("--run", required=True, help="run name under runs/")
     p.add_argument("--tasks", default="", help="comma-separated task ids (default: all pilot tasks)")
     p.add_argument("--agent", default="react:qwen3.8-27b@http://localhost:8000/v1")
@@ -201,12 +234,15 @@ def main() -> None:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--interventions", default="", help="revise: comma-separated intervention ids (default: all selected)")
     p.add_argument("--by-outcome", action="store_true", help="score: break results down by correction outcome")
+    p.add_argument("--skip-existing", action="store_true", help="revise/rounds: skip jobs that already have records")
+    p.add_argument("--by-depth", action="store_true", help="score: break results down by claim dependency depth")
     args = p.parse_args()
     args.run_dir = RUNS_DIR / args.run
     wanted = set(filter(None, args.tasks.split(",")))
     tasks = [t for t in load_tasks() if not wanted or t.id in wanted]
     commands = {"analyze": cmd_analyze, "validate": cmd_validate, "intervene": cmd_intervene, "regold": cmd_regold, "revise": cmd_revise, "score": cmd_score,
-                "export": cmd_export, "chains": cmd_chains, "rounds": cmd_rounds, "score-rounds": cmd_score_rounds}
+                "export": cmd_export, "chains": cmd_chains, "rounds": cmd_rounds, "score-rounds": cmd_score_rounds,
+                "depth": cmd_depth}
     commands[args.command](args, tasks, Sandbox())
 
 
