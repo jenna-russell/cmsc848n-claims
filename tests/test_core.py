@@ -176,3 +176,10 @@ def test_small_pvalues_are_compared_at_their_precision():
     assert not numbers_match("p = 9.11e-14", "p = 2.95e-11")
     assert numbers_match("p = 9.11e-14", "p = 9.106e-14")
     assert numbers_match("p = 0.000", "p = 3.1e-273")
+
+
+def test_depgraph_keys_tolerate_unsafe_checks():
+    from claimrev.methods.depgraph import _keys, _verified
+    c = Claim(id="C1", type=ClaimType.COMPARISON, template="A is {a:.1f}.", cites=["a"], check="len(r) > 0")
+    assert _keys(c) == {"a"}
+    assert not _verified(c, "A is 1.0.", {"a": 1.0})

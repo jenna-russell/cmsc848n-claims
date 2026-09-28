@@ -29,7 +29,7 @@ from openai import OpenAI
 from pydantic import BaseModel, ValidationError
 
 from claimrev.agents import Usage, parse_endpoint
-from claimrev.checks import check_keys, evaluate_check, render, template_keys
+from claimrev.checks import CheckSyntaxError, check_keys, evaluate_check, render, template_keys
 from claimrev.sandbox import Sandbox
 from claimrev.schema import Claim, ClaimRevision, ClaimType, Results, RevisedReport, RevisionLabel
 from claimrev.score import numbers_in, numbers_match
@@ -138,7 +138,15 @@ def _verified(claim: Claim, sentence: str, results: Results) -> bool:
 
 
 def _keys(claim: Claim) -> set[str]:
-    return template_keys(claim.template) | (check_keys(claim.check) if claim.check else set())
+    """Result keys a claim depends on; a check outside the safe grammar contributes none (the claim then fails
+    verification, since evaluate_check cannot pass it)."""
+    keys = template_keys(claim.template)
+    if claim.check:
+        try:
+            keys |= check_keys(claim.check)
+        except (CheckSyntaxError, SyntaxError):
+            pass
+    return keys
 
 
 def revise_with_graph(texts: dict[str, str], changelog: str, analysis_py: Path, original: Results,
