@@ -18,6 +18,7 @@ import hashlib
 import json
 import shutil
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ValidationError
 
@@ -57,10 +58,33 @@ cannot reproduce.
 {report}
 """
 
-SCRIPT_NOTE = """The analysis script is available as `original/analysis.py` (read-only). It computes everything but
+REFERENCES = {
+    "noexport": ("The report below came from a data analysis whose script is available but exports nothing by name.",
+                 """The analysis script is available as `original/analysis.py` (read-only). It computes everything but
 exports nothing under meaningful names: its outputs use opaque ids and its export goes to /dev/null. Use it
 to find how each number is computed; your claims.py may copy code from it.
-"""
+"""),
+    "stale": ("The report below came from a data analysis; a possibly outdated version of its script is available.",
+              """`original/analysis.py` (read-only) is a script from the analyst's working folder. It may be an older version of
+the script that produced the report and may not reproduce every number in it. Use it to find how the numbers are
+computed and change your copy where they do not match; your claims.py may copy code from it.
+"""),
+    "buried": ("The report below came from a data analysis; the analyst's working folder is available.",
+               """`original/scripts/` (read-only) holds the Python scripts from the analyst's working folder: drafts and possibly
+other analyses of the same data. The script that produced the report is among them, but nothing records which
+one. Each script reads its input files from its current working directory. Your claims.py may copy code from
+any of them.
+"""),
+}
+"""Settings in which the compiling agent sees analysis code: (prompt intro, note on the code)."""
+NO_CODE_INTRO = "The report below came from a data analysis whose code is not available."
+
+
+class Reference(BaseModel):
+    """Code shown to the compiling agent under original/ (path under original/ -> source file)."""
+
+    setting: Literal["noexport", "stale", "buried"]
+    files: dict[str, Path]
 
 VERIFY_PY = r'''"""Runs claims.py on a copy of original/ and checks every claim in claims_spec.json against the report."""
 import json, re, shutil, subprocess, sys, tempfile
@@ -84,7 +108,8 @@ def match(gold, pred):
 report = json.loads(Path("report.json").read_text())
 tmp = Path(tempfile.mkdtemp())
 for f in Path("original").iterdir():
-    shutil.copy2(f, tmp / f.name)
+    if f.is_file():
+        shutil.copy2(f, tmp / f.name)
 shutil.copy2("claims.py", tmp / "claims.py")
 proc = subprocess.run([sys.executable, "claims.py"], cwd=tmp, capture_output=True, text=True, timeout=600)
 if proc.returncode != 0 or not (tmp / "results.json").exists():
@@ -117,20 +142,21 @@ class Compiled(BaseModel):
     error: str | None = None
 
 
-def _cache_key(texts: dict[str, str], inputs: list[Path], agent_spec: str, reference_script: Path | None) -> str:
-    """Everything a compilation depends on: the report, the inputs, the model (not its URL), and the script."""
+def _cache_key(texts: dict[str, str], inputs: list[Path], agent_spec: str, reference: Reference | None) -> str:
+    """Everything a compilation depends on: the report, the inputs, the model (not its URL), and the code shown."""
     h = hashlib.sha1(json.dumps(texts, sort_keys=True).encode())
     h.update(agent_spec.split("@")[0].encode())
-    for f in sorted(inputs) + ([reference_script] if reference_script else []):
+    code = [reference.files[k] for k in sorted(reference.files)] if reference else []
+    for f in sorted(inputs) + code:
         h.update(f.name.encode())
         h.update(hashlib.sha1(f.read_bytes()).digest())
     return h.hexdigest()[:16]
 
 
 def compile_claims(texts: dict[str, str], title: str, inputs: list[Path], agent_spec: str, cache_root: Path,
-                   seed: int, reference_script: Path | None = None) -> tuple[Path, Compiled]:
+                   seed: int, reference: Reference | None = None) -> tuple[Path, Compiled]:
     """Compile once per (report, inputs); concurrent callers wait on a lock and reuse the result."""
-    d = cache_root / _cache_key(texts, inputs, agent_spec, reference_script)
+    d = cache_root / _cache_key(texts, inputs, agent_spec, reference)
     d.mkdir(parents=True, exist_ok=True)
     with open(d / ".lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -141,16 +167,16 @@ def compile_claims(texts: dict[str, str], title: str, inputs: list[Path], agent_
         (work / "original").mkdir(parents=True)
         for f in inputs:
             shutil.copy2(f, work / "original" / f.name)
-        if reference_script is not None:
-            shutil.copy2(reference_script, work / "original" / "analysis.py")
+        for name, src in (reference.files if reference else {}).items():
+            (work / "original" / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, work / "original" / name)
         make_readonly(work / "original")
         (work / "report.json").write_text(json.dumps(texts, indent=2))
         (work / "verify.py").write_text(VERIFY_PY)
         report = "\n".join([f"**{title}**", "", *(f"- {cid}: {t}" for cid, t in texts.items())])
         agent = make_agent(agent_spec, transcript_path=d / "transcript.jsonl", seed=seed)
-        intro = ("The report below came from a data analysis whose script is available but exports nothing by name."
-                 if reference_script else "The report below came from a data analysis whose code is not available.")
-        prompt = COMPILE_PROMPT.format(intro=intro, report=report, script_note=SCRIPT_NOTE if reference_script else "")
+        intro, note = REFERENCES[reference.setting] if reference else (NO_CODE_INTRO, "")
+        prompt = COMPILE_PROMPT.format(intro=intro, report=report, script_note=note)
         result = agent.run(prompt, work, required_files=("claims.py", "claims_spec.json"))
         ok = (work / "claims.py").is_file() and (work / "claims_spec.json").is_file()
         compiled = Compiled(ok=ok, usage=result.usage, error=None if ok else (result.error or "no claims.py/claims_spec.json"))
@@ -160,12 +186,12 @@ def compile_claims(texts: dict[str, str], title: str, inputs: list[Path], agent_
 
 def revise_by_compiling(texts: dict[str, str], title: str, changelog: str, original_inputs: list[Path],
                         corrected_inputs: list[Path], out: Path, agent_spec: str, seed: int, rerun_fn,
-                        reference_script: Path | None = None, cache_root: Path | None = None
+                        reference: Reference | None = None, cache_root: Path | None = None
                         ) -> tuple[RevisedReport | None, Usage, dict]:
     """``cache_root`` is shared by every correction, changelog mode and suite of the same analysis."""
     endpoint = agent_spec.partition(":")[2]  # react:<endpoint> -> <endpoint> for the rewrite call
     cache, compiled = compile_claims(texts, title, original_inputs, agent_spec, cache_root or out.parent / "_compiled",
-                                     seed, reference_script)
+                                     seed, reference)
     diag: dict = {"compile_dir": str(cache), "compile_ok": compiled.ok, "compile_usage": compiled.usage.model_dump()}
     if not compiled.ok:
         return None, Usage(), {**diag, "error": compiled.error}

@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -204,3 +205,28 @@ def test_noexport_rewrite_renames_keys_consistently():
     assert "mean_age" not in out and "/dev/null" in out and n >= 1
     ns: dict = {}
     exec(compile(out, "<t>", "exec"), ns)  # still runs
+
+
+def test_ladder_counts_reproduced_claims_and_buries_real_script(tmp_path: Path):
+    from claimrev.ladder import LadderStatus, make_buried, reproduced
+    report, reference = _report(), {"a": 2.0, "b": 1.0, "n": 10, "k": 3}
+    assert reproduced(report, reference, {"a": 2.0, "b": 1.0, "n": 9, "k": 3}) == 2
+    assert reproduced(report, reference, {"a": 2.0, "b": 1.0, "n": 10}) is None  # a cited key is missing
+    frozen = tmp_path / "frozen"
+    (frozen / "ladder").mkdir(parents=True)
+    (frozen / "analysis.py").write_text("x = 1  # final\n")
+    (tmp_path / "draft.py").write_text("x = 2\n")
+    status = make_buried(frozen, [tmp_path / "draft.py"], LadderStatus())
+    buried = frozen / "ladder" / "buried"
+    real = [n for n, src in json.loads((frozen / "ladder" / "buried.json").read_text()).items() if src == "real"]
+    assert status.buried == ["analysis_1.py", "analysis_2.py"] and len(real) == 1
+    assert (buried / real[0]).read_text() == "x = 1\n"  # comments are gone
+
+
+def test_sandbox_kills_background_jobs(tmp_path: Path):
+    import subprocess
+    from claimrev.sandbox import Sandbox
+    (tmp_path / "bg.py").write_text("import subprocess\nsubprocess.Popen('nohup sleep 61.5 >/dev/null 2>&1 &', shell=True)\n")
+    assert Sandbox().run_script(tmp_path, "bg.py").ok
+    left = subprocess.run(["pgrep", "-f", "^sleep 61.5$"], capture_output=True, text=True).stdout.split()
+    assert left == []

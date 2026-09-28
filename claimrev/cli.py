@@ -15,6 +15,7 @@ from typing import TypeVar
 
 from claimrev.depth import label_depths, load_depths, save_depths
 from claimrev.export import export_suite
+from claimrev.ladder import build_ladder
 from claimrev.noexport import build_noexport
 from claimrev.paths import REPO_ROOT, RUNS_DIR
 from claimrev.sandbox import Sandbox
@@ -184,6 +185,22 @@ def cmd_noexport(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandb
     print("\n".join(pmap(one, tasks, args.workers)))
 
 
+def cmd_ladder(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
+    decoy_runs = list(filter(None, args.decoy_runs.split(",")))
+
+    def one(task: TaskSpec) -> str:
+        frozen = args.run_dir / task.id / "analysis" / "frozen"
+        if not (frozen / "analysis.py").exists():
+            return f"{task.id:10s} no frozen analysis"
+        if (frozen / "ladder" / "ladder.json").exists() and not args.force:
+            return f"{task.id:10s} exists"
+        others = [RUNS_DIR / r / task.id / "analysis" / "frozen" / "analysis.py" for r in decoy_runs]
+        st = build_ladder(frozen, task.data_files(), args.agent, sandbox, frozen.parent / "ladder_check", others)
+        drafts = [f"{d.reproduced}/{d.claims}" for d in st.stale]
+        return f"{task.id:10s} stale={drafts} buried={len(st.buried)} attempts={st.attempts} rejected={st.rejected}"
+    print("\n".join(pmap(one, tasks, args.workers)))
+
+
 def cmd_chains(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
     for task in tasks:
         base = args.run_dir / task.id
@@ -257,7 +274,7 @@ def _selected(run_dir: Path, task: TaskSpec) -> list[str]:
 def main() -> None:
     p = argparse.ArgumentParser(prog="claimrev")
     p.add_argument("command", choices=["analyze", "validate", "intervene", "regold", "revise", "score", "export", "chains", "rounds",
-                                          "score-rounds", "depth", "combos", "noexport"])
+                                          "score-rounds", "depth", "combos", "noexport", "ladder"])
     p.add_argument("--run", required=True, help="run name under runs/")
     p.add_argument("--tasks", default="", help="comma-separated task ids (default: all pilot tasks)")
     p.add_argument("--agent", default="react:qwen3.8-27b@http://localhost:8000/v1")
@@ -271,6 +288,8 @@ def main() -> None:
                    help="revise: what the reviser is told about the correction")
     p.add_argument("--skip-existing", action="store_true", help="revise/rounds: skip jobs that already have records")
     p.add_argument("--by-depth", action="store_true", help="score: break results down by claim dependency depth")
+    p.add_argument("--decoy-runs", default="", help="ladder: comma-separated runs whose analyses of the same task are decoys")
+    p.add_argument("--force", action="store_true", help="ladder: rebuild even if built")
     args = p.parse_args()
     args.run_dir = RUNS_DIR / args.run
     wanted = set(filter(None, args.tasks.split(",")))
@@ -278,7 +297,7 @@ def main() -> None:
     commands = {"analyze": cmd_analyze, "validate": cmd_validate, "intervene": cmd_intervene, "regold": cmd_regold, "revise": cmd_revise, "score": cmd_score,
                 "export": cmd_export, "chains": cmd_chains, "rounds": cmd_rounds, "score-rounds": cmd_score_rounds,
                 "depth": cmd_depth, "combos": cmd_combos,
-                "noexport": cmd_noexport}
+                "noexport": cmd_noexport, "ladder": cmd_ladder}
     commands[args.command](args, tasks, Sandbox())
 
 

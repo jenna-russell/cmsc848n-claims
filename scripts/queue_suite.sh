@@ -16,9 +16,11 @@ revise --method "critique:$E" --method "retrieve:$E" --method "reexec:$E" --meth
 revise --method "agent:react:$E" --method "notrace:react:$E"
 note "$run tier 1 (basic) done"
 [[ $max_tier -ge 2 ]] || exit 0
-# Tier 2: no-trace method and redo-from-scratch
-revise --method "depgraph-notrace:react:$E" --method "rerun:react:$E"
-note "$run tier 2 done"
+# Tier 2: provenance ladder (script buried among decoys, stale script), no-trace method, redo-from-scratch
+revise --method "agent-buried:react:$E" --method "agent-stale:react:$E"
+revise --method "depgraph-notrace:react:$E" --method "depgraph-buried:react:$E" --method "depgraph-stale:react:$E"
+revise --method "rerun:react:$E"
+note "$run tier 2 (ladder, no-trace, rerun) done"
 [[ $max_tier -ge 3 ]] || exit 0
 # Tier 3: ablations, no named outputs, multi-round
 revise --method "depgraph-shuffle:$E" --method "depgraph-nocheck:$E" \

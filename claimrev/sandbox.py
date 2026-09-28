@@ -55,9 +55,11 @@ class Sandbox:
         }
 
     def run_script(self, workdir: Path, script: str = "analysis.py") -> ExecResult:
-        cmd = [str(self.python), script]
-        if self.isolate_network:
-            cmd = ["unshare", "-rn", *cmd]
+        # A new PID namespace: when the script exits (or is killed on timeout) the kernel kills everything it
+        # started, including background jobs an agent detaches with nohup/& (these once exhausted the host's
+        # open-file table).
+        ns = "-rn" if self.isolate_network else "-r"
+        cmd = ["unshare", ns, "--pid", "--fork", "--kill-child", str(self.python), script]
         start = time.monotonic()
         try:
             proc = subprocess.run(cmd, cwd=workdir, env=self._env(workdir), capture_output=True,

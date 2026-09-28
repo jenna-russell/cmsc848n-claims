@@ -15,6 +15,8 @@ Method specs:
   depgraph-noexport:<agent-spec> compile method with that script visible
   depgraph-notrace:<agent-spec>  no-trace method: an agent compiles the claims into a verified program once per
                            report (cached), which is re-run on corrected inputs (see claimrev.methods.compiled)
+  agent-stale / depgraph-stale:<agent-spec>    provenance level 3: only a stale draft of the script (claimrev.ladder)
+  agent-buried / depgraph-buried:<agent-spec>  provenance level 2: the script buried among decoys (claimrev.ladder)
 An endpoint is ``<served-model>@<url>[?opts]`` (see claimrev.agents.parse_endpoint).
 """
 
@@ -32,7 +34,8 @@ from pydantic import BaseModel, ValidationError
 
 from claimrev.agents import Usage, make_agent, parse_endpoint
 from claimrev.checks import render
-from claimrev.methods.compiled import revise_by_compiling
+from claimrev.ladder import buried_scripts, stale_script
+from claimrev.methods.compiled import Reference, revise_by_compiling
 from claimrev.methods.depgraph import revise_with_graph
 from claimrev.paths import PROMPTS_DIR
 from claimrev.retrieval import retrieve
@@ -83,6 +86,26 @@ NO_EXPORT = """## Materials in the current directory
 You may read the script and write and run Python scripts, for example an instrumented copy of it that reads
 from `corrected/`."""
 
+STALE = """## Materials in the current directory
+
+- `original/`: the original input files and `analysis.py`, a script from the analyst's working folder. It may be
+  an older version of the script that produced the report and may not reproduce every number in it. Its
+  outputs were not saved.
+- `corrected/`: the corrected input files.
+
+You may read files and write and run Python scripts, for example a copy of `analysis.py` that reads from
+`corrected/`."""
+
+BURIED = """## Materials in the current directory
+
+- `original/`: the original input files and `scripts/`, the Python scripts from the analyst's working folder:
+  drafts and possibly other analyses of the same data. The script that produced the report is among them, but
+  nothing records which one, and no outputs were saved. Each script reads its input files from its current
+  working directory.
+- `corrected/`: the corrected input files.
+
+You may read files and write and run Python scripts."""
+
 RERUN = """## Materials in the current directory
 
 - `corrected/`: the corrected input files. You do not have the original code or outputs.
@@ -93,6 +116,16 @@ The original analysis task was:
 
 Redo the analysis from scratch on the corrected inputs: write and run your own script. Then compare
 your findings with each claim of the original report and revise it."""
+
+
+Trace = Literal["full", "noexport", "stale", "buried", "none"]
+"""What the reviser gets of the original analysis: script and outputs, the script without named outputs, a stale
+draft, the script among decoys, or nothing."""
+AGENT_SETTINGS: dict[str, tuple[str, Trace]] = {
+    "agent": (WITH_TOOLS, "full"), "notrace": (NO_TRACE, "none"), "agent-noexport": (NO_EXPORT, "noexport"),
+    "agent-stale": (STALE, "stale"), "agent-buried": (BURIED, "buried")}
+COMPILE_SETTINGS: dict[str, Trace] = {
+    "depgraph-notrace": "none", "depgraph-noexport": "noexport", "depgraph-stale": "stale", "depgraph-buried": "buried"}
 
 
 class RevisionRecord(BaseModel):
@@ -181,19 +214,18 @@ def revise(ctx: RevisionContext, method: str, out: Path, seed: int = 0) -> Revis
             record = RevisionRecord(**base, ok=True, revised=revised, usage=usage)
         except (ValidationError, json.JSONDecodeError) as e:
             record = RevisionRecord(**base, ok=False, revised=None, usage=Usage(), error=f"linking failed: {e}"[:2000])
-    elif kind in ("depgraph-notrace", "depgraph-noexport"):
-        script = _noexport_script(ctx) if kind == "depgraph-noexport" else None
+    elif kind in COMPILE_SETTINGS:
+        trace = COMPILE_SETTINGS[kind]
+        reference = None if trace == "none" else Reference(setting=trace, files=_trace_files(ctx, trace))
         revised, usage, diag = revise_by_compiling(ctx.texts, ctx.title, ctx.changelog, ctx.original_inputs,
-                                                   ctx.corrected_inputs, out, spec, seed, rerun, script,
+                                                   ctx.corrected_inputs, out, spec, seed, rerun, reference,
                                                    cache_root=ctx.analysis_py.parent.parent / "_compiled")
         out.mkdir(parents=True, exist_ok=True)
         (out / "graph.json").write_text(json.dumps(diag, indent=2, default=str))
         record = RevisionRecord(**base, ok=revised is not None, revised=revised, usage=usage,
                                 error=diag.get("error"))
-    elif kind in ("agent", "rerun", "notrace", "agent-noexport"):
-        section = {"agent": WITH_TOOLS, "notrace": NO_TRACE, "agent-noexport": NO_EXPORT,
-                   "rerun": RERUN.format(task_prompt=ctx.task.prompt)}[kind]
-        trace = {"agent": "full", "agent-noexport": "script"}.get(kind, "none")
+    elif kind in AGENT_SETTINGS or kind == "rerun":
+        section, trace = AGENT_SETTINGS.get(kind, (RERUN.format(task_prompt=ctx.task.prompt), "none"))
         work = _workdir(ctx, out / "work", with_inputs=kind != "rerun", trace=trace)
         agent = make_agent(spec, transcript_path=out / "transcript.jsonl", seed=seed)
         result = agent.run(_prompt(ctx, section), work, required_files=("revised_report.json",))
@@ -232,9 +264,23 @@ def _noexport_script(ctx: RevisionContext) -> Path:
     return path
 
 
-def _workdir(ctx: RevisionContext, work: Path, with_inputs: bool, trace: Literal["full", "script", "none"]) -> Path:
-    """corrected/ always; original/ gets the original inputs plus the analysis trace: script and outputs ("full"),
-    the no-export script only ("script"), or nothing ("none")."""
+def _trace_files(ctx: RevisionContext, trace: Trace) -> dict[str, Path]:
+    """Analysis code placed under original/ (path under original/ -> source file)."""
+    frozen = ctx.analysis_py.parent
+    if trace == "full":
+        return {"analysis.py": ctx.analysis_py}
+    if trace == "noexport":
+        return {"analysis.py": _noexport_script(ctx)}
+    if trace == "stale":
+        return {"analysis.py": stale_script(frozen)}
+    if trace == "buried":
+        return {f"scripts/{p.name}": p for p in buried_scripts(frozen)}
+    return {}
+
+
+def _workdir(ctx: RevisionContext, work: Path, with_inputs: bool, trace: Trace) -> Path:
+    """corrected/ always; original/ gets the original inputs plus the analysis code for ``trace`` (and, for
+    "full", the original outputs)."""
     remove_tree(work)
     (work / "corrected").mkdir(parents=True)
     for f in ctx.corrected_inputs:
@@ -244,11 +290,11 @@ def _workdir(ctx: RevisionContext, work: Path, with_inputs: bool, trace: Literal
         (work / "original").mkdir()
         for f in ctx.original_inputs:
             shutil.copy2(f, work / "original" / f.name)
+        for name, src in _trace_files(ctx, trace).items():
+            (work / "original" / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, work / "original" / name)
         if trace == "full":
-            shutil.copy2(ctx.analysis_py, work / "original" / "analysis.py")
             (work / "original" / "results.json").write_text(json.dumps(ctx.original_results, indent=2))
-        elif trace == "script":
-            shutil.copy2(_noexport_script(ctx), work / "original" / "analysis.py")
         make_readonly(work / "original")
     return work
 
