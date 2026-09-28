@@ -119,9 +119,9 @@ def cmd_score(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox)
                 depths = load_depths(base / "analysis" / "frozen")
                 for d in sorted({depths.get(c.claim_id, 0) for c in sc.claims}):
                     part = sc.model_copy(update={"claims": [c for c in sc.claims if depths.get(c.claim_id, 0) == d]})
-                    rows.append((rec.method, f"depth{d}" if d else "depth?", part, Usage()))
+                    rows.append((slug(rec.method), f"depth{d}" if d else "depth?", part, Usage()))
             else:
-                rows.append((rec.method, gold.outcome.value, sc, rec.usage))
+                rows.append((slug(rec.method), gold.outcome.value, sc, rec.usage))
     groups = sorted({(m, o if (args.by_outcome or args.by_depth) else "all") for m, o, _, _ in rows})
     print(f"{'method':40s} {'outcome':12s} {'inst':>4s} {'claims':>6s} {'recall':>7s} {'over':>6s} {'churn':>6s} "
           f"{'stale':>6s} {'lbl_acc':>7s} {'acc':>6s} {'fail':>5s} {'out_tok':>8s} {'tok/fix':>8s}")
@@ -132,7 +132,7 @@ def cmd_score(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox)
         fixes = sum(c.correct for s, _ in sel for c in s.should_change)
         f = lambda x: f"{x:.2f}" if x is not None else "  -"  # noqa: E731
         per_fix = f"{out_tok / fixes:8.0f}" if fixes and out_tok else "       -"
-        print(f"{slug(method):40s} {outcome:12s} {summ.n_instances:4d} {summ.n_claims:6d} {f(summ.revision_recall):>7s} "
+        print(f"{method:40s} {outcome:12s} {summ.n_instances:4d} {summ.n_claims:6d} {f(summ.revision_recall):>7s} "
               f"{f(summ.over_revision_rate):>6s} {f(summ.churn_rate):>6s} {f(summ.stale_rate):>6s} "
               f"{f(summ.label_accuracy):>7s} {f(summ.accuracy):>6s} {summ.failure_rate:5.2f} {out_tok:8d} {per_fix}")
 
