@@ -184,7 +184,8 @@ def revise(ctx: RevisionContext, method: str, out: Path, seed: int = 0) -> Revis
     elif kind in ("depgraph-notrace", "depgraph-noexport"):
         script = _noexport_script(ctx) if kind == "depgraph-noexport" else None
         revised, usage, diag = revise_by_compiling(ctx.texts, ctx.title, ctx.changelog, ctx.original_inputs,
-                                                   ctx.corrected_inputs, out, spec, seed, rerun, script)
+                                                   ctx.corrected_inputs, out, spec, seed, rerun, script,
+                                                   cache_root=ctx.analysis_py.parent.parent / "_compiled")
         out.mkdir(parents=True, exist_ok=True)
         (out / "graph.json").write_text(json.dumps(diag, indent=2, default=str))
         record = RevisionRecord(**base, ok=revised is not None, revised=revised, usage=usage,

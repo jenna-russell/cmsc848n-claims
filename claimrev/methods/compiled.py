@@ -117,9 +117,11 @@ class Compiled(BaseModel):
     error: str | None = None
 
 
-def _cache_key(texts: dict[str, str], inputs: list[Path]) -> str:
+def _cache_key(texts: dict[str, str], inputs: list[Path], agent_spec: str, reference_script: Path | None) -> str:
+    """Everything a compilation depends on: the report, the inputs, the model (not its URL), and the script."""
     h = hashlib.sha1(json.dumps(texts, sort_keys=True).encode())
-    for f in sorted(inputs):
+    h.update(agent_spec.split("@")[0].encode())
+    for f in sorted(inputs) + ([reference_script] if reference_script else []):
         h.update(f.name.encode())
         h.update(hashlib.sha1(f.read_bytes()).digest())
     return h.hexdigest()[:16]
@@ -128,7 +130,7 @@ def _cache_key(texts: dict[str, str], inputs: list[Path]) -> str:
 def compile_claims(texts: dict[str, str], title: str, inputs: list[Path], agent_spec: str, cache_root: Path,
                    seed: int, reference_script: Path | None = None) -> tuple[Path, Compiled]:
     """Compile once per (report, inputs); concurrent callers wait on a lock and reuse the result."""
-    d = cache_root / _cache_key(texts, inputs)
+    d = cache_root / _cache_key(texts, inputs, agent_spec, reference_script)
     d.mkdir(parents=True, exist_ok=True)
     with open(d / ".lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -158,10 +160,12 @@ def compile_claims(texts: dict[str, str], title: str, inputs: list[Path], agent_
 
 def revise_by_compiling(texts: dict[str, str], title: str, changelog: str, original_inputs: list[Path],
                         corrected_inputs: list[Path], out: Path, agent_spec: str, seed: int, rerun_fn,
-                        reference_script: Path | None = None) -> tuple[RevisedReport | None, Usage, dict]:
+                        reference_script: Path | None = None, cache_root: Path | None = None
+                        ) -> tuple[RevisedReport | None, Usage, dict]:
+    """``cache_root`` is shared by every correction, changelog mode and suite of the same analysis."""
     endpoint = agent_spec.partition(":")[2]  # react:<endpoint> -> <endpoint> for the rewrite call
-    cache, compiled = compile_claims(texts, title, original_inputs, agent_spec, out.parent / "_compiled", seed,
-                                     reference_script)
+    cache, compiled = compile_claims(texts, title, original_inputs, agent_spec, cache_root or out.parent / "_compiled",
+                                     seed, reference_script)
     diag: dict = {"compile_dir": str(cache), "compile_ok": compiled.ok, "compile_usage": compiled.usage.model_dump()}
     if not compiled.ok:
         return None, Usage(), {**diag, "error": compiled.error}
