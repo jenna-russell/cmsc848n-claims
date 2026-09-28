@@ -266,6 +266,11 @@ def cmd_score_rounds(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: S
               f"{fmt(sum(dis) / len(dis) if dis else None):>14s} {fmt(residue):>17s}")
 
 
+def _usable(run_dir: Path, task: TaskSpec) -> bool:
+    record = run_dir / task.id / "analysis" / "record.json"
+    return record.exists() and AnalysisRecord.model_validate_json(record.read_text()).usable
+
+
 def _selected(run_dir: Path, task: TaskSpec) -> list[str]:
     path = run_dir / task.id / "interventions" / "selected.json"
     return json.loads(path.read_text()) if path.exists() else []
@@ -294,6 +299,8 @@ def main() -> None:
     args.run_dir = RUNS_DIR / args.run
     wanted = set(filter(None, args.tasks.split(",")))
     tasks = [t for t in load_tasks() if not wanted or t.id in wanted]
+    if args.command not in ("analyze", "validate"):  # everything downstream uses only usable analyses
+        tasks = [t for t in tasks if _usable(args.run_dir, t)]
     commands = {"analyze": cmd_analyze, "validate": cmd_validate, "intervene": cmd_intervene, "regold": cmd_regold, "revise": cmd_revise, "score": cmd_score,
                 "export": cmd_export, "chains": cmd_chains, "rounds": cmd_rounds, "score-rounds": cmd_score_rounds,
                 "depth": cmd_depth, "combos": cmd_combos,
