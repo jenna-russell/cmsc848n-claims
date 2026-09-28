@@ -81,22 +81,28 @@ DSB_DATA = Path(os.environ.get("CLAIMREV_DSB_DATA", "/scratch/jenna/cmsc848n/dat
 """Local copy of the gated DataSciBench data bundle (huggingface.co/datasets/zd21/DataSciBench)."""
 
 
+SKIP = {"prompt.json", ".DS_Store"}
+
+
 def datascibench(task_id: str, dest: Path) -> None:
-    """Copy a DataSciBench task's input files (everything but prompt.json and OS metadata)."""
+    """Copy a DataSciBench task's input folder (everything but prompt.json and OS metadata), subfolders included."""
     src = DSB_DATA / task_id
     if not src.is_dir():
         raise FileNotFoundError(f"{src} missing: download zd21/DataSciBench (gated) and set CLAIMREV_DSB_DATA")
-    for f in sorted(src.iterdir()):
-        if f.is_file() and f.name not in ("prompt.json", ".DS_Store"):
-            shutil.copy2(f, dest / f.name)
+    shutil.copytree(src, dest, dirs_exist_ok=True, ignore=lambda d, names: [n for n in names if n in SKIP])
 
 
-def build(source: str, dest: Path) -> list[Path]:
-    """``source`` is a builder name, or ``dsb:<task_id>`` for a file from the DataSciBench bundle."""
+def inputs_in(folder: Path) -> dict[str, Path]:
+    """Every file under ``folder`` by its relative path."""
+    return {p.relative_to(folder).as_posix(): p for p in sorted(folder.rglob("*")) if p.is_file()}
+
+
+def build(source: str, dest: Path) -> dict[str, Path]:
+    """Input files by relative path. ``source`` is a builder name, or ``dsb:<task_id>`` for a DataSciBench task."""
     dest.mkdir(parents=True, exist_ok=True)
     if not any(dest.iterdir()):
         if source.startswith("dsb:"):
             datascibench(source.removeprefix("dsb:"), dest)
         else:
             BUILDERS[source](dest)
-    return sorted(p for p in dest.iterdir() if p.is_file())
+    return inputs_in(dest)

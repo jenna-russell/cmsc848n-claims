@@ -22,7 +22,7 @@ from claimrev.paths import PROMPTS_DIR
 from claimrev.sandbox import Sandbox, fresh_copy, make_readonly, remove_tree
 from claimrev.stability import fragile_claims
 from claimrev.schema import Claim, ClaimType, Report, Results
-from claimrev.tasks import TaskSpec
+from claimrev.tasks import Inputs, TaskSpec
 
 MIN_CHECKABLE_CLAIMS = 3
 
@@ -56,17 +56,17 @@ class AnalysisRecord(BaseModel):
         return self.validation.ok and self.n_checkable >= MIN_CHECKABLE_CLAIMS
 
 
-def instructions(task: TaskSpec, files: list[Path]) -> str:
+def instructions(task: TaskSpec, files: Inputs) -> str:
     template = (PROMPTS_DIR / "analysis_contract.md").read_text()
-    listing = "\n".join(f"- `{f.name}`" for f in files)
+    listing = "\n".join(f"- `{name}`" for name in files)
     return template.format(task_prompt=task.prompt, input_files=listing)
 
 
 def run_analysis(task: TaskSpec, agent_spec: str, out: Path, sandbox: Sandbox, seed: int = 0) -> AnalysisRecord:
-    files = task.data_files()
-    work = fresh_copy({f.name: f for f in files}, out / "work")
-    for f in files:
-        make_readonly(work / f.name)
+    files = task.inputs()
+    work = fresh_copy(files, out / "work")
+    for name in files:
+        make_readonly(work / name)
     agent = make_agent(agent_spec, transcript_path=out / "transcript.jsonl", seed=seed)
     result = agent.run(instructions(task, files), work, required_files=("analysis.py", "results.json", "report.json"))
     validation, report, results = screen(task, *validate(work, files, out / "rerun", sandbox), work, out, sandbox)
@@ -81,7 +81,7 @@ def run_analysis(task: TaskSpec, agent_spec: str, out: Path, sandbox: Sandbox, s
 def revalidate(task: TaskSpec, out: Path, sandbox: Sandbox) -> AnalysisRecord:
     """Re-apply validation to an existing run (e.g. after tightening the rules) without re-running the agent."""
     old = AnalysisRecord.model_validate_json((out / "record.json").read_text())
-    validation, report, results = screen(task, *validate(out / "work", task.data_files(), out / "rerun", sandbox),
+    validation, report, results = screen(task, *validate(out / "work", task.inputs(), out / "rerun", sandbox),
                                          out / "work", out, sandbox)
     record = AnalysisRecord(task_id=task.id, agent=old.agent, validation=validation,
                             n_checkable=sum(1 for c in report.claims if c.check) if report else 0)
@@ -119,7 +119,7 @@ def same_results(a: object, b: object, rel_tol: float = 1e-9) -> bool:
     return a == b
 
 
-def validate(work: Path, inputs: list[Path], scratch: Path, sandbox: Sandbox
+def validate(work: Path, inputs: Inputs, scratch: Path, sandbox: Sandbox
              ) -> tuple[AnalysisValidation, Report | None, Results | None]:
     def fail(msg: str) -> tuple[AnalysisValidation, None, None]:
         return AnalysisValidation(ran=False, reproducible=False, matches_agent_results=False,
@@ -146,9 +146,9 @@ def validate(work: Path, inputs: list[Path], scratch: Path, sandbox: Sandbox
     return validation, Report(title=report.title, claims=kept), results
 
 
-def rerun(script: Path, inputs: list[Path], dest: Path, sandbox: Sandbox) -> Results | None:
+def rerun(script: Path, inputs: Inputs, dest: Path, sandbox: Sandbox) -> Results | None:
     """Run a frozen analysis on ``inputs`` in a fresh directory; return its results.json."""
-    fresh_copy({**{f.name: f for f in inputs}, "analysis.py": script}, dest)
+    fresh_copy({**inputs, "analysis.py": script}, dest)
     exec_result = sandbox.run_script(dest)
     (dest / "_exec.json").write_text(exec_result.model_dump_json(indent=2))
     if not exec_result.ok:

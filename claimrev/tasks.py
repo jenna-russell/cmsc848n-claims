@@ -11,15 +11,24 @@ from claimrev import data_sources
 from claimrev.paths import DATASCIBENCH_DIR, DATA_DIR, REPO_ROOT
 
 
+Inputs = dict[str, Path]
+"""A task's input files by path relative to its input folder (e.g. "heart+disease/processed.va.data")."""
+
+
 class PatchFile(BaseModel):
-    """An input file that interventions may edit (delimited text, one record per line)."""
+    """An input file that interventions may edit: delimited text (one record per line), one Excel worksheet, or a
+    .npy array (see claimrev.tables)."""
 
     name: str
+    """Path relative to the task's input folder."""
     header: bool = True
     columns: list[str] | None = None
     """Column names for header-less files."""
     preamble: int = 0
-    """Leading non-data lines kept verbatim (e.g. adult.test's first line)."""
+    """Leading non-data lines (rows, in a worksheet) kept verbatim (e.g. adult.test's first line)."""
+    delimiter: str = ","
+    sheet: str | None = None
+    """Excel worksheet to edit (default: the first)."""
 
 
 class TaskSpec(BaseModel):
@@ -36,7 +45,7 @@ class TaskSpec(BaseModel):
         path = DATASCIBENCH_DIR / "data" / self.datascibench_id / "prompt.json"
         return json.loads(path.read_text())["prompt"]
 
-    def data_files(self) -> list[Path]:
+    def inputs(self) -> Inputs:
         return data_sources.build(self.data_source, DATA_DIR / self.data_source)
 
 

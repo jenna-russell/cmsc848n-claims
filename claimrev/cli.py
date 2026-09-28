@@ -180,7 +180,7 @@ def cmd_noexport(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandb
         a = args.run_dir / task.id / "analysis"
         if not (a / "frozen" / "analysis.py").exists():
             return f"{task.id:10s} no frozen analysis"
-        st = build_noexport(a / "frozen", task.data_files(), sandbox, a / "noexport_check")
+        st = build_noexport(a / "frozen", task.inputs(), sandbox, a / "noexport_check")
         return f"{task.id:10s} ok={st.ok} renamed={st.renamed} kept={st.kept} {st.reason[:80]}"
     print("\n".join(pmap(one, tasks, args.workers)))
 
@@ -195,7 +195,7 @@ def cmd_ladder(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox
         if (frozen / "ladder" / "ladder.json").exists() and not args.force:
             return f"{task.id:10s} exists"
         others = [RUNS_DIR / r / task.id / "analysis" / "frozen" / "analysis.py" for r in decoy_runs]
-        st = build_ladder(frozen, task.data_files(), args.agent, sandbox, frozen.parent / "ladder_check", others)
+        st = build_ladder(frozen, task.inputs(), args.agent, sandbox, frozen.parent / "ladder_check", others)
         drafts = [f"{d.reproduced}/{d.claims}" for d in st.stale]
         return f"{task.id:10s} stale={drafts} buried={len(st.buried)} attempts={st.attempts} rejected={st.rejected}"
     print("\n".join(pmap(one, tasks, args.workers)))

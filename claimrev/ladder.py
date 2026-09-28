@@ -92,7 +92,7 @@ def reproduced(report: Report, reference: Results, results: Results) -> int | No
     return hits
 
 
-def make_stale(frozen: Path, inputs: list[Path], endpoint: str, sandbox: Sandbox, scratch: Path,
+def make_stale(frozen: Path, inputs: dict[str, Path], endpoint: str, sandbox: Sandbox, scratch: Path,
                drafts: int = 2, max_attempts: int = 6) -> LadderStatus:
     """Generate up to ``drafts`` verified stale drafts as ladder/stale_<i>.py."""
     report = Report.model_validate_json((frozen / "report.json").read_text())
@@ -116,7 +116,7 @@ def make_stale(frozen: Path, inputs: list[Path], endpoint: str, sandbox: Sandbox
             continue
         candidate = out / f"candidate_{status.attempts}.py"
         candidate.write_text(m.group(1))
-        dest = fresh_copy({**{f.name: f for f in inputs}, "analysis.py": candidate}, scratch / str(status.attempts))
+        dest = fresh_copy({**inputs, "analysis.py": candidate}, scratch / str(status.attempts))
         run = sandbox.run_script(dest)
         results = json.loads((dest / "results.json").read_text()) if run.ok and (dest / "results.json").exists() else None
         hits = None if results is None else reproduced(report, reference, results)
@@ -159,7 +159,7 @@ def make_buried(frozen: Path, decoys: list[Path], status: LadderStatus) -> Ladde
     return status.model_copy(update={"buried": sorted(names), "decoy_sources": [str(d) for d in decoys]})
 
 
-def build_ladder(frozen: Path, inputs: list[Path], endpoint: str, sandbox: Sandbox, scratch: Path,
+def build_ladder(frozen: Path, inputs: dict[str, Path], endpoint: str, sandbox: Sandbox, scratch: Path,
                  other_analyses: list[Path], max_other: int = 2) -> LadderStatus:
     """Stale drafts, then the buried folder (drafts + up to ``max_other`` other analysts' scripts)."""
     status = make_stale(frozen, inputs, endpoint, sandbox, scratch)

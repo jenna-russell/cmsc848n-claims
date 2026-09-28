@@ -4,6 +4,7 @@ and select a balanced set per task.
 Output layout under ``<run>/<task>/interventions/``:
   <id>/intervention.json, <id>/data/ (corrected inputs), <id>/rerun/, <id>/gold.json
   selected.json   ids chosen for revision experiments
+  writer_check.json  whether rewriting the inputs without corrections leaves the analysis unchanged
 """
 
 from __future__ import annotations
@@ -13,37 +14,75 @@ import shutil
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from pydantic import BaseModel
+
 from claimrev.generators import candidates
 from claimrev.gold import gold_revision
 from claimrev.sandbox import ExecResult, Sandbox
 from claimrev.schema import GoldRevision, Intervention, InterventionOutcome, Report
-from claimrev.stages.analyze import rerun
-from claimrev.tables import TextTable
-from claimrev.tasks import TaskSpec
+from claimrev.stages.analyze import rerun, same_results
+from claimrev.tables import Table, load_table
+from claimrev.tasks import Inputs, TaskSpec
 
 QUOTA = {InterventionOutcome.NULL: 1, InterventionOutcome.NUMBERS_ONLY: 2, InterventionOutcome.FLIP: 3}
 
 
-def corrected_inputs(task: TaskSpec, intervention: Intervention, dest: Path) -> list[Path]:
-    dest.mkdir(parents=True, exist_ok=True)
-    out = []
+Tables = dict[str, Table]
+"""A task's patchable input files, loaded (by relative path)."""
+
+
+def load_tables(task: TaskSpec) -> Tables:
+    inputs = task.inputs()
+    return {spec.name: load_table(inputs[spec.name], spec) for spec in task.patch_files}
+
+
+def corrected_inputs(task: TaskSpec, intervention: Intervention, dest: Path, tables: Tables | None = None) -> Inputs:
+    """Write the corrected input folder; files the correction does not touch are copied unchanged."""
+    tables = tables if tables is not None else load_tables(task)
     patches = intervention.patches_by_file()
-    for f in task.data_files():
-        target = dest / f.name
-        if f.name in patches:
-            TextTable.load(f, task.patch_file(f.name)).apply_all(patches[f.name]).write(target)
+    out: Inputs = {}
+    for name, f in task.inputs().items():
+        target = dest / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if name in patches:
+            tables[name].apply_all(patches[name]).write(target)
         else:
             shutil.copy2(f, target)
-        out.append(target)
+        out[name] = target
     return out
 
 
+class WriterCheck(BaseModel):
+    ok: bool
+    reason: str = ""
+
+
+def check_writer(task: TaskSpec, frozen: Path, tables: Tables, out: Path, sandbox: Sandbox) -> WriterCheck:
+    """Corrections are only meaningful if rewriting a file changes nothing but the patched records: every
+    patchable file is written back without patches, and the reference analysis must reproduce its results."""
+    d = out / "_writer_check"
+    inputs = dict(task.inputs())
+    for name, table in tables.items():
+        target = d / "data" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        table.write(target)
+        inputs[name] = target
+    new = rerun(frozen / "analysis.py", inputs, d / "rerun", sandbox)
+    old = json.loads((frozen / "results.json").read_text())
+    check = (WriterCheck(ok=False, reason="analysis fails on rewritten inputs") if new is None else
+             WriterCheck(ok=True) if same_results(old, new) else
+             WriterCheck(ok=False, reason="rewritten inputs change results: " +
+                         ", ".join(k for k in old if not same_results(old.get(k), new.get(k)))[:300]))
+    (out / "writer_check.json").write_text(check.model_dump_json(indent=2))
+    return check
+
+
 def label_candidate(task: TaskSpec, frozen: Path, intervention: Intervention, out: Path,
-                    sandbox: Sandbox) -> GoldRevision:
+                    sandbox: Sandbox, tables: Tables) -> GoldRevision:
     d = out / intervention.id
     d.mkdir(parents=True, exist_ok=True)
     (d / "intervention.json").write_text(intervention.model_dump_json(indent=2))
-    inputs = corrected_inputs(task, intervention, d / "data")
+    inputs = corrected_inputs(task, intervention, d / "data", tables)
     new = rerun(frozen / "analysis.py", inputs, d / "rerun", sandbox)
     report = Report.model_validate_json((frozen / "report.json").read_text())
     old = json.loads((frozen / "results.json").read_text())
@@ -55,11 +94,14 @@ def label_candidate(task: TaskSpec, frozen: Path, intervention: Intervention, ou
 def run_interventions(task: TaskSpec, analysis_dir: Path, out: Path, sandbox: Sandbox,
                       workers: int = 32, seed: int = 0) -> list[str]:
     frozen = analysis_dir / "frozen"
-    paths = {f.name: f for f in task.data_files()}
-    cands = [c for spec in task.patch_files
-             for c in candidates(TextTable.load(paths[spec.name], spec), spec.name, frozen / "analysis.py", seed=seed)]
+    out.mkdir(parents=True, exist_ok=True)
+    tables = load_tables(task)
+    if not check_writer(task, frozen, tables, out, sandbox).ok:
+        (out / "selected.json").write_text("[]")
+        return []
+    cands = [c for name, table in tables.items() for c in candidates(table, name, frozen / "analysis.py", seed=seed)]
     with ThreadPoolExecutor(workers) as pool:
-        golds = list(pool.map(lambda c: label_candidate(task, frozen, c, out, sandbox), cands))
+        golds = list(pool.map(lambda c: label_candidate(task, frozen, c, out, sandbox, tables), cands))
     selected = select(golds)
     (out / "selected.json").write_text(json.dumps(selected, indent=2))
     (out / "summary.json").write_text(json.dumps({g.intervention_id: g.outcome for g in golds}, indent=2))

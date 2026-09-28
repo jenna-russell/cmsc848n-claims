@@ -94,10 +94,11 @@ def _decode(data: bytes | str | None) -> str:
 
 
 def fresh_copy(files: dict[str, Path], dest: Path) -> Path:
-    """Create ``dest`` containing exactly ``files`` (name -> source path)."""
+    """Create ``dest`` containing exactly ``files`` (relative path -> source path)."""
     remove_tree(dest)
     dest.mkdir(parents=True)
     for name, src in files.items():
+        (dest / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dest / name)
     return dest
 

@@ -78,7 +78,7 @@ def _collision_prone(source: str, keys: list[str]) -> set[str]:
     return {k for k in keys if "_" not in k or k in external}
 
 
-def build_noexport(frozen: Path, inputs: list[Path], sandbox: Sandbox, scratch: Path) -> NoExport:
+def build_noexport(frozen: Path, inputs: dict[str, Path], sandbox: Sandbox, scratch: Path) -> NoExport:
     """Write frozen/analysis_noexport.py and frozen/noexport.json; verify the script runs and exports nothing.
     First renames every key; if the script then fails, retries leaving collision-prone keys unrenamed."""
     results = json.loads((frozen / "results.json").read_text())
@@ -88,7 +88,7 @@ def build_noexport(frozen: Path, inputs: list[Path], sandbox: Sandbox, scratch: 
     for keep in (set(), _collision_prone(original, list(results))):
         source, renamed = rewrite(original, list(results), keep)
         target.write_text(source)
-        dest = fresh_copy({**{f.name: f for f in inputs}, "analysis.py": target}, scratch)
+        dest = fresh_copy({**inputs, "analysis.py": target}, scratch)
         run = sandbox.run_script(dest)
         if not run.ok:
             status = NoExport(ok=False, renamed=renamed, kept=sorted(keep), reason=f"transformed script fails: {run.stderr[-300:]}")
