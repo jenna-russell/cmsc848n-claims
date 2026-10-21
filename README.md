@@ -61,6 +61,9 @@ data bundle on Hugging Face is gated and not needed for the pilot.
 
 ## Running
 
+See [the baseline implementation guide](docs/baselines.md) for B0–B3, method
+specifications, evidence access, output files, and tests.
+
 ```bash
 uv run claimrev analyze   --run pilot --agent react:qwen3.8-27b@http://localhost:8000/v1
 uv run claimrev intervene --run pilot
@@ -116,7 +119,8 @@ of the agent harness from the effect of the model. CLI agents cannot be network-
 - [x] Sandbox, safe check evaluator, line-level data patching, gold labeling, scoring (unit-tested)
 - [x] Pilot tasks: heart (human_9), penguins (human_11), adult (human_12), pima (csv_excel_32)
 - [x] Baselines: B0 `none`, B1 `rerun`, B2a `critique`, B2b `agent`
-- [ ] B3 retrieval-assisted revision; claim aligner for free-text reports
+- [x] B3 retrieval-assisted revision (see `docs/baselines.md` for execution details)
+- [ ] Claim aligner for free-text reports
 - [ ] Dependency-graph method and ablations
 - [ ] Human verification of gold templates/checks; judgment-claim labels
 - [ ] More tasks (request access to the gated DataSciBench data on Hugging Face)

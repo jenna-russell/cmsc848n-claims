@@ -234,6 +234,18 @@ def test_sandbox_kills_background_jobs(tmp_path: Path):
 
 def test_sandbox_bounds_process_count(tmp_path: Path):
     from claimrev.sandbox import Sandbox
+    # On cgroup v1, user scopes can exist without delegation of the pids
+    # controller. TasksMax is then accepted by systemd but cannot be enforced.
+    # Probe the actual scope rather than treating an unsupported host as a bug.
+    (tmp_path / "controllers.py").write_text(
+        "from pathlib import Path\nprint(Path('/proc/self/cgroup').read_text())\n")
+    controllers = Sandbox(max_tasks=32).run_script(tmp_path, "controllers.py")
+    assert controllers.ok
+    memberships = [line.split(":", 2) for line in controllers.stdout.splitlines() if ":" in line]
+    pids = next((path for _, names, path in memberships if "pids" in names.split(",")), None)
+    scope = next((path for _, names, path in memberships if names == "name=systemd"), None)
+    if pids is not None and scope is not None and pids != scope:
+        pytest.skip("host does not delegate the cgroup v1 pids controller to systemd user scopes")
     (tmp_path / "fork.py").write_text(
         "import subprocess\nps = []\ntry:\n    for _ in range(100):\n        ps.append(subprocess.Popen(['sleep', '5']))\n"
         "except OSError:\n    pass\nprint(len(ps))\nfor p in ps:\n    p.kill()\n")
