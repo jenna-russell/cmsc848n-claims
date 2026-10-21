@@ -37,6 +37,8 @@ def _value_matches(value: object, sentence_numbers: list[tuple[float, int]]) -> 
 
 
 def retrieve(sentence: str, old: Results, new: Results | None, code: str, k: int = 4) -> list[Evidence]:
+    if k < 1:
+        raise ValueError("k must be positive")
     numbers = numbers_in(sentence)
     words = _words(sentence)
     scored = []
@@ -50,6 +52,9 @@ def retrieve(sentence: str, old: Results, new: Results | None, code: str, k: int
     lines = code.splitlines()
     out = []
     for _, key in sorted(scored, reverse=True)[:k]:
-        snippet = tuple(line.strip() for line in lines if key in line)[:3]
+        # Identifier boundaries prevent mean_age from matching mean_age_control.
+        pattern = re.compile(r"(?<!\w)" + re.escape(key) + r"(?!\w)")
+        snippet = tuple(f"L{i}: {line.strip()}" for i, line in enumerate(lines, 1)
+                        if pattern.search(line))[:3]
         out.append(Evidence(key=key, old=old.get(key), new=(new or {}).get(key), code=snippet))
     return out

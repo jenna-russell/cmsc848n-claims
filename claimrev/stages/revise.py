@@ -2,7 +2,7 @@
 
 Method specs:
   none                     B0: return the report unchanged
-  critique:<endpoint>      B2a: one LLM call with the report and changelog, no tools
+  critique:<endpoint>      B2a: explicit critique followed by revision, no tools
   retrieve:<endpoint>      B3: re-run the analysis on corrected inputs, retrieve per-claim evidence (outputs +
                            code lines), then one LLM call revises the report
   agent:<agent-spec>       B2b: tool-using agent with original code/outputs and corrected inputs
@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from openai import OpenAI
+from openai import APIError, OpenAI
 from pydantic import BaseModel, ValidationError
 
 from claimrev.agents import Usage, make_agent, parse_endpoint
@@ -49,6 +49,12 @@ NO_TOOLS = """## How to work
 
 You cannot run code or open files. Reason from the report and the description of the correction.
 Reply with the JSON object only (no file)."""
+
+SELF_CRITIQUE = """First write `critique.md`: review each original claim against the correction,
+identify possible stale values, direction/significance changes, and downstream recommendations.
+Distinguish observations from guesses. Then inspect and re-execute the available code as needed,
+and write `revised_report.json`. If execution or output validation fails, reflect on that observable
+feedback and repair the result. Never invent an expected label or use hidden reference checks."""
 
 WITH_TOOLS = """## Materials in the current directory
 
@@ -202,9 +208,18 @@ def revise(ctx: RevisionContext, method: str, out: Path, seed: int = 0) -> Revis
         keep = [ClaimRevision(claim_id=cid, label=RevisionLabel.KEEP, new_text=t) for cid, t in ctx.texts.items()]
         record = RevisionRecord(**base, ok=True, revised=RevisedReport(revisions=keep), usage=Usage())
     elif kind == "critique":
-        record = _single_call(base, spec, _prompt(ctx, NO_TOOLS), seed)
+        record = _self_critique(base, spec, ctx, out, seed)
     elif kind == "retrieve":
-        record = _single_call(base, spec, _prompt(ctx, _evidence_section(ctx, out)), seed)
+        start = time.monotonic()
+        try:
+            section = _evidence_section(ctx, out)
+            evidence_seconds = time.monotonic() - start
+            record = _single_call(base, spec, _prompt(ctx, section), seed)
+            record.usage += Usage(tool_calls=1, seconds=evidence_seconds)
+        except (RuntimeError, OSError) as e:
+            record = RevisionRecord(**base, ok=False, revised=None,
+                                    usage=Usage(tool_calls=1, seconds=time.monotonic() - start),
+                                    error=str(e)[:2000])
     elif kind in ("depgraph", "depgraph-shuffle", "depgraph-nocheck", "reexec"):
         variant = {"depgraph": "full", "depgraph-shuffle": "shuffle", "depgraph-nocheck": "nocheck", "reexec": "reexec"}[kind]
         try:
@@ -226,15 +241,28 @@ def revise(ctx: RevisionContext, method: str, out: Path, seed: int = 0) -> Revis
         record = RevisionRecord(**base, ok=revised is not None, revised=revised, usage=usage,
                                 error=diag.get("error"))
     elif kind in AGENT_SETTINGS or kind == "rerun":
-        section, trace = AGENT_SETTINGS.get(kind, (RERUN.format(task_prompt=ctx.task.prompt), "none"))
+        section, trace = (AGENT_SETTINGS[kind] if kind != "rerun"
+                          else (RERUN.format(task_prompt=ctx.task.prompt), "none"))
+        if kind == "agent":
+            section += "\n\n" + SELF_CRITIQUE
         work = _workdir(ctx, out / "work", with_inputs=kind != "rerun", trace=trace)
         agent = make_agent(spec, transcript_path=out / "transcript.jsonl", seed=seed)
-        result = agent.run(_prompt(ctx, section), work, required_files=("revised_report.json",))
+        required = ("critique.md", "revised_report.json") if kind == "agent" else ("revised_report.json",)
+        result = agent.run(_prompt(ctx, section), work, required_files=required)
         revised, error = _parse(work / "revised_report.json")
-        record = RevisionRecord(**base, ok=revised is not None, revised=revised, usage=result.usage,
+        if kind == "agent" and not (work / "critique.md").is_file():
+            error = "critique.md missing"
+        record = RevisionRecord(**base, ok=result.ok and revised is not None and error is None,
+                                revised=revised, usage=result.usage,
                                 error=error or result.error)
     else:
         raise ValueError(f"unknown method {method}")
+    if record.revised is not None and kind in {"none", "critique", "retrieve", "agent", "rerun"}:
+        ids = [r.claim_id for r in record.revised.revisions]
+        if len(ids) != len(set(ids)) or set(ids) != set(ctx.texts):
+            record.ok, record.error = False, "revision must contain each original claim exactly once"
+        if not record.ok:
+            record.revised = None
     out.mkdir(parents=True, exist_ok=True)
     (out / "record.json").write_text(record.model_dump_json(indent=2))
     return record
@@ -246,14 +274,24 @@ def _prompt(ctx: RevisionContext, section: str) -> str:
 
 
 def _evidence_section(ctx: RevisionContext, out: Path) -> str:
-    new = rerun(ctx.analysis_py, ctx.corrected_inputs, out / "rerun", Sandbox())
     code = ctx.analysis_py.read_text()
+    # Select using only old evidence; corrected values must not influence ranking.
+    selected = {cid: retrieve(sentence, ctx.original_results, None, code)
+                for cid, sentence in ctx.texts.items()}
+    new = rerun(ctx.analysis_py, ctx.corrected_inputs, out / "rerun", Sandbox())
+    if new is None:
+        raise RuntimeError("retrieval evidence re-execution failed; see rerun/_exec.json")
     blocks = []
+    diagnostics = {}
     for cid, sentence in ctx.texts.items():
-        ev = retrieve(sentence, ctx.original_results, new, code)
-        lines = [f"  - {e.key}: {e.old!r} -> {e.new!r}" + (f"   (code: {' | '.join(e.code)})" if e.code else "")
+        ev = selected[cid]
+        diagnostics[cid] = [e.key for e in ev]
+        lines = [f"  - {e.key}: {e.old!r} -> " + (repr(new[e.key]) if e.key in new else "(missing output)")
+                 + (f"   (code: {' | '.join(e.code)})" if e.code else "")
                  for e in ev] or ["  - (no matching outputs found)"]
         blocks.append(f"{cid}: {sentence}\n" + "\n".join(lines))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "retrieval.json").write_text(json.dumps(diagnostics, indent=2))
     return EVIDENCE.format(evidence="\n\n".join(blocks))
 
 
@@ -309,18 +347,58 @@ def _parse(path: Path) -> tuple[RevisedReport | None, str | None]:
         return None, f"revised_report.json invalid: {e}"[:2000]
 
 
-def _single_call(base: dict, spec: str, prompt: str, seed: int) -> RevisionRecord:
+def _completion(spec: str, messages: list[dict], seed: int, max_tokens: int,
+                structured: bool = True) -> tuple[str, Usage]:
+    """One observable model turn; shared by critique and revision, without tools or gold."""
     ep = parse_endpoint(spec)
     client = OpenAI(base_url=ep.url, api_key="local", timeout=1800)
     start = time.monotonic()
+    options = {"response_format": {"type": "json_schema", "json_schema": {
+        "name": "revised_report", "schema": RevisedReport.model_json_schema()}}} if structured else {}
     resp = client.chat.completions.create(
-        model=ep.model, messages=[{"role": "user", "content": prompt}], temperature=1.0, seed=seed,
-        max_tokens=32768, extra_body=ep.extra_body, response_format={"type": "json_schema", "json_schema": {
-            "name": "revised_report", "schema": RevisedReport.model_json_schema()}})
+        model=ep.model, messages=messages, temperature=1.0, seed=seed,
+        max_tokens=max_tokens, extra_body=ep.extra_body, **options)
     usage = Usage(input_tokens=resp.usage.prompt_tokens, output_tokens=resp.usage.completion_tokens,
                   turns=1, seconds=time.monotonic() - start)
+    return resp.choices[0].message.content or "", usage
+
+
+def _self_critique(base: dict, spec: str, ctx: RevisionContext, out: Path, seed: int) -> RevisionRecord:
+    prompt = _prompt(ctx, NO_TOOLS)
+    messages = [{"role": "user", "content": prompt + "\n\nBefore revising, critique each claim. "
+                 "Return only the critique, not JSON. Identify what the changelog could affect, "
+                 "including downstream conclusions, and distinguish observations from uncertainty. "
+                 "You have no tools, new computed results, or reference feedback."}]
     try:
-        revised = RevisedReport.model_validate_json(resp.choices[0].message.content or "")
+        critique, first = _completion(spec, messages, seed, 4096, structured=False)
+    except APIError as e:
+        return RevisionRecord(**base, ok=False, revised=None, usage=Usage(), error=str(e)[:2000])
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "critique.md").write_text(critique)
+    if not critique.strip():
+        return RevisionRecord(**base, ok=False, revised=None, usage=first, error="empty critique")
+    messages += [{"role": "assistant", "content": critique},
+                 {"role": "user", "content": "Now revise using your critique. "
+                  "It is self-feedback, not verified evidence. Return only the required JSON."}]
+    # Both stages share the previous 32768 generated-token allowance.
+    try:
+        content, second = _completion(spec, messages, seed, 32768 - first.output_tokens)
+    except APIError as e:
+        return RevisionRecord(**base, ok=False, revised=None, usage=first, error=str(e)[:2000])
+    return _response_record(base, content, first + second)
+
+
+def _single_call(base: dict, spec: str, prompt: str, seed: int) -> RevisionRecord:
+    try:
+        content, usage = _completion(spec, [{"role": "user", "content": prompt}], seed, 32768)
+    except APIError as e:
+        return RevisionRecord(**base, ok=False, revised=None, usage=Usage(), error=str(e)[:2000])
+    return _response_record(base, content, usage)
+
+
+def _response_record(base: dict, content: str, usage: Usage) -> RevisionRecord:
+    try:
+        revised = RevisedReport.model_validate_json(content)
         return RevisionRecord(**base, ok=True, revised=revised, usage=usage)
     except (ValidationError, json.JSONDecodeError) as e:
         return RevisionRecord(**base, ok=False, revised=None, usage=usage, error=str(e)[:2000])
