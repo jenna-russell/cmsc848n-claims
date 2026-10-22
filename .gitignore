@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 data/
 .pytest_cache/
+AGENTS.md
