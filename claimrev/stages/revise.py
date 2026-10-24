@@ -2,10 +2,15 @@
 
 Method specs:
   none                     B0: return the report unchanged
-  critique:<endpoint>      B2a: explicit critique followed by revision, no tools
+  critique:<endpoint>      B2a: one LLM call with the report and changelog, no tools
   retrieve:<endpoint>      B3: re-run the analysis on corrected inputs, retrieve per-claim evidence (outputs +
                            code lines), then one LLM call revises the report
   agent:<agent-spec>       B2b: tool-using agent with original code/outputs and corrected inputs
+  critique-v2 / agent-v2 / retrieve-v2   the same baselines as in the proposal (docs/baselines.md): an explicit
+                           critique before revising (critique.md for the agent), evidence chosen before the
+                           corrected values are seen with numbered code lines, and stricter validation (every claim
+                           id exactly once; a failed agent run is a failure). The v1 methods above are unchanged so
+                           results recorded with them stay comparable.
   notrace:<agent-spec>     tool-using agent with original and corrected inputs but no analysis code or outputs:
                            it must reconstruct how each claim was computed
   rerun:<agent-spec>       B1: redo the analysis from scratch on corrected inputs, then revise
@@ -129,8 +134,11 @@ Trace = Literal["full", "noexport", "stale", "buried", "none"]
 """What the reviser gets of the original analysis: script and outputs, the script without named outputs, a stale
 draft, the script among decoys, or nothing."""
 AGENT_SETTINGS: dict[str, tuple[str, Trace]] = {
-    "agent": (WITH_TOOLS, "full"), "notrace": (NO_TRACE, "none"), "agent-noexport": (NO_EXPORT, "noexport"),
+    "agent": (WITH_TOOLS, "full"), "agent-v2": (WITH_TOOLS, "full"), "notrace": (NO_TRACE, "none"),
+    "agent-noexport": (NO_EXPORT, "noexport"),
     "agent-stale": (STALE, "stale"), "agent-buried": (BURIED, "buried")}
+V2_METHODS = {"critique-v2", "retrieve-v2", "agent-v2"}
+"""Baselines whose output must contain every claim id exactly once (the v1 methods accept what they get)."""
 COMPILE_SETTINGS: dict[str, Trace] = {
     "depgraph-notrace": "none", "depgraph-noexport": "noexport", "depgraph-stale": "stale", "depgraph-buried": "buried"}
 
@@ -208,13 +216,17 @@ def revise(ctx: RevisionContext, method: str, out: Path, seed: int = 0) -> Revis
         keep = [ClaimRevision(claim_id=cid, label=RevisionLabel.KEEP, new_text=t) for cid, t in ctx.texts.items()]
         record = RevisionRecord(**base, ok=True, revised=RevisedReport(revisions=keep), usage=Usage())
     elif kind == "critique":
+        record = _single_call(base, spec, _prompt(ctx, NO_TOOLS), seed)
+    elif kind == "critique-v2":
         record = _self_critique(base, spec, ctx, out, seed)
     elif kind == "retrieve":
+        record = _single_call(base, spec, _prompt(ctx, _evidence_section(ctx, out)), seed)
+    elif kind == "retrieve-v2":
         start = time.monotonic()
         try:
-            section = _evidence_section(ctx, out)
+            section = _evidence_section_v2(ctx, out)
             evidence_seconds = time.monotonic() - start
-            record = _single_call(base, spec, _prompt(ctx, section), seed)
+            record = _single_call(base, spec, _prompt(ctx, section), seed, catch_api_errors=True)
             record.usage += Usage(tool_calls=1, seconds=evidence_seconds)
         except (RuntimeError, OSError) as e:
             record = RevisionRecord(**base, ok=False, revised=None,
@@ -243,21 +255,22 @@ def revise(ctx: RevisionContext, method: str, out: Path, seed: int = 0) -> Revis
     elif kind in AGENT_SETTINGS or kind == "rerun":
         section, trace = (AGENT_SETTINGS[kind] if kind != "rerun"
                           else (RERUN.format(task_prompt=ctx.task.prompt), "none"))
-        if kind == "agent":
+        v2 = kind == "agent-v2"
+        if v2:
             section += "\n\n" + SELF_CRITIQUE
         work = _workdir(ctx, out / "work", with_inputs=kind != "rerun", trace=trace)
         agent = make_agent(spec, transcript_path=out / "transcript.jsonl", seed=seed)
-        required = ("critique.md", "revised_report.json") if kind == "agent" else ("revised_report.json",)
+        required = ("critique.md", "revised_report.json") if v2 else ("revised_report.json",)
         result = agent.run(_prompt(ctx, section), work, required_files=required)
         revised, error = _parse(work / "revised_report.json")
-        if kind == "agent" and not (work / "critique.md").is_file():
+        if v2 and not (work / "critique.md").is_file():
             error = "critique.md missing"
-        record = RevisionRecord(**base, ok=result.ok and revised is not None and error is None,
-                                revised=revised, usage=result.usage,
-                                error=error or result.error)
+        # v1 keeps a parseable report even when the agent ended with an error, as every recorded v1 run did
+        ok = revised is not None and (not v2 or (result.ok and error is None))
+        record = RevisionRecord(**base, ok=ok, revised=revised, usage=result.usage, error=error or result.error)
     else:
         raise ValueError(f"unknown method {method}")
-    if record.revised is not None and kind in {"none", "critique", "retrieve", "agent", "rerun"}:
+    if record.revised is not None and kind in V2_METHODS:
         ids = [r.claim_id for r in record.revised.revisions]
         if len(ids) != len(set(ids)) or set(ids) != set(ctx.texts):
             record.ok, record.error = False, "revision must contain each original claim exactly once"
@@ -274,9 +287,21 @@ def _prompt(ctx: RevisionContext, section: str) -> str:
 
 
 def _evidence_section(ctx: RevisionContext, out: Path) -> str:
+    new = rerun(ctx.analysis_py, ctx.corrected_inputs, out / "rerun", Sandbox())
+    code = ctx.analysis_py.read_text()
+    blocks = []
+    for cid, sentence in ctx.texts.items():
+        ev = retrieve(sentence, ctx.original_results, new, code)
+        lines = [f"  - {e.key}: {e.old!r} -> {e.new!r}" + (f"   (code: {' | '.join(e.code)})" if e.code else "")
+                 for e in ev] or ["  - (no matching outputs found)"]
+        blocks.append(f"{cid}: {sentence}\n" + "\n".join(lines))
+    return EVIDENCE.format(evidence="\n\n".join(blocks))
+
+
+def _evidence_section_v2(ctx: RevisionContext, out: Path) -> str:
     code = ctx.analysis_py.read_text()
     # Select using only old evidence; corrected values must not influence ranking.
-    selected = {cid: retrieve(sentence, ctx.original_results, None, code)
+    selected = {cid: retrieve(sentence, ctx.original_results, None, code, exact_keys=True)
                 for cid, sentence in ctx.texts.items()}
     new = rerun(ctx.analysis_py, ctx.corrected_inputs, out / "rerun", Sandbox())
     if new is None:
@@ -388,10 +413,14 @@ def _self_critique(base: dict, spec: str, ctx: RevisionContext, out: Path, seed:
     return _response_record(base, content, first + second)
 
 
-def _single_call(base: dict, spec: str, prompt: str, seed: int) -> RevisionRecord:
+def _single_call(base: dict, spec: str, prompt: str, seed: int, catch_api_errors: bool = False) -> RevisionRecord:
+    """v1 lets a server error propagate (the job crashes, writes no record and is retried by --skip-existing);
+    v2 records it as a failed revision."""
     try:
         content, usage = _completion(spec, [{"role": "user", "content": prompt}], seed, 32768)
     except APIError as e:
+        if not catch_api_errors:
+            raise
         return RevisionRecord(**base, ok=False, revised=None, usage=Usage(), error=str(e)[:2000])
     return _response_record(base, content, usage)
 

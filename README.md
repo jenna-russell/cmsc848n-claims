@@ -62,7 +62,9 @@ data bundle on Hugging Face is gated and not needed for the pilot.
 ## Running
 
 See [the baseline implementation guide](docs/baselines.md) for B0–B3, method
-specifications, evidence access, output files, and tests.
+specifications, evidence access, output files, and tests. B2 and B3 come in two versions: `critique`, `agent`
+and `retrieve` (used for every recorded result) and `critique-v2`, `agent-v2` and `retrieve-v2` (the proposal
+versions).
 
 ```bash
 uv run claimrev analyze   --run pilot --agent react:qwen3.8-27b@http://localhost:8000/v1
