@@ -118,11 +118,14 @@ of the agent harness from the effect of the model. CLI agents cannot be network-
 
 ## Status
 
+Current state, decisions, results and next steps are in [STATUS.md](STATUS.md).
+
 - [x] Sandbox, safe check evaluator, line-level data patching, gold labeling, scoring (unit-tested)
 - [x] Pilot tasks: heart (human_9), penguins (human_11), adult (human_12), pima (csv_excel_32)
-- [x] Baselines: B0 `none`, B1 `rerun`, B2a `critique`, B2b `agent`
-- [x] B3 retrieval-assisted revision (see `docs/baselines.md` for execution details)
-- [ ] Claim aligner for free-text reports
-- [ ] Dependency-graph method and ablations
+- [x] Baselines: B0 `none`, B1 `rerun`, B2a `critique`, B2b `agent`, B3 `retrieve`, no-trace agent
+- [x] v2 (proposal) baselines `critique-v2`, `agent-v2`, `retrieve-v2`; revision F1 and `score --strict`
+- [x] Dependency-graph method (with and without code) and ablations (shuffled links, no checks, re-execution only)
+- [ ] v2 baselines run on the development split
+- [ ] Coarse- and oracle-link ablations
 - [ ] Human verification of gold templates/checks; judgment-claim labels
-- [ ] More tasks (request access to the gated DataSciBench data on Hugging Face)
+- [ ] Held-out split built and frozen (44 DataSciBench tasks with real data)
