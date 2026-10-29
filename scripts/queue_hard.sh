@@ -9,8 +9,8 @@ E="$preset@http://localhost:$port/v1"
 log=runs/logs/queue_hard_$preset.log
 R=(uv run -q claimrev)
 note() { echo "$(date +%T) $preset: $*" >> runs/logs/campaign.log; }
-cheap=(--method "critique:$E" --method "retrieve:$E" --method "reexec:$E" --method "depgraph:$E")
-agents=(--method "agent:react:$E" --method "notrace:react:$E" --method "depgraph-notrace:react:$E")
+cheap=(--method "critique-v2:$E" --method "retrieve-v2:$E" --method "reexec:$E" --method "depgraph:$E")
+agents=(--method "agent-v2:react:$E" --method "notrace:react:$E" --method "depgraph-notrace:react:$E")
 
 # No named outputs (reference suite)
 "${R[@]}" revise --run pilot2_luna --workers 24 --skip-existing \

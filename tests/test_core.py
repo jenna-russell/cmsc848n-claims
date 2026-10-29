@@ -135,6 +135,31 @@ def test_pinned_ranking_check_gets_restatement():
     assert gold.labels[0].restatement == "BloodPressure differs most (SMD 7.81)."
 
 
+def test_revision_f1_and_strict_validation():
+    from claimrev.cli import _strict_ok
+    from claimrev.score import summarize
+    from claimrev.stages.revise import RevisionRecord
+    from claimrev.agents import Usage
+    old = {"a": 2.0, "b": 1.0, "n": 10, "k": 3}
+    gold = gold_revision("t", "i", _report(), old, {"a": 2.5, "b": 1.0, "n": 9, "k": 3})
+    revisions = [
+        {"claim_id": "C1", "label": "update", "new_text": render(_report().claims[0].template, {"a": 2.5, "b": 1.0})},
+        {"claim_id": "C2", "label": "keep", "new_text": "There are 10 rows."},  # stale
+        {"claim_id": "C3", "label": "update", "new_text": "Site count is 4."},  # over-revision
+    ]
+    summ = summarize([score(gold, RevisedReport(revisions=revisions))])
+    assert (summ.revision_recall, summ.revision_precision, summ.revision_f1) == (0.5, 0.5, 0.5)
+
+    def record(revs, error=None):
+        return RevisionRecord(task_id="t", intervention_id="i", method="m", ok=True,
+                              revised=RevisedReport(revisions=revs), usage=Usage(), error=error)
+    complete = revisions + [{"claim_id": "C4", "label": "keep", "new_text": "Use A."}]
+    assert _strict_ok(record(complete), gold)
+    assert not _strict_ok(record(revisions), gold)  # C4 missing
+    assert not _strict_ok(record(complete + complete[:1]), gold)  # C1 twice
+    assert not _strict_ok(record(complete, error="no finish within 60 turns"), gold)
+
+
 def test_failed_revision_scores_as_unchanged_report():
     old = {"a": 2.0, "b": 1.0, "n": 10, "k": 3}
     gold = gold_revision("t", "i", _report(), old, {"a": 2.5, "b": 1.0, "n": 10, "k": 3})

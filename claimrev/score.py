@@ -85,6 +85,9 @@ class Summary(BaseModel):
     failure_rate: float
     n_claims: int
     revision_recall: float | None
+    revision_precision: float | None
+    """Correctly revised should-change claims over all claims the method changed (churn is not a change)."""
+    revision_f1: float | None
     over_revision_rate: float | None
     churn_rate: float | None
     stale_rate: float | None
@@ -100,10 +103,17 @@ def summarize(scores: list[RevisionScore]) -> Summary:
     def frac(num: int, den: list) -> float | None:
         return num / len(den) if den else None
 
+    fixed = sum(c.correct for c in change)
+    changed = [c for c in change if c.pred in CHANGED] + [c for c in keep if c.pred in CHANGED and not c.churn]
+    recall, precision = frac(fixed, change), frac(fixed, changed)
+    f1 = (0.0 if not fixed else 2 * precision * recall / (precision + recall)) if change else None
+
     return Summary(
         n_instances=len(scores), n_claims=len(claims),
         failure_rate=sum(s.failed for s in scores) / len(scores) if scores else 0.0,
-        revision_recall=frac(sum(c.correct for c in change), change),
+        revision_recall=recall,
+        revision_precision=precision,
+        revision_f1=f1,
         over_revision_rate=frac(sum(c.pred in CHANGED and not c.churn for c in keep), keep),
         churn_rate=frac(sum(c.churn for c in keep), keep),
         stale_rate=frac(sum(c.pred in (RevisionLabel.KEEP, None) for c in change), change),

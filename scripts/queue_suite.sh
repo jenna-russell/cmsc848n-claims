@@ -12,8 +12,8 @@ note() { echo "$(date +%T) $preset: $*" >> runs/logs/campaign.log; }
 revise() { "${R[@]}" revise --run "$run" --workers 32 --skip-existing "$@" >> "$log" 2>&1; }
 
 # Tier 1: basic results
-revise --method "critique:$E" --method "retrieve:$E" --method "reexec:$E" --method "depgraph:$E"
-revise --method "agent:react:$E" --method "notrace:react:$E"
+revise --method "critique-v2:$E" --method "retrieve-v2:$E" --method "reexec:$E" --method "depgraph:$E"
+revise --method "agent-v2:react:$E" --method "notrace:react:$E"
 note "$run tier 1 (basic) done"
 [[ $max_tier -ge 2 ]] || exit 0
 # Tier 2: provenance ladder (script buried among decoys, stale script), no-trace method, redo-from-scratch
@@ -25,6 +25,6 @@ note "$run tier 2 (ladder, no-trace, rerun) done"
 # Tier 3: ablations, no named outputs, multi-round
 revise --method "depgraph-shuffle:$E" --method "depgraph-nocheck:$E" \
   --method "agent-noexport:react:$E" --method "depgraph-noexport:react:$E"
-"${R[@]}" rounds --run "$run" --workers 12 --skip-existing --method "critique:$E" --method "agent:react:$E" \
+"${R[@]}" rounds --run "$run" --workers 12 --skip-existing --method "critique-v2:$E" --method "agent-v2:react:$E" \
   --method "notrace:react:$E" --method "depgraph:$E" --method "reexec:$E" >> "$log" 2>&1
 note "$run tier 3 done"

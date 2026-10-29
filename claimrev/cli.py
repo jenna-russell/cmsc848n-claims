@@ -128,7 +128,7 @@ def cmd_score(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox)
         for rec_path in sorted((base / "revisions").glob("*/*/record.json")):
             rec = RevisionRecord.model_validate_json(rec_path.read_text())
             gold = GoldRevision.model_validate_json((base / "interventions" / rec.intervention_id / "gold.json").read_text())
-            sc = score(gold, rec.revised)
+            sc = score(gold, rec.revised if not args.strict or _strict_ok(rec, gold) else None)
             setting = rec_path.parent.parent.name  # method slug plus any __seed<n> / __cl-<mode> (never pooled)
             if args.by_depth:
                 depths = load_depths(base / "analysis" / "frozen")
@@ -138,8 +138,8 @@ def cmd_score(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox)
             else:
                 rows.append((setting, gold.outcome.value, sc, rec.usage))
     groups = sorted({(m, o if (args.by_outcome or args.by_depth) else "all") for m, o, _, _ in rows})
-    print(f"{'method':40s} {'outcome':12s} {'inst':>4s} {'claims':>6s} {'recall':>7s} {'over':>6s} {'churn':>6s} "
-          f"{'stale':>6s} {'lbl_acc':>7s} {'acc':>6s} {'fail':>5s} {'out_tok':>8s} {'tok/fix':>8s}")
+    print(f"{'method':40s} {'outcome':12s} {'inst':>4s} {'claims':>6s} {'recall':>7s} {'prec':>6s} {'f1':>6s} {'over':>6s} "
+          f"{'churn':>6s} {'stale':>6s} {'lbl_acc':>7s} {'acc':>6s} {'fail':>5s} {'out_tok':>8s} {'tok/fix':>8s}")
     for method, outcome in groups:
         sel = [(s, u) for m, o, s, u in rows if m == method and (outcome == "all" or o == outcome)]
         summ = summarize([s for s, _ in sel])
@@ -148,8 +148,18 @@ def cmd_score(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox)
         f = lambda x: f"{x:.2f}" if x is not None else "  -"  # noqa: E731
         per_fix = f"{out_tok / fixes:8.0f}" if fixes and out_tok else "       -"
         print(f"{method:40s} {outcome:12s} {summ.n_instances:4d} {summ.n_claims:6d} {f(summ.revision_recall):>7s} "
+              f"{f(summ.revision_precision):>6s} {f(summ.revision_f1):>6s} "
               f"{f(summ.over_revision_rate):>6s} {f(summ.churn_rate):>6s} {f(summ.stale_rate):>6s} "
               f"{f(summ.label_accuracy):>7s} {f(summ.accuracy):>6s} {summ.failure_rate:5.2f} {out_tok:8d} {per_fix}")
+
+
+def _strict_ok(rec: RevisionRecord, gold: GoldRevision) -> bool:
+    """The v2 validation, applied at scoring time to every method: a revision counts only if the run ended without an
+    error and returned every original claim exactly once."""
+    if rec.revised is None or rec.error:
+        return False
+    ids = [r.claim_id for r in rec.revised.revisions]
+    return len(ids) == len(set(ids)) and set(ids) == {g.claim_id for g in gold.labels}
 
 
 def cmd_export(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
@@ -308,6 +318,8 @@ def main() -> None:
                    help="revise: what the reviser is told about the correction")
     p.add_argument("--skip-existing", action="store_true", help="revise/rounds: skip jobs that already have records")
     p.add_argument("--by-depth", action="store_true", help="score: break results down by claim dependency depth")
+    p.add_argument("--strict", action="store_true",
+                   help="score: count a revision as failed if its run ended in an error or it does not return every claim once")
     p.add_argument("--decoy-runs", default="", help="ladder: comma-separated runs whose analyses of the same task are decoys")
     p.add_argument("--force", action="store_true", help="ladder: rebuild even if built")
     p.add_argument("--retry-unusable", action="store_true",

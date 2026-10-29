@@ -76,7 +76,7 @@ uv run claimrev revise --run pilot \
   --method critique-v2:MODEL@http://localhost:8000/v1 \
   --method agent-v2:react:MODEL@http://localhost:8000/v1 \
   --method retrieve-v2:MODEL@http://localhost:8000/v1
-uv run claimrev score --run pilot
+uv run claimrev score --run pilot --strict   # v2 validation for every method; adds precision and F1
 uv run pytest -q tests/
 ```
 
