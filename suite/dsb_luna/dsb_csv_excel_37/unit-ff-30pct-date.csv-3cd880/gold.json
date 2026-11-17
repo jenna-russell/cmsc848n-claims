@@ -1,0 +1,51 @@
+{
+  "task_id": "dsb_csv_excel_37",
+  "intervention_id": "unit-ff-30pct-date.csv-3cd880",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "On the held-out data, the model's R² for ff (0.982) was higher than for ft (0.936).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "On the held-out data, the model's R² for tf (0.982) was higher than for tt (0.929).",
+      "new_text": "On the held-out data, the model's R² for tf (0.982) was higher than for tt (0.929).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The model's mean held-out R² (0.957) was above the constant-mean prediction baseline of 0.",
+      "new_text": "The model's mean held-out R² (0.936) was above the constant-mean prediction baseline of 0.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The evaluation used 1192 held-out rows from 5960 complete observations.",
+      "new_text": "The evaluation used 1192 held-out rows from 5960 complete observations.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

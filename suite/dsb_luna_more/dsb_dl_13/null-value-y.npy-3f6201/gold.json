@@ -1,0 +1,84 @@
+{
+  "task_id": "dsb_dl_13",
+  "intervention_id": "null-value-y.npy-3f6201",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Observations in the upper half of X have a higher mean y (1.282) than observations in the lower half (0.870).",
+      "new_text": "Observations in the upper half of X have a higher mean y (1.081) than observations in the lower half (1.071).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The upper third of X has a higher mean y (1.356) than the lower third (0.815).",
+      "new_text": "The upper third of X has a higher mean y (1.111) than the lower third (1.099).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "X and y have a positive, statistically significant Pearson correlation (r = 0.997, p = 3.2e-111).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The X quartile with the highest mean y is Q4 (1.387).",
+      "new_text": "The X quartile with the highest mean y is Q4 (1.149).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The dataset contains 100 paired X and y observations.",
+      "new_text": "The dataset contains 100 paired X and y observations.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Across 500 training steps, mean squared error decreased from 1.2132 to 0.000323.",
+      "new_text": "Across 500 training steps, mean squared error decreased from 1.2132 to 0.054942.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Figure `tensorboard_screenshot.png` shows a 4-node model data-flow schematic and the decreasing training loss curve.",
+      "new_text": "Figure `tensorboard_screenshot.png` shows a 4-node model data-flow schematic and the decreasing training loss curve.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

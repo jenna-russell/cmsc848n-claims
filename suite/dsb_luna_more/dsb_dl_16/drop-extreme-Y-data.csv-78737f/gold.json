@@ -1,0 +1,62 @@
+{
+  "task_id": "dsb_dl_16",
+  "intervention_id": "drop-extreme-Y-data.csv-78737f",
+  "outcome": "numbers_only",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Cluster 2 has a higher mean x coordinate (-2.51) than Cluster 1 (-6.83).",
+      "new_text": "Cluster 2 has a higher mean x coordinate (-2.52) than Cluster 1 (-6.83).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Cluster 3 has a higher mean x coordinate (4.61) than Cluster 2 (-2.51).",
+      "new_text": "Cluster 3 has a higher mean x coordinate (4.61) than Cluster 2 (-2.52).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Cluster 2 has a higher mean y coordinate (9.03) than Cluster 3 (1.93).",
+      "new_text": "Cluster 2 has a higher mean y coordinate (8.85) than Cluster 3 (1.93).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The population contains 500 coordinate pairs.",
+      "new_text": "The population contains 485 coordinate pairs.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Figure `scatter_plot.png` displays points from all three populated clusters.",
+      "new_text": "Figure `scatter_plot.png` displays points from all three populated clusters.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

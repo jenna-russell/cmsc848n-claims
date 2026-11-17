@@ -1,0 +1,74 @@
+{
+  "title": "Naive Bayes classification of income above $50K",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "In the training data, the >50K share was higher for Rural workplaces ({rural_positive_rate:.1%}) than Urban workplaces ({urban_positive_rate:.1%}).",
+      "cites": [
+        "rural_positive_rate",
+        "urban_positive_rate"
+      ],
+      "check": "r['rural_positive_rate'] > r['urban_positive_rate']"
+    },
+    {
+      "id": "C2",
+      "type": "significance",
+      "template": "The Rural and Urban workplace >50K shares differed significantly in the training data (chi-square test, p = {rural_urban_rate_p:.4f}).",
+      "cites": [
+        "rural_urban_rate_p"
+      ],
+      "check": "r['rural_urban_rate_p'] < 0.05"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "In the training data, the >50K share was higher for Married people ({married_positive_rate:.1%}) than Single people ({single_positive_rate:.1%}).",
+      "cites": [
+        "married_positive_rate",
+        "single_positive_rate"
+      ],
+      "check": "r['married_positive_rate'] > r['single_positive_rate']"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "In the training data, the >50K share was higher for Private workers ({private_positive_rate:.1%}) than Government workers ({government_positive_rate:.1%}).",
+      "cites": [
+        "private_positive_rate",
+        "government_positive_rate"
+      ],
+      "check": "r['private_positive_rate'] > r['government_positive_rate']"
+    },
+    {
+      "id": "C5",
+      "type": "ranking",
+      "template": "{highest_workplace_income_group} workplaces had the highest >50K share among workplace categories ({highest_workplace_positive_rate:.1%}).",
+      "cites": [
+        "highest_workplace_income_group",
+        "highest_workplace_positive_rate"
+      ],
+      "check": "r['highest_workplace_income_group'] == 'Rural'"
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "The cleaned training data contains {n_train} labeled records.",
+      "cites": [
+        "n_train"
+      ],
+      "check": null
+    },
+    {
+      "id": "C7",
+      "type": "numeric",
+      "template": "The Naive Bayes model achieved {test_accuracy:.1%} accuracy and a ROC AUC of {test_roc_auc:.3f} on {n_test} held-out test records.",
+      "cites": [
+        "test_accuracy",
+        "test_roc_auc",
+        "n_test"
+      ],
+      "check": null
+    }
+  ]
+}

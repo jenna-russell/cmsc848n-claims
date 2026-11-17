@@ -1,0 +1,36 @@
+{
+  "id": "groupscale-salary-region=A-x0.1-data.csv-967039",
+  "kind": "correct_value",
+  "file": "data.csv",
+  "changelog": "The salary values of the 10 records with region = A were recorded in the wrong unit and have been multiplied by 0.1.",
+  "patch": {
+    "op": "set_values",
+    "column": "salary",
+    "rows": [
+      0,
+      3,
+      5,
+      7,
+      15,
+      18,
+      21,
+      23,
+      25,
+      29
+    ],
+    "values": [
+      "1590",
+      "543",
+      "1396",
+      "1978",
+      "1368",
+      "1377",
+      "1456",
+      "1989",
+      "1990",
+      "827"
+    ]
+  },
+  "generator": "groupscale_salary_region=A_x0.1",
+  "more": []
+}

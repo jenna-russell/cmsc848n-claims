@@ -1,0 +1,106 @@
+{
+  "task_id": "dsb_csv_excel_46",
+  "intervention_id": "null-data.csv-81e516",
+  "outcome": "null",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The cleaned dataset contains 24 yearly records and 4 input features.",
+      "new_text": "The cleaned dataset contains 24 yearly records and 4 input features.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "No-large-rise years (22) outnumbered large-rise years (2) in the target labels.",
+      "new_text": "No-large-rise years (22) outnumbered large-rise years (2) in the target labels.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Years with high M2 growth had a higher large-rise rate (20.0%) than years with low M2 growth (0.0%).",
+      "new_text": "Years with high M2 growth had a higher large-rise rate (20.0%) than years with low M2 growth (0.0%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Years with high land-supply growth had a lower large-rise rate (0.0%) than years with low land-supply growth (22.2%).",
+      "new_text": "Years with high land-supply growth had a lower large-rise rate (0.0%) than years with low land-supply growth (22.2%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Net-inflow years had a higher large-rise rate (16.7%) than no-inflow years (0.0%).",
+      "new_text": "Net-inflow years had a higher large-rise rate (16.7%) than no-inflow years (0.0%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Among the 6 economic-indicator states, Land supply growth <=10% had the highest observed large-rise rate (22.2%).",
+      "new_text": "Among the 6 economic-indicator states, Land supply growth <=10% had the highest observed large-rise rate (22.2%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "GaussianNB and MultinomialNB tied on leave-one-out accuracy at 91.7%.",
+      "new_text": "GaussianNB and MultinomialNB tied on leave-one-out accuracy at 91.7%.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C8",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Figure model_comparison.png shows the two models tied on leave-one-out accuracy at 91.7%.",
+      "new_text": "Figure model_comparison.png shows the two models tied on leave-one-out accuracy at 91.7%.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C9",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "In leave-one-out evaluation, GaussianNB detected 0 positive cases and missed 2; MultinomialNB detected 0 and missed 2.",
+      "new_text": "In leave-one-out evaluation, GaussianNB detected 0 positive cases and missed 2; MultinomialNB detected 0 and missed 2.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

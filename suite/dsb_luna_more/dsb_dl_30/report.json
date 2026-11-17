@@ -1,0 +1,88 @@
+{
+  "title": "Simple linear regression with gradient descent",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "numeric",
+      "template": "The analysis used {n_observations} valid paired observations from data.csv.",
+      "cites": [
+        "n_observations"
+      ],
+      "check": null
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "Observations in the upper half of X had a higher mean Y ({mean_y_upper_x_half:.2f}) than observations in the lower half ({mean_y_lower_x_half:.2f}).",
+      "cites": [
+        "mean_y_upper_x_half",
+        "mean_y_lower_x_half"
+      ],
+      "check": "r['mean_y_upper_x_half'] > r['mean_y_lower_x_half']"
+    },
+    {
+      "id": "C3",
+      "type": "significance",
+      "template": "The positive X-Y regression slope is statistically significant at the {significance_level:.2f} level (two-sided p = {slope_p_value:.3g}).",
+      "cites": [
+        "slope",
+        "slope_p_value",
+        "significance_level"
+      ],
+      "check": "r['slope'] > 0 and r['slope_p_value'] < r['significance_level']"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "The upper X tercile had a higher mean Y ({mean_y_upper_x_tercile:.2f}) than both the middle ({mean_y_middle_x_tercile:.2f}) and lower ({mean_y_lower_x_tercile:.2f}) X terciles.",
+      "cites": [
+        "mean_y_upper_x_tercile",
+        "mean_y_middle_x_tercile",
+        "mean_y_lower_x_tercile"
+      ],
+      "check": "r['mean_y_upper_x_tercile'] > r['mean_y_middle_x_tercile'] and r['mean_y_upper_x_tercile'] > r['mean_y_lower_x_tercile']"
+    },
+    {
+      "id": "C5",
+      "type": "ranking",
+      "template": "The {top_x_tercile} X tercile had the highest mean Y among the three X terciles.",
+      "cites": [
+        "top_x_tercile",
+        "mean_y_lower_x_tercile",
+        "mean_y_middle_x_tercile",
+        "mean_y_upper_x_tercile"
+      ],
+      "check": "r['top_x_tercile'] == 'upper' and r['mean_y_upper_x_tercile'] > r['mean_y_middle_x_tercile'] and r['mean_y_upper_x_tercile'] > r['mean_y_lower_x_tercile']"
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "The fitted line has slope {slope:.3f} and intercept {intercept:.3f}, with R-squared {r_squared:.3f}.",
+      "cites": [
+        "slope",
+        "intercept",
+        "r_squared"
+      ],
+      "check": null
+    },
+    {
+      "id": "C7",
+      "type": "numeric",
+      "template": "Gradient descent reduced its objective by {cost_reduction_fraction:.1%} over {iterations} updates.",
+      "cites": [
+        "cost_reduction_fraction",
+        "iterations"
+      ],
+      "check": null
+    },
+    {
+      "id": "C8",
+      "type": "figure",
+      "template": "Figure `training_results.png` shows an increasing fitted line across the observed X values.",
+      "cites": [
+        "slope"
+      ],
+      "check": "r['slope'] > 0"
+    }
+  ]
+}

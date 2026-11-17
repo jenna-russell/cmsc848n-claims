@@ -1,0 +1,23 @@
+{
+  "n_transactions": 500,
+  "n_hourly_intervals": 692,
+  "top_product": "\u96ea\u78a7",
+  "top_product_total_quantity": 1475.0,
+  "product_a": "\u53ef\u53e3\u53ef\u4e50",
+  "product_b": "\u96ea\u78a7",
+  "product_a_total_quantity": 1260.0,
+  "product_b_total_quantity": 1475.0,
+  "product_a_total_amount": 3431.5,
+  "product_b_total_amount": 4050.0,
+  "product_a_mean_transaction_quantity": 5.361702127659575,
+  "product_b_mean_transaction_quantity": 5.566037735849057,
+  "product_quantity_welch_p": 0.4302357892178358,
+  "payment_a": "\u5fae\u4fe1",
+  "payment_b": "\u652f\u4ed8\u5b9d",
+  "payment_a_mean_amount": 14.864372469635628,
+  "payment_b_mean_amount": 15.059288537549406,
+  "payment_amount_welch_p": 0.7855776226031007,
+  "forecast_horizon": 10,
+  "forecast_mean_quantity": 2.131502866744995,
+  "forecast_total_quantity": 21.31502866744995
+}

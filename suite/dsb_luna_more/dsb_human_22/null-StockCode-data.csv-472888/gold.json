@@ -1,0 +1,73 @@
+{
+  "task_id": "dsb_human_22",
+  "intervention_id": "null-StockCode-data.csv-472888",
+  "outcome": "null",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The input contained 5 rows, of which 4 remained after rows with missing CustomerID were removed.",
+      "new_text": "The input contained 5 rows, of which 4 remained after rows with missing CustomerID were removed.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Percentile filtering removed 2 of the 4 rows with known CustomerID.",
+      "new_text": "Percentile filtering removed 2 of the 4 rows with known CustomerID.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Before outlier filtering, UK rows averaged 200.0 Quantity units, above the US average of 155.0 units.",
+      "new_text": "Before outlier filtering, UK rows averaged 200.0 Quantity units, above the US average of 155.0 units.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Before outlier filtering, UK rows averaged 20.0 in UnitPrice, above the US average of 17.5.",
+      "new_text": "Before outlier filtering, UK rows averaged 20.0 in UnitPrice, above the US average of 17.5.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Before outlier filtering, US rows averaged 17.5 in UnitPrice, above the France average of 10.0.",
+      "new_text": "Before outlier filtering, US rows averaged 17.5 in UnitPrice, above the France average of 10.0.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Before outlier filtering, UK had the highest mean Quantity among the represented countries.",
+      "new_text": "Before outlier filtering, UK had the highest mean Quantity among the represented countries.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "title": "Heart Disease UCI exploratory analysis",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "numeric",
+      "template": "The cleaned Cleveland dataset contains {n_patients} patients.",
+      "cites": [
+        "n_patients"
+      ],
+      "check": null
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "Patients with heart disease were older on average ({mean_age_disease:.1f} years) than patients without heart disease ({mean_age_no_disease:.1f} years).",
+      "cites": [
+        "mean_age_disease",
+        "mean_age_no_disease"
+      ],
+      "check": "r['mean_age_disease'] > r['mean_age_no_disease']"
+    },
+    {
+      "id": "C3",
+      "type": "significance",
+      "template": "The age difference between patients with and without heart disease is statistically significant by Welch's t-test (p = {age_welch_p:.4g}).",
+      "cites": [
+        "age_welch_p"
+      ],
+      "check": "r['age_welch_p'] < 0.05"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "Patients with heart disease had a lower mean maximum heart rate ({mean_thalach_disease:.1f} bpm) than patients without heart disease ({mean_thalach_no_disease:.1f} bpm).",
+      "cites": [
+        "mean_thalach_disease",
+        "mean_thalach_no_disease"
+      ],
+      "check": "r['mean_thalach_disease'] < r['mean_thalach_no_disease']"
+    },
+    {
+      "id": "C5",
+      "type": "comparison",
+      "template": "Exercise-induced angina was more prevalent among patients with heart disease ({exang_rate_disease:.1%}) than among patients without heart disease ({exang_rate_no_disease:.1%}).",
+      "cites": [
+        "exang_rate_disease",
+        "exang_rate_no_disease"
+      ],
+      "check": "r['exang_rate_disease'] > r['exang_rate_no_disease']"
+    },
+    {
+      "id": "C6",
+      "type": "ranking",
+      "template": "The most frequent chest pain category was {top_cp_type} ({top_cp_count} patients).",
+      "cites": [
+        "top_cp_type",
+        "top_cp_count"
+      ],
+      "check": "r['top_cp_type'] == 'asymptomatic' and r['cp_4_count'] > max(r['cp_1_count'], r['cp_2_count'], r['cp_3_count'])"
+    },
+    {
+      "id": "C7",
+      "type": "figure",
+      "template": "Figure `visualizations.pdf` includes a correlation heatmap showing a positive association between age and heart disease presence (correlation = {age_target_corr:.2f}).",
+      "cites": [
+        "age_target_corr"
+      ],
+      "check": "r['age_target_corr'] > 0"
+    }
+  ]
+}

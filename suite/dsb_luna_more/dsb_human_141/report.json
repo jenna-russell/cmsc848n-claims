@@ -1,0 +1,82 @@
+{
+  "title": "Credit card default patterns among Taiwanese customers",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "numeric",
+      "template": "The workbook contains {n_customers:,} customers, of whom {default_count:,} defaulted the following month.",
+      "cites": [
+        "n_customers",
+        "default_count"
+      ],
+      "check": null
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "Customers who defaulted had a lower mean credit limit ({mean_limit_default:,.0f}) than customers who did not ({mean_limit_nondefault:,.0f}).",
+      "cites": [
+        "mean_limit_default",
+        "mean_limit_nondefault"
+      ],
+      "check": "r['mean_limit_default'] < r['mean_limit_nondefault']"
+    },
+    {
+      "id": "C3",
+      "type": "significance",
+      "template": "The difference in mean credit limits is statistically significant by Welch's t-test (p = {limit_welch_p:.3g}).",
+      "cites": [
+        "limit_welch_p"
+      ],
+      "check": "r['limit_welch_p'] < 0.05"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "Customers who defaulted had a lower mean first-month payment amount ({mean_pay_amt1_default:,.0f}) than customers who did not ({mean_pay_amt1_nondefault:,.0f}).",
+      "cites": [
+        "mean_pay_amt1_default",
+        "mean_pay_amt1_nondefault"
+      ],
+      "check": "r['mean_pay_amt1_default'] < r['mean_pay_amt1_nondefault']"
+    },
+    {
+      "id": "C5",
+      "type": "significance",
+      "template": "The difference in mean first-month payment amounts is statistically significant by Welch's t-test (p = {pay_amt1_welch_p:.3g}).",
+      "cites": [
+        "pay_amt1_welch_p"
+      ],
+      "check": "r['pay_amt1_welch_p'] < 0.05"
+    },
+    {
+      "id": "C6",
+      "type": "comparison",
+      "template": "Customers with a positive September repayment status had a higher next-month default rate ({default_rate_pay0_positive:.1%}) than customers with a nonpositive status ({default_rate_pay0_nonpositive:.1%}).",
+      "cites": [
+        "default_rate_pay0_positive",
+        "default_rate_pay0_nonpositive"
+      ],
+      "check": "r['default_rate_pay0_positive'] > r['default_rate_pay0_nonpositive']"
+    },
+    {
+      "id": "C7",
+      "type": "significance",
+      "template": "A chi-squared test found a statistically significant association between default status and whether September repayment status is positive.",
+      "cites": [
+        "pay0_default_chi2_p"
+      ],
+      "check": "r['pay0_default_chi2_p'] < 0.05"
+    },
+    {
+      "id": "C8",
+      "type": "ranking",
+      "template": "Among the observed education categories, {top_education_label} had the highest default rate ({top_education_default_rate:.1%}).",
+      "cites": [
+        "top_education_label",
+        "top_education_default_rate"
+      ],
+      "check": "r['top_education_label'] == 'High school'"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "task_id": "dsb_dl_15",
+  "intervention_id": "null-feature-0-test.csv-3ebba0",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The trained model's test accuracy (0.930) was higher than the majority-class baseline (0.490).",
+      "new_text": "The trained model's test accuracy (0.925) was higher than the majority-class baseline (0.490).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "The magnitude-pruned model's test accuracy (0.935) exceeded the trained model's test accuracy (0.930).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "feature_14 had the highest absolute Pearson correlation with the training labels (0.429).",
+      "new_text": "feature_14 had the highest absolute Pearson correlation with the training labels (0.429).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The training file contains 800 labeled rows and 20 input features.",
+      "new_text": "The training file contains 800 labeled rows and 20 input features.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The held-out test file contains 200 labeled rows across 2 target classes.",
+      "new_text": "The held-out test file contains 200 labeled rows across 2 target classes.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Magnitude pruning set at least 15% of eligible weight connections to zero (20.0%).",
+      "new_text": "Magnitude pruning set at least 15% of eligible weight connections to zero (20.0%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

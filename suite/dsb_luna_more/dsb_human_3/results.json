@@ -1,0 +1,15 @@
+{
+  "n_logins": 5,
+  "n_verified": 3,
+  "n_unverified": 2,
+  "mean_password_value_verified": 675302505.3333334,
+  "mean_password_value_unverified": 144984798.5,
+  "median_password_value_verified": 564738291.0,
+  "median_password_value_unverified": 144984798.5,
+  "max_password_value_verified": 987340123.0,
+  "max_password_value_unverified": 187031122.0,
+  "welch_password_value_p": 0.07051411259721223,
+  "significance_alpha": 0.05,
+  "highest_mean_password_group": "verified",
+  "n_password_matches": 5
+}

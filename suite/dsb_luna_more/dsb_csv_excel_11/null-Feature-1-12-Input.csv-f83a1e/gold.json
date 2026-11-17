@@ -1,0 +1,84 @@
+{
+  "task_id": "dsb_csv_excel_11",
+  "intervention_id": "null-Feature-1-12-Input.csv-f83a1e",
+  "outcome": "numbers_only",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "On the held-out samples, SVR mean absolute error (0.309) was higher than the mean-baseline error (0.250).",
+      "new_text": "On the held-out samples, SVR mean absolute error (0.309) was higher than the mean-baseline error (0.250).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "On the held-out samples, SVR mean root mean squared error (0.377) was higher than the mean-baseline error (0.289).",
+      "new_text": "On the held-out samples, SVR mean root mean squared error (0.377) was higher than the mean-baseline error (0.289).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Ridge had lower held-out mean absolute error (0.253) than SVR (0.309).",
+      "new_text": "Ridge had lower held-out mean absolute error (0.253) than SVR (0.309).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Among the three evaluated models, mean baseline had the lowest held-out mean absolute error.",
+      "new_text": "Among the three evaluated models, mean baseline had the lowest held-out mean absolute error.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The dataset contains 500 input/output pairs, 12 input features, and 500 output dimensions.",
+      "new_text": "The dataset contains 500 input/output pairs, 12 input features, and 500 output dimensions.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Across output dimensions, SVR's mean held-out R² was -0.732.",
+      "new_text": "Across output dimensions, SVR's mean held-out R² was -0.735.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Figure `prediction_accuracy.png` plots actual against SVR-predicted values for all 500 outputs of held-out input row 90.",
+      "new_text": "Figure `prediction_accuracy.png` plots actual against SVR-predicted values for all 500 outputs of held-out input row 90.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

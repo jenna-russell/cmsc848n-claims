@@ -1,0 +1,19 @@
+{
+  "id": "dedup-region=A-data.csv-da6b62",
+  "kind": "remove_records",
+  "file": "data.csv",
+  "changelog": "6 records with region = A were duplicate entries and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      15,
+      18,
+      23,
+      25,
+      29,
+      33
+    ]
+  },
+  "generator": "dedup_region=A",
+  "more": []
+}

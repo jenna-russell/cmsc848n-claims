@@ -1,0 +1,106 @@
+{
+  "task_id": "dsb_csv_excel_39",
+  "intervention_id": "dedup-aqiInfo=-beijing-tianqi-2018.csv-380b0d",
+  "outcome": "numbers_only",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The dataset contains 365 daily weather records.",
+      "new_text": "The dataset contains 308 daily weather records.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The average maximum temperature was higher in summer (31.9 ℃) than in winter (2.8 ℃).",
+      "new_text": "The average maximum temperature was higher in summer (32.4 ℃) than in winter (3.2 ℃).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Days with non-excellent air quality had a higher mean AQI (102.8) than days with excellent air quality (37.4).",
+      "new_text": "Days with non-excellent air quality had a higher mean AQI (102.8) than days with excellent air quality (36.6).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Days whose weather description contained 晴 had a lower average maximum temperature (16.1 ℃) than other weather days (21.0 ℃).",
+      "new_text": "Days whose weather description contained 晴 had a lower average maximum temperature (16.1 ℃) than other weather days (21.1 ℃).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The most common wind direction was 南风, recorded on 92 days.",
+      "new_text": "The most common wind direction was 南风, recorded on 87 days.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The requested perfect-weather conditions occurred on 3 days.",
+      "new_text": "The requested perfect-weather conditions occurred on 2 days.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The Pearson correlation between AQI and maximum temperature was 0.077.",
+      "new_text": "The Pearson correlation between AQI and maximum temperature was 0.085.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C8",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The Pearson correlation between AQI and temperature difference (wencha) was 0.217.",
+      "new_text": "The Pearson correlation between AQI and temperature difference (wencha) was 0.184.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C9",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The year contained 8 distinct wind direction types.",
+      "new_text": "The year contained 8 distinct wind direction types.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

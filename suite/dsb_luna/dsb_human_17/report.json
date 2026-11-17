@@ -1,0 +1,74 @@
+{
+  "title": "Retail basket association rules",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Transactions containing {rule_1_antecedent} included {rule_1_consequent} in {rule_1_confidence:.1%} of cases, below its {rule_1_consequent_prevalence:.1%} share across all transactions.",
+      "cites": [
+        "rule_1_antecedent",
+        "rule_1_consequent",
+        "rule_1_confidence",
+        "rule_1_consequent_prevalence"
+      ],
+      "check": "r['rule_1_confidence'] < r['rule_1_consequent_prevalence']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "Transactions containing {rule_2_antecedent} included {rule_2_consequent} in {rule_2_confidence:.1%} of cases, below its {rule_2_consequent_prevalence:.1%} share across all transactions.",
+      "cites": [
+        "rule_2_antecedent",
+        "rule_2_consequent",
+        "rule_2_confidence",
+        "rule_2_consequent_prevalence"
+      ],
+      "check": "r['rule_2_confidence'] < r['rule_2_consequent_prevalence']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Transactions containing {rule_3_antecedent} included {rule_3_consequent} in {rule_3_confidence:.1%} of cases, below its {rule_3_consequent_prevalence:.1%} share across all transactions.",
+      "cites": [
+        "rule_3_antecedent",
+        "rule_3_consequent",
+        "rule_3_confidence",
+        "rule_3_consequent_prevalence"
+      ],
+      "check": "r['rule_3_confidence'] < r['rule_3_consequent_prevalence']"
+    },
+    {
+      "id": "C4",
+      "type": "numeric",
+      "template": "After removing {duplicate_transaction_item_rows_removed} duplicate transaction-item rows, the analysis covered {n_transactions} transactions and {n_unique_items} distinct items.",
+      "cites": [
+        "duplicate_transaction_item_rows_removed",
+        "n_transactions",
+        "n_unique_items"
+      ],
+      "check": null
+    },
+    {
+      "id": "C6",
+      "type": "comparison",
+      "template": "The maximum lift among the returned rules was {top_rule_lift:.2f}, below the neutral lift of {neutral_lift:.1f}, so the strongest listed rule occurred less often than its consequent's overall transaction prevalence would predict.",
+      "cites": [
+        "top_rule_lift",
+        "neutral_lift"
+      ],
+      "check": "r['top_rule_lift'] < r['neutral_lift']"
+    },
+    {
+      "id": "C7",
+      "type": "judgment",
+      "template": "These rules are useful as descriptive co-purchase patterns, but their below-baseline lifts do not support promoting the listed pairs as complementary bundles.",
+      "cites": [
+        "C1",
+        "C2",
+        "C3",
+        "C6"
+      ],
+      "check": null
+    }
+  ]
+}

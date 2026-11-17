@@ -1,0 +1,30 @@
+{
+  "id": "null-0-output-data.csv-55b15c",
+  "kind": "null",
+  "file": "output_data.csv",
+  "changelog": "The 0 column in output_data.csv was re-exported from the source system with corrected values.",
+  "patch": {
+    "op": "set_values",
+    "column": "0",
+    "rows": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "values": [
+      "0.0387994547288874",
+      "0.7202679239473956",
+      "0.5428781323608052",
+      "0.9135780114026948",
+      "0.4244928326765351",
+      "0.648256954077822",
+      "0.2011752322888794"
+    ]
+  },
+  "generator": "null_0",
+  "more": []
+}

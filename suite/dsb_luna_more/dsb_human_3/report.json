@@ -1,0 +1,64 @@
+{
+  "title": "Login and password table summary",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Verified logins were more numerous than unverified logins ({n_verified} versus {n_unverified}).",
+      "cites": [
+        "n_verified",
+        "n_unverified"
+      ],
+      "check": "r['n_verified'] > r['n_unverified']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "The mean numeric Password value was higher for verified logins ({mean_password_value_verified:.1f}) than for unverified logins ({mean_password_value_unverified:.1f}).",
+      "cites": [
+        "mean_password_value_verified",
+        "mean_password_value_unverified"
+      ],
+      "check": "r['mean_password_value_verified'] > r['mean_password_value_unverified']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "The median numeric Password value was higher for verified logins ({median_password_value_verified:.1f}) than for unverified logins ({median_password_value_unverified:.1f}).",
+      "cites": [
+        "median_password_value_verified",
+        "median_password_value_unverified"
+      ],
+      "check": "r['median_password_value_verified'] > r['median_password_value_unverified']"
+    },
+    {
+      "id": "C4",
+      "type": "significance",
+      "template": "The difference in mean numeric Password values did not reach statistical significance at the {significance_alpha:.2f} level (Welch t-test, p = {welch_password_value_p:.3f}).",
+      "cites": [
+        "welch_password_value_p",
+        "significance_alpha"
+      ],
+      "check": "r['welch_password_value_p'] >= r['significance_alpha']"
+    },
+    {
+      "id": "C5",
+      "type": "ranking",
+      "template": "The group with the highest mean numeric Password value was the {highest_mean_password_group} group.",
+      "cites": [
+        "highest_mean_password_group"
+      ],
+      "check": "r['highest_mean_password_group'] == 'verified' and r['mean_password_value_verified'] > r['mean_password_value_unverified'] or r['highest_mean_password_group'] == 'unverified' and r['mean_password_value_unverified'] > r['mean_password_value_verified']"
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "All {n_password_matches} of the {n_logins} login rows matched a password record by Id.",
+      "cites": [
+        "n_password_matches",
+        "n_logins"
+      ],
+      "check": null
+    }
+  ]
+}

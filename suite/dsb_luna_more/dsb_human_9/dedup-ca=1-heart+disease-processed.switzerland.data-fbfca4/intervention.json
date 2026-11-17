@@ -1,0 +1,14 @@
+{
+  "id": "dedup-ca=1-heart+disease-processed.switzerland.data-fbfca4",
+  "kind": "remove_records",
+  "file": "heart+disease/processed.switzerland.data",
+  "changelog": "1 records with ca = 1 were duplicate entries and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      64
+    ]
+  },
+  "generator": "dedup_ca=1",
+  "more": []
+}

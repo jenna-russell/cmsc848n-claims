@@ -40,11 +40,4 @@ for opt in $sweep; do
     --method "agent:react:$E?$opt" --method "notrace:react:$E?$opt" >> "$log" 2>&1
   note "reasoning sweep $opt done"
 done
-
-# Seeds 1-2 on the reference suite (confidence intervals)
-for seed in 1 2; do
-  "${R[@]}" revise --run pilot2_luna --workers 46 --skip-existing --seed "$seed" --method "critique:$E" \
-    --method "agent:react:$E" --method "notrace:react:$E" --method "rerun:react:$E" >> "$log" 2>&1
-  note "seed $seed done"
-done
 note "queue complete"

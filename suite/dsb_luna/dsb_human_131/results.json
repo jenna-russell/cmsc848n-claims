@@ -1,0 +1,12 @@
+{
+  "n_customers": 200,
+  "mean_spending_age_30_39": 61.09836065573771,
+  "mean_spending_age_40_49": 34.94871794871795,
+  "age_30_39_vs_40_49_welch_p": 2.102926401509708e-07,
+  "top_spending_age_band": "30-39",
+  "top_age_band_mean_spending": 61.09836065573771,
+  "income_spending_pearson_r": 0.009902848094037608,
+  "income_spending_pearson_p": 0.8893134370273997,
+  "mean_spending_income_tier_1": 79.36363636363636,
+  "mean_spending_income_tier_5": 17.114285714285714
+}

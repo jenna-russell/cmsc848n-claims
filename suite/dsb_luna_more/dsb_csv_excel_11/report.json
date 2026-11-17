@@ -1,0 +1,74 @@
+{
+  "title": "SVR prediction accuracy for the 500-output dataset",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "On the held-out samples, SVR mean absolute error ({svr_test_mean_mae:.3f}) was higher than the mean-baseline error ({dummy_test_mean_mae:.3f}).",
+      "cites": [
+        "svr_test_mean_mae",
+        "dummy_test_mean_mae"
+      ],
+      "check": "r['svr_test_mean_mae'] > r['dummy_test_mean_mae']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "On the held-out samples, SVR mean root mean squared error ({svr_test_mean_rmse:.3f}) was higher than the mean-baseline error ({dummy_test_mean_rmse:.3f}).",
+      "cites": [
+        "svr_test_mean_rmse",
+        "dummy_test_mean_rmse"
+      ],
+      "check": "r['svr_test_mean_rmse'] > r['dummy_test_mean_rmse']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Ridge had lower held-out mean absolute error ({ridge_test_mean_mae:.3f}) than SVR ({svr_test_mean_mae:.3f}).",
+      "cites": [
+        "ridge_test_mean_mae",
+        "svr_test_mean_mae"
+      ],
+      "check": "r['ridge_test_mean_mae'] < r['svr_test_mean_mae']"
+    },
+    {
+      "id": "C4",
+      "type": "ranking",
+      "template": "Among the three evaluated models, {lowest_mae_model} had the lowest held-out mean absolute error.",
+      "cites": [
+        "lowest_mae_model"
+      ],
+      "check": "r['lowest_mae_model'] == 'mean baseline'"
+    },
+    {
+      "id": "C5",
+      "type": "numeric",
+      "template": "The dataset contains {n_samples} input/output pairs, {n_input_features} input features, and {n_output_dimensions} output dimensions.",
+      "cites": [
+        "n_samples",
+        "n_input_features",
+        "n_output_dimensions"
+      ],
+      "check": null
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "Across output dimensions, SVR's mean held-out R² was {svr_test_mean_r2:.3f}.",
+      "cites": [
+        "svr_test_mean_r2"
+      ],
+      "check": null
+    },
+    {
+      "id": "C7",
+      "type": "figure",
+      "template": "Figure `prediction_accuracy.png` plots actual against SVR-predicted values for all {n_output_dimensions} outputs of held-out input row {selected_sample_index}.",
+      "cites": [
+        "n_output_dimensions",
+        "selected_sample_index"
+      ],
+      "check": "r['n_output_dimensions'] == 500 and r['selected_sample_index'] >= 0"
+    }
+  ]
+}

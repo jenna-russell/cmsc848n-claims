@@ -1,0 +1,9 @@
+{
+  "n_price_rows": 30,
+  "n_tickers": 5,
+  "most_correlated_pair": "Ticker4-Ticker5",
+  "top_pair_corr": 0.37209368705844964,
+  "corr_ticker4_ticker5": 0.37209368705844964,
+  "corr_ticker2_ticker3": 0.09841067851658597,
+  "corr_ticker1_ticker5": -0.3024674029749751
+}

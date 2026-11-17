@@ -1,0 +1,100 @@
+{
+  "title": "Historical Double Color Ball analysis and CNN forecast",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "The first half of valid draws had a higher mean blue-ball number ({first_half_blue_mean:.3f}) than the second half ({second_half_blue_mean:.3f}).",
+      "cites": [
+        "first_half_blue_mean",
+        "second_half_blue_mean"
+      ],
+      "check": "r['first_half_blue_mean'] > r['second_half_blue_mean']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "The CNN averaged more red-ball hits per held-out draw ({cnn_red_hits_per_draw:.3f}) than the historical-frequency baseline ({frequency_red_hits_per_draw:.3f}).",
+      "cites": [
+        "cnn_red_hits_per_draw",
+        "frequency_red_hits_per_draw"
+      ],
+      "check": "r['cnn_red_hits_per_draw'] > r['frequency_red_hits_per_draw']"
+    },
+    {
+      "id": "C3",
+      "type": "significance",
+      "template": "Historical blue-ball frequencies differed from a uniform distribution at the {significance_level:.0%} level (chi-square p = {blue_uniformity_p:.3f}).",
+      "cites": [
+        "significance_level",
+        "blue_uniformity_p"
+      ],
+      "check": "r['blue_uniformity_p'] < 0.05"
+    },
+    {
+      "id": "C4",
+      "type": "significance",
+      "template": "Historical red-ball frequencies did not differ significantly from a uniform distribution at the {significance_level:.0%} level (chi-square p = {red_uniformity_p:.3f}).",
+      "cites": [
+        "significance_level",
+        "red_uniformity_p"
+      ],
+      "check": "r['red_uniformity_p'] >= 0.05"
+    },
+    {
+      "id": "C5",
+      "type": "ranking",
+      "template": "Red ball {top_red_ball} was drawn most often, appearing {top_red_count} times.",
+      "cites": [
+        "top_red_ball",
+        "top_red_count"
+      ],
+      "check": "r['top_red_ball'] == 22"
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "The analysis retained {n_valid_draws} valid draws, using {n_train_draws} for training and {n_test_draws} for held-out evaluation.",
+      "cites": [
+        "n_valid_draws",
+        "n_train_draws",
+        "n_test_draws"
+      ],
+      "check": null
+    },
+    {
+      "id": "C7",
+      "type": "numeric",
+      "template": "The CNN's held-out exact seven-ball accuracy was {cnn_exact_draw_accuracy:.3f}.",
+      "cites": [
+        "cnn_exact_draw_accuracy"
+      ],
+      "check": null
+    },
+    {
+      "id": "C8",
+      "type": "numeric",
+      "template": "For the next issue, the CNN predicts red balls {predicted_red1}, {predicted_red2}, {predicted_red3}, {predicted_red4}, {predicted_red5}, and {predicted_red6}, with blue ball {predicted_blue}.",
+      "cites": [
+        "predicted_red1",
+        "predicted_red2",
+        "predicted_red3",
+        "predicted_red4",
+        "predicted_red5",
+        "predicted_red6",
+        "predicted_blue"
+      ],
+      "check": null
+    },
+    {
+      "id": "C9",
+      "type": "judgment",
+      "template": "These held-out results do not establish a dependable predictive advantage for the CNN on future lottery draws.",
+      "cites": [
+        "C2",
+        "C7"
+      ],
+      "check": null
+    }
+  ]
+}

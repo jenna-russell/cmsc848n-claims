@@ -1,0 +1,27 @@
+{
+  "id": "dedup-Category=Electronics-data.csv-78de50",
+  "kind": "remove_records",
+  "file": "data.csv",
+  "changelog": "14 records with Category = Electronics were duplicate entries and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      32,
+      33,
+      37,
+      40,
+      41,
+      47,
+      52,
+      57,
+      60,
+      75,
+      78,
+      81,
+      84,
+      89
+    ]
+  },
+  "generator": "dedup_Category=Electronics",
+  "more": []
+}

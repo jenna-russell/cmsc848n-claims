@@ -1,0 +1,65 @@
+{
+  "title": "Value1 time series forecast",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Across {n_forecast_days} forecast days, the LSTM had lower mean absolute error ({forecast_lstm_mae:.3f}) than the persistence forecast ({forecast_persistence_mae:.3f}).",
+      "cites": [
+        "n_forecast_days",
+        "forecast_lstm_mae",
+        "forecast_persistence_mae"
+      ],
+      "check": "r['forecast_lstm_mae'] < r['forecast_persistence_mae']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "The LSTM's mean absolute error ({forecast_lstm_mae:.3f}) was lower than the linear trend forecast's ({forecast_trend_mae:.3f}).",
+      "cites": [
+        "forecast_lstm_mae",
+        "forecast_trend_mae"
+      ],
+      "check": "r['forecast_lstm_mae'] < r['forecast_trend_mae']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "The LSTM's root mean squared error ({forecast_lstm_rmse:.3f}) was lower than the persistence forecast's ({forecast_persistence_rmse:.3f}).",
+      "cites": [
+        "forecast_lstm_rmse",
+        "forecast_persistence_rmse"
+      ],
+      "check": "r['forecast_lstm_rmse'] < r['forecast_persistence_rmse']"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "The LSTM's mean forecast ({forecast_lstm_mean:.3f}) was below the observed mean ({forecast_actual_value1_mean:.3f}) over the forecast period.",
+      "cites": [
+        "forecast_lstm_mean",
+        "forecast_actual_value1_mean"
+      ],
+      "check": "r['forecast_lstm_mean'] < r['forecast_actual_value1_mean']"
+    },
+    {
+      "id": "C5",
+      "type": "ranking",
+      "template": "Among the three approaches, {lowest_mae_model} had the lowest mean absolute forecast error.",
+      "cites": [
+        "lowest_mae_model"
+      ],
+      "check": "r['lowest_mae_model'] == 'LSTM'"
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "The model was fit on {n_training_days} daily Value1 observations and generated {n_forecast_days} daily predictions.",
+      "cites": [
+        "n_training_days",
+        "n_forecast_days"
+      ],
+      "check": null
+    }
+  ]
+}

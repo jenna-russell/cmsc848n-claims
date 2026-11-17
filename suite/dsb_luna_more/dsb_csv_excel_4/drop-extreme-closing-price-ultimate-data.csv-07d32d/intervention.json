@@ -1,0 +1,43 @@
+{
+  "id": "drop-extreme-closing-price-ultimate-data.csv-07d32d",
+  "kind": "remove_records",
+  "file": "ultimate_data.csv",
+  "changelog": "30 records with implausibly high closing price were data-entry errors and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      40,
+      80,
+      90,
+      113,
+      169,
+      179,
+      181,
+      198,
+      209,
+      220,
+      221,
+      224,
+      244,
+      332,
+      466,
+      478,
+      505,
+      541,
+      571,
+      586,
+      614,
+      626,
+      654,
+      755,
+      762,
+      821,
+      847,
+      880,
+      890,
+      936
+    ]
+  },
+  "generator": "drop_extreme_closing price",
+  "more": []
+}

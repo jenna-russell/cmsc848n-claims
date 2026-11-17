@@ -1,0 +1,23 @@
+{
+  "n_patients": 303,
+  "age_mean": 54.43894389438944,
+  "chol_mean": 246.69306930693068,
+  "thalach_mean": 149.6072607260726,
+  "mean_age_disease": 56.62589928057554,
+  "mean_age_no_disease": 52.58536585365854,
+  "mean_thalach_disease": 139.25899280575538,
+  "mean_thalach_no_disease": 158.3780487804878,
+  "exang_rate_disease": 0.5467625899280576,
+  "exang_rate_no_disease": 0.1402439024390244,
+  "age_welch_p": 7.061439075547298e-05,
+  "thalach_welch_p": 9.106165923728838e-14,
+  "exang_chi2_p": 5.5648849837002543e-14,
+  "age_target_corr": 0.2231202946904515,
+  "top_cp_type": "asymptomatic",
+  "top_cp_count": 144,
+  "cp_1_count": 23,
+  "cp_2_count": 50,
+  "cp_3_count": 86,
+  "cp_4_count": 144,
+  "n_clusters": 3
+}

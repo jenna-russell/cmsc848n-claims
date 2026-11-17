@@ -1,0 +1,41 @@
+{
+  "task_id": "dsb_human_5",
+  "agent": {
+    "agent": "codex:gpt-6-luna:high",
+    "ok": true,
+    "final_message": "Implemented and reran the analysis from a clean `results.json`. The script completed in 11.18 seconds, regenerated all required artifacts, and all nine report claims rendered with their checks passing.\n\n- [Analysis script](</home/jenna/cmsc848n-claims/runs/dsb_luna/dsb_human_5/analysis/work/analysis.py>)\n- [PDF report](</home/jenna/cmsc848n-claims/runs/dsb_luna/dsb_human_5/analysis/work/reports/model_report.pdf>)\n- [Report claims](</home/jenna/cmsc848n-claims/runs/dsb_luna/dsb_human_5/analysis/work/report.json>) and [results](</home/jenna/cmsc848n-claims/runs/dsb_luna/dsb_human_5/analysis/work/results.json>)\n- [Predictions](</home/jenna/cmsc848n-claims/runs/dsb_luna/dsb_human_5/analysis/work/results/predictions.csv>) · [Evaluation metrics](</home/jenna/cmsc848n-claims/runs/dsb_luna/dsb_human_5/analysis/work/results/evaluation_metrics.csv>) · [Model checkpoint](</home/jenna/cmsc848n-claims/runs/dsb_luna/dsb_human_5/analysis/work/models/random_forest_model.pkl>)\n\nOn the 294-person holdout set, ROC-AUC was **0.788**, accuracy **0.861**, and recall **0.234**. The model uses balanced class weights for imbalance handling; its low recall means many attrition cases were missed at the default threshold, a limitation discussed in the report.",
+    "usage": {
+      "input_tokens": 676733,
+      "cached_input_tokens": 636928,
+      "output_tokens": 12201,
+      "cost_usd": null,
+      "turns": 1,
+      "tool_calls": 9,
+      "seconds": 360.46094488725066
+    },
+    "error": null
+  },
+  "validation": {
+    "ran": true,
+    "reproducible": true,
+    "matches_agent_results": true,
+    "valid_claims": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C7",
+      "C8",
+      "C9"
+    ],
+    "dropped": [
+      {
+        "claim_id": "C6",
+        "reason": "fragile: reverses when 5% of rows are randomly dropped (seed 0)"
+      }
+    ],
+    "error": null
+  },
+  "n_checkable": 6
+}

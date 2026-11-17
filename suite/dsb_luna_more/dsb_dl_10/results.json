@@ -1,0 +1,19 @@
+{
+  "n_applicants": 400,
+  "mean_chance_research": 0.7959817351598173,
+  "mean_chance_no_research": 0.6376795580110498,
+  "research_welch_p": 8.966853051858473e-34,
+  "gre_median": 317.0,
+  "mean_chance_high_gre": 0.8252331606217616,
+  "mean_chance_low_gre": 0.6302898550724637,
+  "gre_welch_p": 9.342154921442982e-57,
+  "toefl_median": 107.0,
+  "mean_chance_high_toefl": 0.8225130890052356,
+  "mean_chance_low_toefl": 0.6346411483253589,
+  "toefl_welch_p": 2.8673997276287846e-51,
+  "top_university_rating": "5",
+  "top_rating_mean_chance": 0.8881666666666667,
+  "holdout_mae": 0.05422218763528138,
+  "holdout_rmse": 0.07903002507202918,
+  "holdout_r2": 0.6562130048406573
+}

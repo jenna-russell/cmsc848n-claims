@@ -1,0 +1,6 @@
+task,claim_id,type,sentence,check,cited_values,faithful (y/n),check_ok (y/n),substantive (y/n),notes
+dsb_csv_excel_9,C1,comparison,"On 2024-01-01, the strong-stock count (1) was lower than the non-strong-stock count (4).",r['strong_stock_count'] < r['non_strong_stock_count'],analysis_date='2024-01-01'; non_strong_stock_count=4; strong_stock_count=1,,,,
+dsb_csv_excel_9,C2,comparison,The mean latest-day closing price (345.98) was below the median latest-day closing price (412.21).,r['mean_close_latest'] < r['median_close_latest'],mean_close_latest=345.97874354408043; median_close_latest=412.2102060975448,,,,
+dsb_csv_excel_9,C3,comparison,"Across latest-day stocks, the mean 5-day moving average (299.25) was below the mean 20-day moving average (310.83).",r['mean_ma5_latest'] < r['mean_ma20_latest'],mean_ma20_latest=310.8258235949913; mean_ma5_latest=299.2474039386444,,,,
+dsb_csv_excel_9,C5,numeric,The analysis covered 5 stocks across 5 industries on 2024-01-01.,,analysis_date='2024-01-01'; industry_count=5; latest_stock_count=5,,,,
+dsb_csv_excel_9,C6,numeric,Strong stocks made up 20% of stocks with latest-day prices.,,strong_stock_share=0.2,,,,

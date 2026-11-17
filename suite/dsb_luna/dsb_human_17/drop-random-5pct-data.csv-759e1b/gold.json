@@ -1,0 +1,81 @@
+{
+  "task_id": "dsb_human_17",
+  "intervention_id": "drop-random-5pct-data.csv-759e1b",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "Transactions containing yogurt included whole milk in 13.0% of cases, below its 15.8% share across all transactions.",
+      "new_text": null,
+      "check_old": true,
+      "check_new": true,
+      "restatement": "Transactions containing whole milk included rolls/buns in 8.6% of cases, below its 10.4% share across all transactions.",
+      "changed_categories": [
+        "whole milk",
+        "rolls/buns"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "Transactions containing whole milk included yogurt in 7.1% of cases, below its 8.6% share across all transactions.",
+      "new_text": null,
+      "check_old": true,
+      "check_new": true,
+      "restatement": "Transactions containing rolls/buns included whole milk in 12.5% of cases, below its 15.2% share across all transactions.",
+      "changed_categories": [
+        "rolls/buns",
+        "whole milk"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "Transactions containing rolls/buns included whole milk in 12.7% of cases, below its 15.8% share across all transactions.",
+      "new_text": null,
+      "check_old": true,
+      "check_new": true,
+      "restatement": "Transactions containing other vegetables included whole milk in 11.9% of cases, below its 15.2% share across all transactions.",
+      "changed_categories": [
+        "other vegetables"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "After removing 759 duplicate transaction-item rows, the analysis covered 14963 transactions and 167 distinct items.",
+      "new_text": "After removing 698 duplicate transaction-item rows, the analysis covered 14948 transactions and 167 distinct items.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The maximum lift among the returned rules was 0.82, below the neutral lift of 1.0, so the strongest listed rule occurred less often than its consequent's overall transaction prevalence would predict.",
+      "new_text": "The maximum lift among the returned rules was 0.82, below the neutral lift of 1.0, so the strongest listed rule occurred less often than its consequent's overall transaction prevalence would predict.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": null,
+      "source": "pending",
+      "old_text": "These rules are useful as descriptive co-purchase patterns, but their below-baseline lifts do not support promoting the listed pairs as complementary bundles.",
+      "new_text": null,
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

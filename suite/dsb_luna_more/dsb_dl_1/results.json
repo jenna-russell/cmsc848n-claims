@@ -1,0 +1,16 @@
+{
+  "n_rows": 500,
+  "n_train": 400,
+  "n_test": 100,
+  "rmse": 1.3912210663195794,
+  "mae": 1.0779171603147375,
+  "mape_percent": 14.542266256583636,
+  "r2": 0.9986718070089902,
+  "baseline_rmse": 38.17656683697656,
+  "baseline_mae": 30.370497877562933,
+  "paired_absolute_error_p": 2.217918649483445e-22,
+  "prediction_target_correlation": 0.9993450723466673,
+  "prediction_correlation_p": 4.390066903356258e-143,
+  "top_permutation_feature": "feature_5",
+  "top_feature_mse_increase": 2015.9573940994062
+}

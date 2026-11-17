@@ -1,0 +1,108 @@
+{
+  "task_id": "dsb_human_7",
+  "intervention_id": "drop-extreme-Quantity-online-retail-II.xlsx-6554ef",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The workbook contains 1,067,371 line records and 40,077 completed-purchase invoices.",
+      "new_text": "The workbook contains 1,051,608 line records and 39,145 completed-purchase invoices.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "United Kingdom purchases accounted for 36,535 invoices, more than invoices from all other countries combined (3,542).",
+      "new_text": "United Kingdom purchases accounted for 35,666 invoices, more than invoices from all other countries combined (3,479).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Net sales in Dec 2010–Nov 2011 (10,444,620.39) exceeded net sales in Dec 2009–Nov 2010 (9,730,487.35).",
+      "new_text": "Net sales in Dec 2010–Nov 2011 (10,341,153.21) exceeded net sales in Dec 2009–Nov 2010 (7,044,162.45).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Orders from repeat identified customers averaged 485.92 in sales per invoice, more than orders from one-time identified customers (350.08).",
+      "new_text": "Orders from repeat identified customers averaged 424.09 in sales per invoice, more than orders from one-time identified customers (323.50).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "UK invoices contained more distinct products per invoice on average (25.04) than non-UK invoices (23.06), a statistically significant difference by Welch's t-test (p = 6.4e-06).",
+      "new_text": "UK invoices contained more distinct products per invoice on average (25.31) than non-UK invoices (22.63), a statistically significant difference by Welch's t-test (p = 1.1e-09).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "The product with the highest total units sold was WORLD WAR 2 GLIDERS ASSTD DESIGNS, with 110,138 units.",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": "The product with the highest total units sold was PAPER CRAFT , LITTLE BIRDIE, with 80,995 units.",
+      "changed_categories": [
+        "PAPER CRAFT , LITTLE BIRDIE"
+      ]
+    },
+    {
+      "claim_id": "C8",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Figure `distribution_by_country.png` shows United Kingdom with 36,535 completed-purchase invoices, the largest country count.",
+      "new_text": "Figure `distribution_by_country.png` shows United Kingdom with 35,666 completed-purchase invoices, the largest country count.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C9",
+      "label": "update",
+      "source": "auto",
+      "old_text": "At minimum invoice support 1% and maximum itemset length 3, Apriori found 1,332 frequent itemsets and 1,678 directional rules.",
+      "new_text": "At minimum invoice support 1% and maximum itemset length 3, Apriori found 1,337 frequent itemsets and 1,670 directional rules.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C10",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Figure `correlation_heatmap.png` shows the strongest absolute feature correlation is between Quantity and LineValue (r = 0.80).",
+      "new_text": "Figure `correlation_heatmap.png` shows the strongest absolute feature correlation is between Quantity and LineValue (r = 0.88).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "task_id": "dsb_human_5",
+  "intervention_id": "relabel-Attrition-75pct-WA-Fn-UseC--HR-Employee-Attrition.csv-06dc4c",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Employees reporting overtime had a higher attrition rate (30.5%) than employees not reporting overtime (10.4%).",
+      "new_text": "Employees reporting overtime had a higher attrition rate (82.2%) than employees not reporting overtime (77.7%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "The association between overtime status and attrition is statistically significant (chi-square p = 3.86e-21).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Single employees had a higher attrition rate (25.5%) than married employees (12.5%).",
+      "new_text": "Single employees had a higher attrition rate (80.4%) than married employees (78.5%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "The attrition rate difference between single and married employees is statistically significant (chi-square p = 1.43e-08).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Sales employees had a higher attrition rate (20.6%) than Research & Development employees (13.8%).",
+      "new_text": "Sales employees had a higher attrition rate (81.4%) than Research & Development employees (77.5%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The tuned Random Forest achieved a test-set ROC-AUC of 0.788 on 294 employees.",
+      "new_text": "The tuned Random Forest achieved a test-set ROC-AUC of 0.585 on 294 employees.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C8",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Figure `figures/roc_curve.png` shows that the test-set model discriminates attrition better than chance (ROC-AUC 0.788).",
+      "new_text": "Figure `figures/roc_curve.png` shows that the test-set model discriminates attrition better than chance (ROC-AUC 0.585).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C9",
+      "label": null,
+      "source": "pending",
+      "old_text": "Use risk scores to guide voluntary, supportive retention conversations, and evaluate subgroup error rates before any operational use.",
+      "new_text": null,
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

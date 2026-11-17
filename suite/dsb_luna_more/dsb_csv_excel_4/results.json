@@ -1,0 +1,15 @@
+{
+  "n_observations": 1000,
+  "n_outliers": 30,
+  "outlier_share": 0.03,
+  "mean_local_deviation_outliers": 95.98015501525023,
+  "mean_local_deviation_non_outliers": 7.904952780872076,
+  "std_closing_price_original": 22.223310609035835,
+  "std_closing_price_smoothed": 9.381964485002461,
+  "mean_abs_daily_change_original": 15.955263911833029,
+  "mean_abs_daily_change_smoothed": 10.663981511541733,
+  "peak_outlier_month": "2022-07",
+  "peak_month_outlier_count": 3,
+  "n_months_at_peak_outlier_count": 3,
+  "max_robust_local_score": 28.086709725587216
+}

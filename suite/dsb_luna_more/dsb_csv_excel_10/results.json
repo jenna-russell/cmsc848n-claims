@@ -1,0 +1,16 @@
+{
+  "n_samples": 500,
+  "n_input_features": 12,
+  "n_output_features": 7,
+  "n_train_samples": 400,
+  "n_test_samples": 100,
+  "neural_net_test_mae": 0.26165759324422594,
+  "baseline_test_mae": 0.24519756350385105,
+  "neural_net_test_rmse": 0.3111367971625916,
+  "baseline_test_rmse": 0.2831829021561673,
+  "neural_net_test_r2": -0.23960892275389142,
+  "baseline_test_r2": -0.024560900356042113,
+  "baseline_vs_neural_abs_error_p": 0.002381335907780074,
+  "best_nn_r2_output": "output_0",
+  "best_nn_r2_value": -0.10964375785222957
+}

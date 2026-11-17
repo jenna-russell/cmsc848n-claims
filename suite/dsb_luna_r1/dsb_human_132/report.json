@@ -1,0 +1,68 @@
+{
+  "title": "Mall Customers: income and spending segments",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Customers in the highest-spending-score cluster are younger on average than customers in the lowest-spending-score cluster ({highest_spend_age_mean:.1f} vs. {lowest_spend_age_mean:.1f} years).",
+      "cites": [
+        "highest_spend_age_mean",
+        "lowest_spend_age_mean"
+      ],
+      "check": "r['highest_spend_age_mean'] < r['lowest_spend_age_mean']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "Low-income, high-spend customers are younger on average than low-income, low-spend customers ({low_income_high_spend_age_mean:.1f} vs. {low_income_low_spend_age_mean:.1f} years).",
+      "cites": [
+        "low_income_high_spend_age_mean",
+        "low_income_low_spend_age_mean"
+      ],
+      "check": "r['low_income_high_spend_age_mean'] < r['low_income_low_spend_age_mean']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "The high-income, low-spend segment's mean spending score ({high_income_low_spend_score_mean:.1f}) is below the sample mean ({overall_score_mean:.1f}).",
+      "cites": [
+        "high_income_low_spend_score_mean",
+        "overall_score_mean"
+      ],
+      "check": "r['high_income_low_spend_score_mean'] < r['overall_score_mean']"
+    },
+    {
+      "id": "C5",
+      "type": "numeric",
+      "template": "The normalized elbow-distance rule selects {n_clusters} clusters; inertia falls from {elbow_previous_inertia:.0f} at k={elbow_previous_k} to {elbow_selected_inertia:.0f} at the selected k.",
+      "cites": [
+        "n_clusters",
+        "elbow_previous_inertia",
+        "elbow_selected_inertia"
+      ],
+      "check": null
+    },
+    {
+      "id": "C6",
+      "type": "figure",
+      "template": "Figure `elbow_method.png` shows a smaller inertia reduction after the selected elbow ({elbow_selected_inertia:.0f} to {elbow_next_inertia:.0f}) than in the preceding step ({elbow_previous_inertia:.0f} to {elbow_selected_inertia:.0f}).",
+      "cites": [
+        "elbow_previous_inertia",
+        "elbow_selected_inertia",
+        "elbow_next_inertia"
+      ],
+      "check": "(r['elbow_selected_inertia'] - r['elbow_next_inertia']) < (r['elbow_previous_inertia'] - r['elbow_selected_inertia'])"
+    },
+    {
+      "id": "C7",
+      "type": "judgment",
+      "template": "Use these profiles to tailor campaign tests, then keep budget changes conditional on measured lift in conversion, margin, or repeat purchase.",
+      "cites": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "check": null
+    }
+  ]
+}

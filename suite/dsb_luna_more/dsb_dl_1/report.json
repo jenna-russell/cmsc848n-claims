@@ -1,0 +1,83 @@
+{
+  "title": "SSA-BP multivariate regression results",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "On the holdout set, SSA-BP RMSE was {rmse:.2f}, below the training-mean baseline RMSE of {baseline_rmse:.2f}.",
+      "cites": [
+        "rmse",
+        "baseline_rmse"
+      ],
+      "check": "r['rmse'] < r['baseline_rmse']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "On the holdout set, SSA-BP MAE was {mae:.2f}, below the training-mean baseline MAE of {baseline_mae:.2f}.",
+      "cites": [
+        "mae",
+        "baseline_mae"
+      ],
+      "check": "r['mae'] < r['baseline_mae']"
+    },
+    {
+      "id": "C3",
+      "type": "significance",
+      "template": "The paired test found lower absolute errors for SSA-BP than for the training-mean baseline (p = {paired_absolute_error_p:.2g}).",
+      "cites": [
+        "paired_absolute_error_p"
+      ],
+      "check": "r['mae'] < r['baseline_mae'] and r['paired_absolute_error_p'] < 0.05"
+    },
+    {
+      "id": "C4",
+      "type": "significance",
+      "template": "Holdout predictions were positively correlated with observed outputs (Pearson r = {prediction_target_correlation:.3f}, p = {prediction_correlation_p:.2g}).",
+      "cites": [
+        "prediction_target_correlation",
+        "prediction_correlation_p"
+      ],
+      "check": "r['prediction_target_correlation'] > 0 and r['prediction_correlation_p'] < 0.05"
+    },
+    {
+      "id": "C5",
+      "type": "ranking",
+      "template": "Shuffling {top_permutation_feature} increased holdout mean squared error the most, by {top_feature_mse_increase:.1f} squared output units.",
+      "cites": [
+        "top_permutation_feature",
+        "top_feature_mse_increase"
+      ],
+      "check": "r['top_permutation_feature'] == 'feature_5' and r['top_feature_mse_increase'] > 0"
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "The holdout coefficient of determination was R² = {r2:.4f}.",
+      "cites": [
+        "r2"
+      ],
+      "check": null
+    },
+    {
+      "id": "C7",
+      "type": "numeric",
+      "template": "The holdout mean absolute percentage error was {mape_percent:.2f}%.",
+      "cites": [
+        "mape_percent"
+      ],
+      "check": null
+    },
+    {
+      "id": "C8",
+      "type": "numeric",
+      "template": "The workbook contains {n_rows} complete numeric rows, with {n_train} used for fitting and {n_test} held out for evaluation.",
+      "cites": [
+        "n_rows",
+        "n_train",
+        "n_test"
+      ],
+      "check": null
+    }
+  ]
+}

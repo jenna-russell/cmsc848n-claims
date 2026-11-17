@@ -1,0 +1,23 @@
+{
+  "n_formations": 5,
+  "n_vehicles": 29,
+  "n_graph_windows": 95,
+  "n_segmented_vehicle_windows": 551,
+  "n_train_graph_windows": 66,
+  "n_test_graph_windows": 29,
+  "test_accuracy": 0.6529411764705882,
+  "test_macro_recall": 0.5234848484848484,
+  "test_macro_f1": 0.4636076795550564,
+  "n_test_label_0": 110,
+  "n_test_label_1": 60,
+  "test_recall_label_0": 0.9636363636363636,
+  "test_recall_label_1": 0.08333333333333333,
+  "mean_feature_1_label_0": 0.4893746651001637,
+  "mean_feature_1_label_1": 0.4964551072325134,
+  "feature_1_label_ttest_p": 0.5078291459301847,
+  "largest_formation": "data_1",
+  "largest_formation_rows": 700,
+  "top_label": "0",
+  "n_top_label_rows": 1458,
+  "n_runner_up_label_rows": 1442
+}

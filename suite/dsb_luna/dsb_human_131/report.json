@@ -1,0 +1,53 @@
+{
+  "title": "Spending patterns among Mall Customers",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "numeric",
+      "template": "The dataset contains {n_customers} customers.",
+      "cites": [
+        "n_customers"
+      ],
+      "check": null
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "Customers aged 30–39 had a higher mean spending score ({mean_spending_age_30_39:.1f}) than customers aged 40–49 ({mean_spending_age_40_49:.1f}).",
+      "cites": [
+        "mean_spending_age_30_39",
+        "mean_spending_age_40_49"
+      ],
+      "check": "r['mean_spending_age_30_39'] > r['mean_spending_age_40_49']"
+    },
+    {
+      "id": "C3",
+      "type": "significance",
+      "template": "The spending score difference between customers aged 30–39 and 40–49 is statistically significant by Welch’s t-test (p = {age_30_39_vs_40_49_welch_p:.3g}).",
+      "cites": [
+        "age_30_39_vs_40_49_welch_p"
+      ],
+      "check": "r['age_30_39_vs_40_49_welch_p'] < 0.05"
+    },
+    {
+      "id": "C4",
+      "type": "ranking",
+      "template": "The {top_spending_age_band} age band has the highest average spending score ({top_age_band_mean_spending:.1f}) among the age bands.",
+      "cites": [
+        "top_spending_age_band",
+        "top_age_band_mean_spending"
+      ],
+      "check": "r['top_spending_age_band'] == '30-39'"
+    },
+    {
+      "id": "C6",
+      "type": "significance",
+      "template": "Annual income and spending score show no statistically significant linear association (Pearson r = {income_spending_pearson_r:.3f}, p = {income_spending_pearson_p:.3f}).",
+      "cites": [
+        "income_spending_pearson_r",
+        "income_spending_pearson_p"
+      ],
+      "check": "r['income_spending_pearson_p'] >= 0.05"
+    }
+  ]
+}

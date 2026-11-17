@@ -1,0 +1,73 @@
+{
+  "task_id": "dsb_csv_excel_4",
+  "intervention_id": "drop-random-20pct-ultimate-data.csv-3607b8",
+  "outcome": "numbers_only",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The series contains 1000 daily closing-price observations.",
+      "new_text": "The series contains 800 daily closing-price observations.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The sliding-window method flagged 30 observations (3.0% of the series).",
+      "new_text": "The sliding-window method flagged 25 observations (3.1% of the series).",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Flagged observations had a mean absolute deviation from their local neighbor median of 95.98, compared with 7.90 for unflagged observations.",
+      "new_text": "Flagged observations had a mean absolute deviation from their local neighbor median of 77.14, compared with 7.82 for unflagged observations.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The original closing-price standard deviation (22.22) was higher than the smoothed series standard deviation (9.38).",
+      "new_text": "The original closing-price standard deviation (19.14) was higher than the smoothed series standard deviation (9.30).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Mean absolute day-to-day price change was 15.96 before replacement and 10.66 after replacement.",
+      "new_text": "Mean absolute day-to-day price change was 15.03 before replacement and 10.69 after replacement.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Figure `outlier_detection_plot.png` shows original and smoothed prices, with detected observations and their replacements marked.",
+      "new_text": "Figure `outlier_detection_plot.png` shows original and smoothed prices, with detected observations and their replacements marked.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

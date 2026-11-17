@@ -1,0 +1,18 @@
+{
+  "n_raw_transactions": 100,
+  "n_clean_transactions": 98,
+  "n_customer_ids_raw": 85,
+  "n_customer_ids_filled": 100,
+  "mean_amount_raw": 250.83521521373055,
+  "mean_amount_clean": 153.87204165446943,
+  "top_category": "Books",
+  "top_category_count": 29,
+  "runner_up_category_count": 27,
+  "n_categories": 4,
+  "amount_p01": 19.47019428156971,
+  "amount_p99": 5050.0000000000255,
+  "amount_min_normalized_source": 19.62583827193862,
+  "amount_max_normalized_source": 5000.0,
+  "normalized_amount_min": 0.0,
+  "normalized_amount_max": 1.0
+}

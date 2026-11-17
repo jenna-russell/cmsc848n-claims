@@ -1,0 +1,84 @@
+{
+  "task_id": "dsb_human_24",
+  "intervention_id": "groupscale-Quantity-StoreID=2-x0.1-data.csv-be754d",
+  "outcome": "null",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "After outlier replacement, mean Revenue at Store 4 was 689.0, higher than 378.4 at Store 1.",
+      "new_text": "After outlier replacement, mean Revenue at Store 4 was 689.0, higher than 378.4 at Store 1.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The Store 4 and Store 1 mean Revenue difference was statistically significant by a two-sided Welch t-test (p = 0.036).",
+      "new_text": "The Store 4 and Store 1 mean Revenue difference was statistically significant by a two-sided Welch t-test (p = 0.036).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "After outlier replacement, mean Revenue at Store 4 (689.0) was higher than at Store 5 (387.0).",
+      "new_text": "After outlier replacement, mean Revenue at Store 4 (689.0) was higher than at Store 5 (387.0).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The Store 4 and Store 5 mean Revenue difference was statistically significant by a two-sided Welch t-test (p = 0.034).",
+      "new_text": "The Store 4 and Store 5 mean Revenue difference was statistically significant by a two-sided Welch t-test (p = 0.034).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Store 4 had the highest mean Revenue among stores after outlier replacement.",
+      "new_text": "Store 4 had the highest mean Revenue among stores after outlier replacement.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The dataset contains 100 transactions.",
+      "new_text": "The dataset contains 100 transactions.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Median imputation filled 5 missing Revenue values.",
+      "new_text": "Median imputation filled 5 missing Revenue values.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

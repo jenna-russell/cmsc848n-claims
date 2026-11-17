@@ -1,0 +1,62 @@
+{
+  "task_id": "dsb_human_131",
+  "intervention_id": "dedup-Gender=Male-data.csv-1600cc",
+  "outcome": "numbers_only",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The dataset contains 200 customers.",
+      "new_text": "The dataset contains 156 customers.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Customers aged 30–39 had a higher mean spending score (61.1) than customers aged 40–49 (34.9).",
+      "new_text": "Customers aged 30–39 had a higher mean spending score (62.4) than customers aged 40–49 (35.4).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The spending score difference between customers aged 30–39 and 40–49 is statistically significant by Welch’s t-test (p = 2.1e-07).",
+      "new_text": "The spending score difference between customers aged 30–39 and 40–49 is statistically significant by Welch’s t-test (p = 1.45e-06).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The 30-39 age band has the highest average spending score (61.1) among the age bands.",
+      "new_text": "The 30-39 age band has the highest average spending score (62.4) among the age bands.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Annual income and spending score show no statistically significant linear association (Pearson r = 0.010, p = 0.889).",
+      "new_text": "Annual income and spending score show no statistically significant linear association (Pearson r = 0.028, p = 0.730).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

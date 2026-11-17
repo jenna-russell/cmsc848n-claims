@@ -1,0 +1,90 @@
+{
+  "title": "Beijing weather in 2018",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "numeric",
+      "template": "The dataset contains {n_days} daily weather records.",
+      "cites": [
+        "n_days"
+      ],
+      "check": null
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "The average maximum temperature was higher in summer ({summer_mean_high_c:.1f} ℃) than in winter ({winter_mean_high_c:.1f} ℃).",
+      "cites": [
+        "summer_mean_high_c",
+        "winter_mean_high_c"
+      ],
+      "check": "r['summer_mean_high_c'] > r['winter_mean_high_c']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Days with non-excellent air quality had a higher mean AQI ({nonexcellent_mean_aqi:.1f}) than days with excellent air quality ({excellent_mean_aqi:.1f}).",
+      "cites": [
+        "nonexcellent_mean_aqi",
+        "excellent_mean_aqi"
+      ],
+      "check": "r['nonexcellent_mean_aqi'] > r['excellent_mean_aqi']"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "Days whose weather description contained 晴 had a lower average maximum temperature ({sunny_mean_high_c:.1f} ℃) than other weather days ({other_weather_mean_high_c:.1f} ℃).",
+      "cites": [
+        "sunny_mean_high_c",
+        "other_weather_mean_high_c"
+      ],
+      "check": "r['sunny_mean_high_c'] < r['other_weather_mean_high_c']"
+    },
+    {
+      "id": "C5",
+      "type": "ranking",
+      "template": "The most common wind direction was {top_fengxiang}, recorded on {top_fengxiang_days} days.",
+      "cites": [
+        "top_fengxiang",
+        "top_fengxiang_days"
+      ],
+      "check": "r['top_fengxiang'] == '南风'"
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "The requested perfect-weather conditions occurred on {perfect_weather_days} days.",
+      "cites": [
+        "perfect_weather_days"
+      ],
+      "check": null
+    },
+    {
+      "id": "C7",
+      "type": "numeric",
+      "template": "The Pearson correlation between AQI and maximum temperature was {aqi_corr_max_temp:.3f}.",
+      "cites": [
+        "aqi_corr_max_temp"
+      ],
+      "check": null
+    },
+    {
+      "id": "C8",
+      "type": "numeric",
+      "template": "The Pearson correlation between AQI and temperature difference (wencha) was {aqi_corr_wencha:.3f}.",
+      "cites": [
+        "aqi_corr_wencha"
+      ],
+      "check": null
+    },
+    {
+      "id": "C9",
+      "type": "numeric",
+      "template": "The year contained {n_fengxiang_types} distinct wind direction types.",
+      "cites": [
+        "n_fengxiang_types"
+      ],
+      "check": null
+    }
+  ]
+}

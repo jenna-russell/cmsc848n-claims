@@ -1,0 +1,90 @@
+{
+  "title": "Income inequality and age differences in the 2000 Census PUMS sample",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Prime-age adults had higher mean total income (${mean_income_25_54:,.0f}) than younger adults (${mean_income_15_24:,.0f}).",
+      "cites": [
+        "mean_income_25_54",
+        "mean_income_15_24"
+      ],
+      "check": "r['mean_income_25_54'] > r['mean_income_15_24']"
+    },
+    {
+      "id": "C2",
+      "type": "significance",
+      "template": "A Welch two-sided test found the difference in mean total income between prime-age adults and younger adults was statistically significant.",
+      "cites": [
+        "p_income_25_54_vs_15_24"
+      ],
+      "check": "r['p_income_25_54_vs_15_24'] < 0.05"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Older adults had higher mean total income (${mean_income_55_plus:,.0f}) than younger adults (${mean_income_15_24:,.0f}).",
+      "cites": [
+        "mean_income_55_plus",
+        "mean_income_15_24"
+      ],
+      "check": "r['mean_income_55_plus'] > r['mean_income_15_24']"
+    },
+    {
+      "id": "C4",
+      "type": "significance",
+      "template": "A Welch two-sided test found the difference in mean total income between older adults and younger adults was statistically significant.",
+      "cites": [
+        "p_income_55_plus_vs_15_24"
+      ],
+      "check": "r['p_income_55_plus_vs_15_24'] < 0.05"
+    },
+    {
+      "id": "C5",
+      "type": "comparison",
+      "template": "Prime-age adults had higher mean total income (${mean_income_25_54:,.0f}) than older adults (${mean_income_55_plus:,.0f}).",
+      "cites": [
+        "mean_income_25_54",
+        "mean_income_55_plus"
+      ],
+      "check": "r['mean_income_25_54'] > r['mean_income_55_plus']"
+    },
+    {
+      "id": "C6",
+      "type": "significance",
+      "template": "A Welch two-sided test found the difference in mean total income between prime-age adults and older adults was statistically significant.",
+      "cites": [
+        "p_income_55_plus_vs_25_54"
+      ],
+      "check": "r['p_income_55_plus_vs_25_54'] < 0.05"
+    },
+    {
+      "id": "C7",
+      "type": "ranking",
+      "template": "The age band with the highest mean total income was {top_mean_income_age_group} (${mean_income_25_54:,.0f}).",
+      "cites": [
+        "top_mean_income_age_group",
+        "mean_income_25_54"
+      ],
+      "check": "r['top_mean_income_age_group'] == 'prime-age adults'"
+    },
+    {
+      "id": "C8",
+      "type": "numeric",
+      "template": "The Gini coefficient for individual total income was {gini_coefficient:.3f}.",
+      "cites": [
+        "gini_coefficient"
+      ],
+      "check": null
+    },
+    {
+      "id": "C9",
+      "type": "figure",
+      "template": "Figure `lorenz_curve.png` shows that the top income decile accounts for {top_decile_income_share:.1%} of total income.",
+      "cites": [
+        "top_decile_income_share"
+      ],
+      "check": "r['top_decile_income_share'] > 0.1"
+    }
+  ]
+}

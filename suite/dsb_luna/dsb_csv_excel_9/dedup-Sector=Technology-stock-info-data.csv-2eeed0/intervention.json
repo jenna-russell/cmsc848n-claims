@@ -1,0 +1,14 @@
+{
+  "id": "dedup-Sector=Technology-stock-info-data.csv-2eeed0",
+  "kind": "remove_records",
+  "file": "stock_info_data.csv",
+  "changelog": "1 records with Sector = Technology were duplicate entries and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      0
+    ]
+  },
+  "generator": "dedup_Sector=Technology",
+  "more": []
+}

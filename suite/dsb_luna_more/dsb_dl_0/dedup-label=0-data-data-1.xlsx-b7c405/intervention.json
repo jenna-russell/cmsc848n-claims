@@ -1,0 +1,39 @@
+{
+  "id": "dedup-label=0-data-data-1.xlsx-b7c405",
+  "kind": "remove_records",
+  "file": "data/data_1.xlsx",
+  "changelog": "26 records with label = 0 were duplicate entries and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      8,
+      10,
+      17,
+      19,
+      20,
+      21,
+      22,
+      23,
+      26,
+      38,
+      39,
+      42,
+      43,
+      47,
+      49,
+      52,
+      60,
+      61,
+      62,
+      66,
+      71,
+      74,
+      82,
+      85,
+      87,
+      99
+    ]
+  },
+  "generator": "dedup_label=0",
+  "more": []
+}

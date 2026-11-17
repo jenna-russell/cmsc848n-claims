@@ -1,0 +1,89 @@
+{
+  "title": "Medical record preprocessing and diagnosis group summaries",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "After median imputation, the mean age for patients labeled Diseased ({mean_age_diseased:.1f} years) was lower than for patients labeled Healthy ({mean_age_healthy:.1f} years).",
+      "cites": [
+        "mean_age_diseased",
+        "mean_age_healthy"
+      ],
+      "check": "r['mean_age_diseased'] < r['mean_age_healthy']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "After median imputation and percentile clipping, mean blood pressure was higher for patients labeled Diseased ({mean_bp_diseased:.1f}) than for patients labeled At Risk ({mean_bp_at_risk:.1f}).",
+      "cites": [
+        "mean_bp_diseased",
+        "mean_bp_at_risk"
+      ],
+      "check": "r['mean_bp_diseased'] > r['mean_bp_at_risk']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "After median imputation and percentile clipping, mean cholesterol was higher for patients labeled Diseased ({mean_chol_diseased:.1f}) than for patients labeled Healthy ({mean_chol_healthy:.1f}).",
+      "cites": [
+        "mean_chol_diseased",
+        "mean_chol_healthy"
+      ],
+      "check": "r['mean_chol_diseased'] > r['mean_chol_healthy']"
+    },
+    {
+      "id": "C4",
+      "type": "significance",
+      "template": "The age difference between patients labeled Diseased and Healthy was not statistically significant by a two-sided Welch t-test (p = {age_diseased_healthy_p:.3f}).",
+      "cites": [
+        "age_diseased_healthy_p"
+      ],
+      "check": "r['age_diseased_healthy_p'] >= 0.05"
+    },
+    {
+      "id": "C5",
+      "type": "significance",
+      "template": "The blood pressure difference between patients labeled Diseased and At Risk was not statistically significant by a two-sided Welch t-test (p = {bp_diseased_at_risk_p:.3f}).",
+      "cites": [
+        "bp_diseased_at_risk_p"
+      ],
+      "check": "r['bp_diseased_at_risk_p'] >= 0.05"
+    },
+    {
+      "id": "C6",
+      "type": "significance",
+      "template": "The cholesterol difference between patients labeled Diseased and Healthy was not statistically significant by a two-sided Welch t-test (p = {chol_diseased_healthy_p:.3f}).",
+      "cites": [
+        "chol_diseased_healthy_p"
+      ],
+      "check": "r['chol_diseased_healthy_p'] >= 0.05"
+    },
+    {
+      "id": "C7",
+      "type": "ranking",
+      "template": "Patients labeled {top_cholesterol_mean_diagnosis} had the highest mean cholesterol among the diagnosis groups after percentile clipping.",
+      "cites": [
+        "top_cholesterol_mean_diagnosis"
+      ],
+      "check": "r['top_cholesterol_mean_diagnosis'] == 'Diseased'"
+    },
+    {
+      "id": "C8",
+      "type": "numeric",
+      "template": "The dataset contains {n_records} medical records.",
+      "cites": [
+        "n_records"
+      ],
+      "check": null
+    },
+    {
+      "id": "C9",
+      "type": "numeric",
+      "template": "The dataset contains {n_diagnoses} distinct nonmissing diagnosis labels.",
+      "cites": [
+        "n_diagnoses"
+      ],
+      "check": null
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "task_id": "dsb_human_142",
+  "intervention_id": "groupscale-AGE-default-payment-next-month=0-x0.1-default-of-credit-card-clients.xls-4d8eae",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The analysis covers 30000 clients, with an overall next-month default rate of 22.1%.",
+      "new_text": "The analysis covers 30000 clients, with an overall next-month default rate of 22.1%.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Clients at least one month late on the current repayment had a higher next-month default rate (50.3%) than clients current or ahead (13.8%).",
+      "new_text": "Clients at least one month late on the current repayment had a higher next-month default rate (50.3%) than clients current or ahead (13.8%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "A chi-square test found a statistically significant association between current repayment lateness and default status.",
+      "new_text": "A chi-square test found a statistically significant association between current repayment lateness and default status.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Male clients had a higher next-month default rate (24.2%) than female clients (20.8%).",
+      "new_text": "Male clients had a higher next-month default rate (24.2%) than female clients (20.8%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "A chi-square test found a statistically significant difference in default rates by recorded sex.",
+      "new_text": "A chi-square test found a statistically significant difference in default rates by recorded sex.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Clients with credit limits of at most 50,000 had a higher default rate (31.8%) than clients with limits above 300,000 (13.3%).",
+      "new_text": "Clients with credit limits of at most 50,000 had a higher default rate (31.8%) than clients with limits above 300,000 (13.3%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "Among the inspected categorical and binned features, PAY_0 had the strongest association with default (Cramer's V = 0.423).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": "Among the inspected categorical and binned features, AGE had the strongest association with default (Cramer's V = 0.899).",
+      "changed_categories": [
+        "AGE"
+      ]
+    },
+    {
+      "claim_id": "C9",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Figure `elbow_method.png` shows inertia declining from k=2 to k=8 and marks k=4 as the selected elbow.",
+      "new_text": "Figure `elbow_method.png` shows inertia declining from k=2 to k=8 and marks k=4 as the selected elbow.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "dedup-Diagnosis=Healthy-data.csv-064c9d",
+  "kind": "remove_records",
+  "file": "data.csv",
+  "changelog": "17 records with Diagnosis = Healthy were duplicate entries and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      14,
+      27,
+      29,
+      30,
+      31,
+      32,
+      45,
+      53,
+      55,
+      60,
+      61,
+      68,
+      69,
+      71,
+      78,
+      82,
+      84
+    ]
+  },
+  "generator": "dedup_Diagnosis=Healthy",
+  "more": []
+}

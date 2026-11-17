@@ -1,0 +1,110 @@
+{
+  "task_id": "dsb_human_8",
+  "intervention_id": "unit-Happiness.Score-30pct-2017.csv-91680d",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The analysis contains 782 country-year observations from 170 countries across 5 years.",
+      "new_text": "The analysis contains 782 country-year observations from 170 countries across 5 years.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Countries in the high GDP per capita tercile had a higher mean happiness score (6.43) than those in the low tercile (4.36).",
+      "new_text": "Countries in the high GDP per capita tercile had a higher mean happiness score (6.22) than those in the low tercile (4.21).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The high GDP tercile mean score was significantly higher than the low tercile mean (Welch test, p = 9.74e-126).",
+      "new_text": "The high GDP tercile mean score was significantly higher than the low tercile mean (Welch test, p = 2.09e-81).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The high social support tercile had a higher mean happiness score (6.19) than the low tercile (4.55).",
+      "new_text": "The high social support tercile had a higher mean happiness score (5.96) than the low tercile (4.46).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The high life expectancy tercile had a higher mean happiness score (6.37) than the low tercile (4.33).",
+      "new_text": "The high life expectancy tercile had a higher mean happiness score (6.20) than the low tercile (4.17).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "Australia and New Zealand had the highest regional mean happiness score (7.29).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": "North America had the highest regional mean happiness score (7.17).",
+      "changed_categories": [
+        "North America"
+      ]
+    },
+    {
+      "claim_id": "C7",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "Figure `scatter_plot.png` shows a positive association between gdp_per_capita and happiness score.",
+      "new_text": null,
+      "check_old": true,
+      "check_new": true,
+      "restatement": "Figure `scatter_plot.png` shows a positive association between life_expectancy and happiness score.",
+      "changed_categories": [
+        "life_expectancy"
+      ]
+    },
+    {
+      "claim_id": "C8",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The gdp_per_capita=high association rule has lift 2.20 and confidence 73.6% for the high happiness tercile.",
+      "new_text": "The gdp_per_capita=high association rule has lift 2.14 and confidence 71.3% for the high happiness tercile.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C9",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Among 149 countries present in both endpoint years, mean happiness was 5.43 in 2019 and 5.38 in 2015.",
+      "new_text": "Among 149 countries present in both endpoint years, mean happiness was 5.43 in 2019 and 5.38 in 2015.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

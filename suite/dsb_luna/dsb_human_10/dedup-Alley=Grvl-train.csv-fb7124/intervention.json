@@ -1,0 +1,38 @@
+{
+  "id": "dedup-Alley=Grvl-train.csv-fb7124",
+  "kind": "remove_records",
+  "file": "train.csv",
+  "changelog": "25 records with Alley = Grvl were duplicate entries and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      21,
+      79,
+      106,
+      217,
+      246,
+      307,
+      439,
+      456,
+      458,
+      505,
+      520,
+      579,
+      716,
+      750,
+      784,
+      814,
+      896,
+      991,
+      1062,
+      1177,
+      1248,
+      1377,
+      1387,
+      1404,
+      1427
+    ]
+  },
+  "generator": "dedup_Alley=Grvl",
+  "more": []
+}

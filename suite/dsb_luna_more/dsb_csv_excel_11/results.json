@@ -1,0 +1,23 @@
+{
+  "n_samples": 500,
+  "n_input_features": 12,
+  "n_output_dimensions": 500,
+  "n_test_samples": 100,
+  "selected_sample_index": 90,
+  "svr_test_mean_r2": -0.7324124658511998,
+  "svr_test_median_r2": -0.7133543642985578,
+  "svr_test_mean_mae": 0.308646631162771,
+  "dummy_test_mean_mae": 0.2499409341507991,
+  "svr_test_mean_rmse": 0.37669452170193723,
+  "dummy_test_mean_rmse": 0.28858874838184034,
+  "ridge_test_mean_mae": 0.25303281964920954,
+  "ridge_test_mean_rmse": 0.2934731183137991,
+  "lowest_mae_model": "mean baseline",
+  "svr_vs_dummy_mae_p": 1.0,
+  "svr_vs_dummy_rmse_p": 1.0,
+  "svr_vs_ridge_mae_p": 1.0,
+  "svr_positive_r2_outputs": 0,
+  "ridge_positive_r2_outputs": 64,
+  "svr_lower_mae_outputs_than_dummy": 0,
+  "svr_lower_rmse_outputs_than_dummy": 0
+}

@@ -1,0 +1,84 @@
+{
+  "task_id": "dsb_csv_excel_8",
+  "intervention_id": "drop-random-20pct-positive.csv-6b0531",
+  "outcome": "numbers_only",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Positive samples had a higher mean per-sample feature value (1.045) than negative samples (-1.006).",
+      "new_text": "Positive samples had a higher mean per-sample feature value (1.054) than negative samples (-1.006).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Positive samples had a higher mean value for feature_0 (1.041) than negative samples (-0.998).",
+      "new_text": "Positive samples had a higher mean value for feature_0 (1.029) than negative samples (-0.998).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Positive-class test recall (1.000) equaled negative-class test recall (1.000).",
+      "new_text": "Positive-class test recall (1.000) equaled negative-class test recall (1.000).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The dataset contains 200 positive samples and 200 negative samples, with 10 features per sample.",
+      "new_text": "The dataset contains 160 positive samples and 200 negative samples, with 10 features per sample.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "On 100 held-out samples, the network achieved accuracy 1.000 and ROC AUC 1.000.",
+      "new_text": "On 90 held-out samples, the network achieved accuracy 1.000 and ROC AUC 1.000.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Figure `confusion_matrix.png` shows 50 negative and 50 positive test samples correctly classified, with no errors.",
+      "new_text": "Figure `confusion_matrix.png` shows 50 negative and 40 positive test samples correctly classified, with no errors.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C8",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Figure `roc_curve.png` shows a test ROC AUC of 1.000, above the chance level of 0.5.",
+      "new_text": "Figure `roc_curve.png` shows a test ROC AUC of 1.000, above the chance level of 0.5.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

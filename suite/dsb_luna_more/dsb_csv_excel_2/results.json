@@ -1,0 +1,22 @@
+{
+  "n_train_raw": 1000,
+  "n_train_filtered": 1000,
+  "n_test": 500,
+  "n_time_points": 200,
+  "class_0_train_n": 500,
+  "class_1_train_n": 500,
+  "class_0_mean_signal_sd": 0.7123266614158317,
+  "class_1_mean_signal_sd": 0.24285042187660014,
+  "signal_sd_ttest_p": 0.0,
+  "class_0_mean_spectral_entropy": 0.6653574935899678,
+  "class_1_mean_spectral_entropy": 0.6644724795063094,
+  "spectral_entropy_ttest_p": 0.24564243780429046,
+  "class_0_mean_frequency_concentration": 0.6094405587307631,
+  "class_1_mean_frequency_concentration": 0.2994691812532074,
+  "frequency_concentration_ttest_p": 0.0,
+  "test_accuracy": 1.0,
+  "class_0_test_recall": 1.0,
+  "class_1_test_recall": 1.0,
+  "top_recall_class": "class 0",
+  "top_signal_sd_class": "class 0"
+}

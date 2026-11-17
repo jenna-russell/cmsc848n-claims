@@ -1,0 +1,53 @@
+{
+  "title": "Filtered column G values in sheet1",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Rows in the D range had a lower mean column G value ({mean_g_d_range:.1f}) than rows with F equal to 18 ({mean_g_f18:.1f}).",
+      "cites": [
+        "mean_g_d_range",
+        "mean_g_f18"
+      ],
+      "check": "r['mean_g_d_range'] < r['mean_g_f18']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "More rows met the D range condition ({n_d_range_rows}) than the F equals 18 condition ({n_f18_rows}).",
+      "cites": [
+        "n_d_range_rows",
+        "n_f18_rows"
+      ],
+      "check": "r['n_d_range_rows'] > r['n_f18_rows']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Among rows meeting both the D and F conditions, the highest column G value ({max_g_d_and_f:.0f}) was below the second row's column G value ({g_second_row:.0f}).",
+      "cites": [
+        "max_g_d_and_f",
+        "g_second_row"
+      ],
+      "check": "r['max_g_d_and_f'] < r['g_second_row']"
+    },
+    {
+      "id": "C5",
+      "type": "numeric",
+      "template": "The complete filter matched {n_filtered_rows} rows.",
+      "cites": [
+        "n_filtered_rows"
+      ],
+      "check": null
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "The script copied {n_values_copied} column G values into target.xlsx.",
+      "cites": [
+        "n_values_copied"
+      ],
+      "check": null
+    }
+  ]
+}

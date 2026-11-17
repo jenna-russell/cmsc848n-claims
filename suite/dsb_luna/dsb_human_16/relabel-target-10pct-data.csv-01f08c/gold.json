@@ -1,0 +1,73 @@
+{
+  "task_id": "dsb_human_16",
+  "intervention_id": "relabel-target-10pct-data.csv-01f08c",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The dataset contains 610 points with 2 features per point.",
+      "new_text": "The dataset contains 610 points with 2 features per point.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Target-0 points have a lower mean first feature (-8.94) than target-1 points (-4.52).",
+      "new_text": "Target-0 points have a lower mean first feature (-8.94) than target-1 points (-5.38).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "Target-1 points have a lower mean first feature (-4.52) than target-2 points (2.33).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Target-0 points have a lower mean second feature (-5.48) than target-1 points (0.06).",
+      "new_text": "Target-0 points have a lower mean second feature (-5.47) than target-1 points (-1.13).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Cluster 0 contains the most points (500) among the three clusters.",
+      "new_text": "Cluster 0 contains the most points (500) among the three clusters.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Figure `clustering_result.png` shows 3 clusters using the first two dataset features.",
+      "new_text": "Figure `clustering_result.png` shows 3 clusters using the first two dataset features.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

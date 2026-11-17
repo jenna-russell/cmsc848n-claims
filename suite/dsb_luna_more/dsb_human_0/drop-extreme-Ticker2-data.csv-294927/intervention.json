@@ -1,0 +1,14 @@
+{
+  "id": "drop-extreme-Ticker2-data.csv-294927",
+  "kind": "remove_records",
+  "file": "data.csv",
+  "changelog": "1 records with implausibly high Ticker2 were data-entry errors and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      2
+    ]
+  },
+  "generator": "drop_extreme_Ticker2",
+  "more": []
+}

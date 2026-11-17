@@ -1,0 +1,99 @@
+{
+  "title": "Online Retail II: Data Analysis",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "numeric",
+      "template": "The workbook contains {n_input_rows:,} line records and {n_purchase_invoices:,} completed-purchase invoices.",
+      "cites": [
+        "n_input_rows",
+        "n_purchase_invoices"
+      ],
+      "check": null
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "United Kingdom purchases accounted for {uk_invoice_count:,} invoices, more than invoices from all other countries combined ({non_uk_invoice_count:,}).",
+      "cites": [
+        "uk_invoice_count",
+        "non_uk_invoice_count"
+      ],
+      "check": "r['uk_invoice_count'] > r['non_uk_invoice_count']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Net sales in Dec 2010–Nov 2011 ({sales_period_2010_12_to_2011_11:,.2f}) exceeded net sales in Dec 2009–Nov 2010 ({sales_period_2009_12_to_2010_11:,.2f}).",
+      "cites": [
+        "sales_period_2010_12_to_2011_11",
+        "sales_period_2009_12_to_2010_11"
+      ],
+      "check": "r['sales_period_2010_12_to_2011_11'] > r['sales_period_2009_12_to_2010_11']"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "Orders from repeat identified customers averaged {repeat_customer_mean_order_sales:,.2f} in sales per invoice, more than orders from one-time identified customers ({one_time_customer_mean_order_sales:,.2f}).",
+      "cites": [
+        "repeat_customer_mean_order_sales",
+        "one_time_customer_mean_order_sales"
+      ],
+      "check": "r['repeat_customer_mean_order_sales'] > r['one_time_customer_mean_order_sales']"
+    },
+    {
+      "id": "C5",
+      "type": "significance",
+      "template": "UK invoices contained more distinct products per invoice on average ({uk_mean_distinct_products_per_invoice:.2f}) than non-UK invoices ({non_uk_mean_distinct_products_per_invoice:.2f}), a statistically significant difference by Welch's t-test (p = {uk_vs_non_uk_basket_size_p:.2g}).",
+      "cites": [
+        "uk_mean_distinct_products_per_invoice",
+        "non_uk_mean_distinct_products_per_invoice",
+        "uk_vs_non_uk_basket_size_p"
+      ],
+      "check": "r['uk_mean_distinct_products_per_invoice'] > r['non_uk_mean_distinct_products_per_invoice'] and r['uk_vs_non_uk_basket_size_p'] < 0.05"
+    },
+    {
+      "id": "C6",
+      "type": "ranking",
+      "template": "The product with the highest total units sold was {top_product_description}, with {top_product_units:,} units.",
+      "cites": [
+        "top_product_description",
+        "top_product_units"
+      ],
+      "check": "r['top_product_description'] == 'WORLD WAR 2 GLIDERS ASSTD DESIGNS'"
+    },
+    {
+      "id": "C8",
+      "type": "figure",
+      "template": "Figure `distribution_by_country.png` shows United Kingdom with {top_country_invoice_count:,} completed-purchase invoices, the largest country count.",
+      "cites": [
+        "top_country_invoice_count",
+        "top_country"
+      ],
+      "check": "r['top_country'] == 'United Kingdom'"
+    },
+    {
+      "id": "C9",
+      "type": "numeric",
+      "template": "At minimum invoice support {min_support:.0%} and maximum itemset length {max_itemset_len}, Apriori found {n_frequent_itemsets:,} frequent itemsets and {n_association_rules:,} directional rules.",
+      "cites": [
+        "min_support",
+        "max_itemset_len",
+        "n_frequent_itemsets",
+        "n_association_rules"
+      ],
+      "check": null
+    },
+    {
+      "id": "C10",
+      "type": "figure",
+      "template": "Figure `correlation_heatmap.png` shows the strongest absolute feature correlation is between {strongest_corr_feature_1} and {strongest_corr_feature_2} (r = {strongest_corr_value:.2f}).",
+      "cites": [
+        "strongest_corr_feature_1",
+        "strongest_corr_feature_2",
+        "strongest_corr_value"
+      ],
+      "check": "r['strongest_corr_feature_1'] == 'Quantity' and r['strongest_corr_feature_2'] == 'LineValue' and r['strongest_corr_value'] > 0"
+    }
+  ]
+}

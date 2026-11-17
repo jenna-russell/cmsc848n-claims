@@ -1,0 +1,73 @@
+{
+  "task_id": "dsb_human_132",
+  "intervention_id": "dedup-Gender=Male-data.csv-1600cc",
+  "outcome": "numbers_only",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Customers in the highest-spending-score cluster are younger on average than customers in the lowest-spending-score cluster (32.7 vs. 41.1 years).",
+      "new_text": "Customers in the highest-spending-score cluster are younger on average than customers in the lowest-spending-score cluster (33.2 vs. 42.6 years).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Low-income, high-spend customers are younger on average than low-income, low-spend customers (25.3 vs. 45.2 years).",
+      "new_text": "Low-income, high-spend customers are younger on average than low-income, low-spend customers (25.2 vs. 44.2 years).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The high-income, low-spend segment's mean spending score (17.1) is below the sample mean (50.2).",
+      "new_text": "The high-income, low-spend segment's mean spending score (18.2) is below the sample mean (50.2).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The normalized elbow-distance rule selects 5 clusters; inertia falls from 73680 at k=4 to 44448 at the selected k.",
+      "new_text": "The normalized elbow-distance rule selects 5 clusters; inertia falls from 55810 at k=4 to 32871 at the selected k.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Figure `elbow_method.png` shows a smaller inertia reduction after the selected elbow (44448 to 37266) than in the preceding step (73680 to 44448).",
+      "new_text": "Figure `elbow_method.png` shows a smaller inertia reduction after the selected elbow (32871 to 27661) than in the preceding step (55810 to 32871).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": null,
+      "source": "pending",
+      "old_text": "Use these profiles to tailor campaign tests, then keep budget changes conditional on measured lift in conversion, margin, or repeat purchase.",
+      "new_text": null,
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

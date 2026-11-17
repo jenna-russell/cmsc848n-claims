@@ -1,0 +1,38 @@
+{
+  "id": "drop-random-5pct-data.xlsx-a16cbf",
+  "kind": "remove_records",
+  "file": "data.xlsx",
+  "changelog": "25 records in data.xlsx were found to be test entries and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      1,
+      7,
+      19,
+      36,
+      84,
+      129,
+      137,
+      147,
+      197,
+      244,
+      245,
+      268,
+      276,
+      296,
+      303,
+      311,
+      315,
+      334,
+      358,
+      394,
+      404,
+      405,
+      444,
+      462,
+      475
+    ]
+  },
+  "generator": "drop_random_5pct",
+  "more": []
+}

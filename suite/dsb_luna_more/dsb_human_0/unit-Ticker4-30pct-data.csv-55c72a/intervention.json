@@ -1,0 +1,34 @@
+{
+  "id": "unit-Ticker4-30pct-data.csv-55c72a",
+  "kind": "correct_value",
+  "file": "data.csv",
+  "changelog": "9 values of Ticker4 had been recorded at double their true value and have been halved.",
+  "patch": {
+    "op": "set_values",
+    "column": "Ticker4",
+    "rows": [
+      7,
+      8,
+      9,
+      10,
+      12,
+      14,
+      16,
+      20,
+      26
+    ],
+    "values": [
+      "59.21",
+      "70.465",
+      "52.335",
+      "69.74",
+      "42.84",
+      "65.775",
+      "28.18",
+      "50.43",
+      "41.88"
+    ]
+  },
+  "generator": "unit_Ticker4_30pct",
+  "more": []
+}

@@ -1,0 +1,62 @@
+{
+  "task_id": "dsb_csv_excel_9",
+  "intervention_id": "relabel-Ticker-75pct-stock-trading-data-close.csv-f49bd5",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "On 2024-01-01, the strong-stock count (1) was lower than the non-strong-stock count (4).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The mean latest-day closing price (345.98) was below the median latest-day closing price (412.21).",
+      "new_text": "The mean latest-day closing price (345.98) was below the median latest-day closing price (412.21).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "Across latest-day stocks, the mean 5-day moving average (299.25) was below the mean 20-day moving average (310.83).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The analysis covered 5 stocks across 5 industries on 2024-01-01.",
+      "new_text": "The analysis covered 4 stocks across 5 industries on 2024-01-01.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Strong stocks made up 20% of stocks with latest-day prices.",
+      "new_text": "Strong stocks made up 50% of stocks with latest-day prices.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "cluster_0_n": 500,
+  "cluster_1_n": 100,
+  "cluster_2_n": 10,
+  "largest_cluster_label": 0,
+  "largest_cluster_size": 500,
+  "n_clusters": 3,
+  "n_features": 2,
+  "n_points": 610,
+  "target_0_mean_feature_1": -8.94137565653345,
+  "target_0_mean_feature_2": -5.481371322614891,
+  "target_1_mean_feature_1": -4.524023204953877,
+  "target_1_mean_feature_2": 0.06235042593214653,
+  "target_2_mean_feature_1": 2.3329947016670083,
+  "target_2_mean_feature_2": 0.37681003933082713
+}

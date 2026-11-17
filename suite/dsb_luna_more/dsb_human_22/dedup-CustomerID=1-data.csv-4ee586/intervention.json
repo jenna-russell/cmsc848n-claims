@@ -1,0 +1,14 @@
+{
+  "id": "dedup-CustomerID=1-data.csv-4ee586",
+  "kind": "remove_records",
+  "file": "data.csv",
+  "changelog": "1 records with CustomerID = 1 were duplicate entries and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      0
+    ]
+  },
+  "generator": "dedup_CustomerID=1",
+  "more": []
+}

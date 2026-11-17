@@ -1,0 +1,84 @@
+{
+  "task_id": "dsb_human_9",
+  "intervention_id": "dedup-ca=1-heart+disease-processed.cleveland.data-5e61d3",
+  "outcome": "numbers_only",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The cleaned Cleveland dataset contains 303 patients.",
+      "new_text": "The cleaned Cleveland dataset contains 271 patients.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Patients with heart disease were older on average (56.6 years) than patients without heart disease (52.6 years).",
+      "new_text": "Patients with heart disease were older on average (56.3 years) than patients without heart disease (52.3 years).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The age difference between patients with and without heart disease is statistically significant by Welch's t-test (p = 7.061e-05).",
+      "new_text": "The age difference between patients with and without heart disease is statistically significant by Welch's t-test (p = 0.0002171).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Patients with heart disease had a lower mean maximum heart rate (139.3 bpm) than patients without heart disease (158.4 bpm).",
+      "new_text": "Patients with heart disease had a lower mean maximum heart rate (140.1 bpm) than patients without heart disease (158.6 bpm).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Exercise-induced angina was more prevalent among patients with heart disease (54.7%) than among patients without heart disease (14.0%).",
+      "new_text": "Exercise-induced angina was more prevalent among patients with heart disease (52.5%) than among patients without heart disease (14.4%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The most frequent chest pain category was asymptomatic (144 patients).",
+      "new_text": "The most frequent chest pain category was asymptomatic (128 patients).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Figure `visualizations.pdf` includes a correlation heatmap showing a positive association between age and heart disease presence (correlation = 0.22).",
+      "new_text": "Figure `visualizations.pdf` includes a correlation heatmap showing a positive association between age and heart disease presence (correlation = 0.22).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

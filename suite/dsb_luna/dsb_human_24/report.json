@@ -1,0 +1,70 @@
+{
+  "title": "Sales data cleaning and store revenue patterns",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "After outlier replacement, mean Revenue at Store 4 was {revenue_store4_mean:.1f}, higher than {revenue_store1_mean:.1f} at Store 1.",
+      "cites": [
+        "revenue_store4_mean",
+        "revenue_store1_mean"
+      ],
+      "check": "r['revenue_store4_mean'] > r['revenue_store1_mean']"
+    },
+    {
+      "id": "C2",
+      "type": "significance",
+      "template": "The Store 4 and Store 1 mean Revenue difference was statistically significant by a two-sided Welch t-test (p = {p_revenue_store4_vs_store1:.3f}).",
+      "cites": [
+        "p_revenue_store4_vs_store1"
+      ],
+      "check": "r['p_revenue_store4_vs_store1'] < 0.05"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "After outlier replacement, mean Revenue at Store 4 ({revenue_store4_mean:.1f}) was higher than at Store 5 ({revenue_store5_mean:.1f}).",
+      "cites": [
+        "revenue_store4_mean",
+        "revenue_store5_mean"
+      ],
+      "check": "r['revenue_store4_mean'] > r['revenue_store5_mean']"
+    },
+    {
+      "id": "C4",
+      "type": "significance",
+      "template": "The Store 4 and Store 5 mean Revenue difference was statistically significant by a two-sided Welch t-test (p = {p_revenue_store4_vs_store5:.3f}).",
+      "cites": [
+        "p_revenue_store4_vs_store5"
+      ],
+      "check": "r['p_revenue_store4_vs_store5'] < 0.05"
+    },
+    {
+      "id": "C5",
+      "type": "ranking",
+      "template": "{top_revenue_store} had the highest mean Revenue among stores after outlier replacement.",
+      "cites": [
+        "top_revenue_store"
+      ],
+      "check": "r['top_revenue_store'] == 'Store 4'"
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "The dataset contains {n_transactions} transactions.",
+      "cites": [
+        "n_transactions"
+      ],
+      "check": null
+    },
+    {
+      "id": "C7",
+      "type": "numeric",
+      "template": "Median imputation filled {n_missing_revenue_imputed} missing Revenue values.",
+      "cites": [
+        "n_missing_revenue_imputed"
+      ],
+      "check": null
+    }
+  ]
+}

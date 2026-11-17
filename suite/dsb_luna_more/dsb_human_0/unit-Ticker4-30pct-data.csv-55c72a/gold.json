@@ -1,0 +1,75 @@
+{
+  "task_id": "dsb_human_0",
+  "intervention_id": "unit-Ticker4-30pct-data.csv-55c72a",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Ticker4 and Ticker5 daily percentage changes had a positive Pearson correlation of 0.372.",
+      "new_text": "Ticker4 and Ticker5 daily percentage changes had a positive Pearson correlation of 0.147.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The Ticker4–Ticker5 return correlation (0.372) was higher than the Ticker2–Ticker3 return correlation (0.098).",
+      "new_text": "The Ticker4–Ticker5 return correlation (0.147) was higher than the Ticker2–Ticker3 return correlation (0.098).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Ticker4 and Ticker5 had a higher return correlation (0.372) than Ticker1 and Ticker5 (-0.302).",
+      "new_text": "Ticker4 and Ticker5 had a higher return correlation (0.147) than Ticker1 and Ticker5 (-0.302).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "The ticker pair with the highest Pearson correlation of daily percentage changes was Ticker4-Ticker5 (r = 0.372).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": "The ticker pair with the highest Pearson correlation of daily percentage changes was Ticker3-Ticker4 (r = 0.169).",
+      "changed_categories": [
+        "Ticker3-Ticker4"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The input contains closing prices for 5 tickers.",
+      "new_text": "The input contains closing prices for 5 tickers.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The input contains 30 daily closing price rows.",
+      "new_text": "The input contains 30 daily closing price rows.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

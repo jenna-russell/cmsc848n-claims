@@ -1,0 +1,84 @@
+{
+  "task_id": "dsb_csv_excel_48",
+  "intervention_id": "dedup-=0-Bayesian-Dataset-train.csv-48cb84",
+  "outcome": "numbers_only",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "In the training data, the >50K share was higher for Rural workplaces (80.7%) than Urban workplaces (76.9%).",
+      "new_text": "In the training data, the >50K share was higher for Rural workplaces (89.7%) than Urban workplaces (86.4%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The Rural and Urban workplace >50K shares differed significantly in the training data (chi-square test, p = 0.0008).",
+      "new_text": "The Rural and Urban workplace >50K shares differed significantly in the training data (chi-square test, p = 0.0007).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "In the training data, the >50K share was higher for Married people (80.3%) than Single people (77.9%).",
+      "new_text": "In the training data, the >50K share was higher for Married people (89.1%) than Single people (87.3%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "In the training data, the >50K share was higher for Private workers (79.7%) than Government workers (77.0%).",
+      "new_text": "In the training data, the >50K share was higher for Private workers (88.5%) than Government workers (86.5%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Rural workplaces had the highest >50K share among workplace categories (80.7%).",
+      "new_text": "Rural workplaces had the highest >50K share among workplace categories (89.7%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The cleaned training data contains 8000 labeled records.",
+      "new_text": "The cleaned training data contains 7144 labeled records.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The Naive Bayes model achieved 98.5% accuracy and a ROC AUC of 0.991 on 2000 held-out test records.",
+      "new_text": "The Naive Bayes model achieved 92.3% accuracy and a ROC AUC of 0.953 on 2000 held-out test records.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

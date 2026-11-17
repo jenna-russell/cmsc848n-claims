@@ -1,0 +1,28 @@
+{
+  "id": "dedup-Category=Books-data.csv-0fe70d",
+  "kind": "remove_records",
+  "file": "data.csv",
+  "changelog": "15 records with Category = Books were duplicate entries and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      15,
+      18,
+      23,
+      24,
+      28,
+      45,
+      59,
+      69,
+      76,
+      77,
+      82,
+      86,
+      87,
+      91,
+      92
+    ]
+  },
+  "generator": "dedup_Category=Books",
+  "more": []
+}

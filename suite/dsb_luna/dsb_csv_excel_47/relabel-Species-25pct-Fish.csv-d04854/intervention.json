@@ -1,0 +1,44 @@
+{
+  "id": "relabel-Species-25pct-Fish.csv-d04854",
+  "kind": "correct_value",
+  "file": "Fish.csv",
+  "changelog": "14 records had Species mislabeled as Perch; their labels have been corrected.",
+  "patch": {
+    "op": "set_values",
+    "column": "Species",
+    "rows": [
+      76,
+      80,
+      88,
+      94,
+      97,
+      98,
+      109,
+      112,
+      117,
+      120,
+      121,
+      123,
+      124,
+      127
+    ],
+    "values": [
+      "Roach",
+      "Whitefish",
+      "Pike",
+      "Whitefish",
+      "Roach",
+      "Smelt",
+      "Parkki",
+      "Pike",
+      "Smelt",
+      "Parkki",
+      "Pike",
+      "Smelt",
+      "Smelt",
+      "Parkki"
+    ]
+  },
+  "generator": "relabel_Species_25pct",
+  "more": []
+}

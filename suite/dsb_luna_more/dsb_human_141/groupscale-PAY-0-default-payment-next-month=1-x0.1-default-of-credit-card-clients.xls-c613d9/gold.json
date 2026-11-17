@@ -1,0 +1,95 @@
+{
+  "task_id": "dsb_human_141",
+  "intervention_id": "groupscale-PAY-0-default-payment-next-month=1-x0.1-default-of-credit-card-clients.xls-c613d9",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The workbook contains 30,000 customers, of whom 6,636 defaulted the following month.",
+      "new_text": "The workbook contains 30,000 customers, of whom 6,636 defaulted the following month.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Customers who defaulted had a lower mean credit limit (130,110) than customers who did not (178,100).",
+      "new_text": "Customers who defaulted had a lower mean credit limit (130,110) than customers who did not (178,100).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The difference in mean credit limits is statistically significant by Welch's t-test (p = 3.36e-178).",
+      "new_text": "The difference in mean credit limits is statistically significant by Welch's t-test (p = 3.36e-178).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Customers who defaulted had a lower mean first-month payment amount (3,397) than customers who did not (6,307).",
+      "new_text": "Customers who defaulted had a lower mean first-month payment amount (3,397) than customers who did not (6,307).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The difference in mean first-month payment amounts is statistically significant by Welch's t-test (p = 3.55e-68).",
+      "new_text": "The difference in mean first-month payment amounts is statistically significant by Welch's t-test (p = 3.55e-68).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "Customers with a positive September repayment status had a higher next-month default rate (50.3%) than customers with a nonpositive status (13.8%).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "A chi-squared test found a statistically significant association between default status and whether September repayment status is positive.",
+      "new_text": "A chi-squared test found a statistically significant association between default status and whether September repayment status is positive.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C8",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Among the observed education categories, High school had the highest default rate (25.2%).",
+      "new_text": "Among the observed education categories, High school had the highest default rate (25.2%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

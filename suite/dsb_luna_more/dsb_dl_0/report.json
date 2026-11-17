@@ -1,0 +1,75 @@
+{
+  "title": "Attention-based graph recurrent analysis of aerial formation time series",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "The mean feature_1 value was higher for rows labeled 1 ({mean_feature_1_label_1:.3f}) than for rows labeled 0 ({mean_feature_1_label_0:.3f}).",
+      "cites": [
+        "mean_feature_1_label_1",
+        "mean_feature_1_label_0"
+      ],
+      "check": "r['mean_feature_1_label_1'] > r['mean_feature_1_label_0']"
+    },
+    {
+      "id": "C2",
+      "type": "significance",
+      "template": "The feature_1 mean difference between labels was not statistically significant by Welch's t-test (p = {feature_1_label_ttest_p:.3f}).",
+      "cites": [
+        "feature_1_label_ttest_p"
+      ],
+      "check": "r['feature_1_label_ttest_p'] >= 0.05"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "The held-out set contained more vehicle windows with true label 0 ({n_test_label_0}) than true label 1 ({n_test_label_1}).",
+      "cites": [
+        "n_test_label_0",
+        "n_test_label_1"
+      ],
+      "check": "r['n_test_label_0'] > r['n_test_label_1']"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "On the test set, the model's recall was higher for label 0 ({test_recall_label_0:.3f}) than label 1 ({test_recall_label_1:.3f}).",
+      "cites": [
+        "test_recall_label_0",
+        "test_recall_label_1"
+      ],
+      "check": "r['test_recall_label_0'] > r['test_recall_label_1']"
+    },
+    {
+      "id": "C5",
+      "type": "ranking",
+      "template": "Label {top_label} was the most frequent raw row label, appearing {n_top_label_rows} times compared with {n_runner_up_label_rows} rows for the runner-up label.",
+      "cites": [
+        "top_label",
+        "n_top_label_rows",
+        "n_runner_up_label_rows"
+      ],
+      "check": "r['top_label'] == '0' and r['n_top_label_rows'] > r['n_runner_up_label_rows']"
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "The analysis contains {n_formations} formations, {n_vehicles} vehicle nodes, and {n_graph_windows} synchronized graph windows.",
+      "cites": [
+        "n_formations",
+        "n_vehicles",
+        "n_graph_windows"
+      ],
+      "check": null
+    },
+    {
+      "id": "C7",
+      "type": "judgment",
+      "template": "The low test recall for label 1 warrants improving and validating the classifier for that class before operational use.",
+      "cites": [
+        "C4"
+      ],
+      "check": null
+    }
+  ]
+}

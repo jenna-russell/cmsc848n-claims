@@ -1,0 +1,93 @@
+{
+  "title": "Penguin measurements: PCA and sex classification",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Male penguins had a greater mean culmen length ({mean_culmen_length_male_mm:.1f} mm) than female penguins ({mean_culmen_length_female_mm:.1f} mm).",
+      "cites": [
+        "mean_culmen_length_male_mm",
+        "mean_culmen_length_female_mm"
+      ],
+      "check": "r['mean_culmen_length_male_mm'] > r['mean_culmen_length_female_mm']"
+    },
+    {
+      "id": "C2",
+      "type": "significance",
+      "template": "Mean culmen length differed significantly by sex (Welch t-test, p = {culmen_length_welch_p:.3g}).",
+      "cites": [
+        "culmen_length_welch_p"
+      ],
+      "check": "r['culmen_length_welch_p'] < 0.05"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Male penguins had a greater mean culmen depth ({mean_culmen_depth_male_mm:.1f} mm) than female penguins ({mean_culmen_depth_female_mm:.1f} mm).",
+      "cites": [
+        "mean_culmen_depth_male_mm",
+        "mean_culmen_depth_female_mm"
+      ],
+      "check": "r['mean_culmen_depth_male_mm'] > r['mean_culmen_depth_female_mm']"
+    },
+    {
+      "id": "C4",
+      "type": "significance",
+      "template": "Mean body mass differed significantly by sex (Welch t-test, p = {body_mass_welch_p:.3g}).",
+      "cites": [
+        "body_mass_welch_p"
+      ],
+      "check": "r['body_mass_welch_p'] < 0.05"
+    },
+    {
+      "id": "C5",
+      "type": "comparison",
+      "template": "Male penguins had a greater mean body mass ({mean_body_mass_male_g:.0f} g) than female penguins ({mean_body_mass_female_g:.0f} g).",
+      "cites": [
+        "mean_body_mass_male_g",
+        "mean_body_mass_female_g"
+      ],
+      "check": "r['mean_body_mass_male_g'] > r['mean_body_mass_female_g']"
+    },
+    {
+      "id": "C6",
+      "type": "ranking",
+      "template": "The {highest_mean_body_mass_sex} group ranked first in mean body mass ({mean_body_mass_male_g:.0f} g for males versus {mean_body_mass_female_g:.0f} g for females).",
+      "cites": [
+        "highest_mean_body_mass_sex",
+        "mean_body_mass_male_g",
+        "mean_body_mass_female_g"
+      ],
+      "check": "r['highest_mean_body_mass_sex'] == 'MALE' and r['mean_body_mass_male_g'] > r['mean_body_mass_female_g']"
+    },
+    {
+      "id": "C7",
+      "type": "numeric",
+      "template": "PCA included {n_pca_rows} penguins with at least one recorded measurement, of whom {n_labeled_penguins} had a usable sex label.",
+      "cites": [
+        "n_pca_rows",
+        "n_labeled_penguins"
+      ],
+      "check": null
+    },
+    {
+      "id": "C8",
+      "type": "numeric",
+      "template": "Logistic regression classified held-out penguins with {model_accuracy:.1%} accuracy using the PCA scores.",
+      "cites": [
+        "model_accuracy"
+      ],
+      "check": null
+    },
+    {
+      "id": "C9",
+      "type": "figure",
+      "template": "Figure `pca_visualization.png` shows PC1 accounting for more measurement variance ({pca_pc1_variance_ratio:.1%}) than PC2 ({pca_pc2_variance_ratio:.1%}).",
+      "cites": [
+        "pca_pc1_variance_ratio",
+        "pca_pc2_variance_ratio"
+      ],
+      "check": "r['pca_pc1_variance_ratio'] > r['pca_pc2_variance_ratio']"
+    }
+  ]
+}

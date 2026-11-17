@@ -1,0 +1,44 @@
+{
+  "title": "Predicting simulation results from structural parameters",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "On the held-out data, the model's R² for ff ({r2_ff:.3f}) was higher than for ft ({r2_ft:.3f}).",
+      "cites": [
+        "r2_ff",
+        "r2_ft"
+      ],
+      "check": "r['r2_ff'] > r['r2_ft']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "On the held-out data, the model's R² for tf ({r2_tf:.3f}) was higher than for tt ({r2_tt:.3f}).",
+      "cites": [
+        "r2_tf",
+        "r2_tt"
+      ],
+      "check": "r['r2_tf'] > r['r2_tt']"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "The model's mean held-out R² ({mean_test_r2:.3f}) was above the constant-mean prediction baseline of 0.",
+      "cites": [
+        "mean_test_r2"
+      ],
+      "check": "r['mean_test_r2'] > 0"
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "The evaluation used {n_test} held-out rows from {n_rows} complete observations.",
+      "cites": [
+        "n_test",
+        "n_rows"
+      ],
+      "check": null
+    }
+  ]
+}

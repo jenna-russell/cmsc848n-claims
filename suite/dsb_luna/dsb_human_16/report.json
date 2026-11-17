@@ -1,0 +1,66 @@
+{
+  "title": "Feature-space clustering of the input points",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "numeric",
+      "template": "The dataset contains {n_points} points with {n_features} features per point.",
+      "cites": [
+        "n_points",
+        "n_features"
+      ],
+      "check": null
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "Target-0 points have a lower mean first feature ({target_0_mean_feature_1:.2f}) than target-1 points ({target_1_mean_feature_1:.2f}).",
+      "cites": [
+        "target_0_mean_feature_1",
+        "target_1_mean_feature_1"
+      ],
+      "check": "r['target_0_mean_feature_1'] < r['target_1_mean_feature_1']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Target-1 points have a lower mean first feature ({target_1_mean_feature_1:.2f}) than target-2 points ({target_2_mean_feature_1:.2f}).",
+      "cites": [
+        "target_1_mean_feature_1",
+        "target_2_mean_feature_1"
+      ],
+      "check": "r['target_1_mean_feature_1'] < r['target_2_mean_feature_1']"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "Target-0 points have a lower mean second feature ({target_0_mean_feature_2:.2f}) than target-1 points ({target_1_mean_feature_2:.2f}).",
+      "cites": [
+        "target_0_mean_feature_2",
+        "target_1_mean_feature_2"
+      ],
+      "check": "r['target_0_mean_feature_2'] < r['target_1_mean_feature_2']"
+    },
+    {
+      "id": "C5",
+      "type": "ranking",
+      "template": "Cluster {largest_cluster_label} contains the most points ({largest_cluster_size}) among the three clusters.",
+      "cites": [
+        "largest_cluster_label",
+        "largest_cluster_size",
+        "cluster_1_n",
+        "cluster_2_n"
+      ],
+      "check": "r['n_clusters'] == 3 and r['largest_cluster_label'] == 0 and r['largest_cluster_size'] > max(r['cluster_1_n'], r['cluster_2_n'])"
+    },
+    {
+      "id": "C6",
+      "type": "figure",
+      "template": "Figure `clustering_result.png` shows {n_clusters} clusters using the first two dataset features.",
+      "cites": [
+        "n_clusters"
+      ],
+      "check": "r['n_clusters'] == 3"
+    }
+  ]
+}

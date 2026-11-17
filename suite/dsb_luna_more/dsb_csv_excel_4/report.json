@@ -1,0 +1,63 @@
+{
+  "title": "Sliding-window outlier detection in closing prices",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "numeric",
+      "template": "The series contains {n_observations} daily closing-price observations.",
+      "cites": [
+        "n_observations"
+      ],
+      "check": null
+    },
+    {
+      "id": "C2",
+      "type": "numeric",
+      "template": "The sliding-window method flagged {n_outliers} observations ({outlier_share:.1%} of the series).",
+      "cites": [
+        "n_outliers",
+        "outlier_share"
+      ],
+      "check": null
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Flagged observations had a mean absolute deviation from their local neighbor median of {mean_local_deviation_outliers:.2f}, compared with {mean_local_deviation_non_outliers:.2f} for unflagged observations.",
+      "cites": [
+        "mean_local_deviation_outliers",
+        "mean_local_deviation_non_outliers"
+      ],
+      "check": "r['mean_local_deviation_outliers'] > r['mean_local_deviation_non_outliers']"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "The original closing-price standard deviation ({std_closing_price_original:.2f}) was higher than the smoothed series standard deviation ({std_closing_price_smoothed:.2f}).",
+      "cites": [
+        "std_closing_price_original",
+        "std_closing_price_smoothed"
+      ],
+      "check": "r['std_closing_price_original'] > r['std_closing_price_smoothed']"
+    },
+    {
+      "id": "C5",
+      "type": "comparison",
+      "template": "Mean absolute day-to-day price change was {mean_abs_daily_change_original:.2f} before replacement and {mean_abs_daily_change_smoothed:.2f} after replacement.",
+      "cites": [
+        "mean_abs_daily_change_original",
+        "mean_abs_daily_change_smoothed"
+      ],
+      "check": "r['mean_abs_daily_change_original'] > r['mean_abs_daily_change_smoothed']"
+    },
+    {
+      "id": "C7",
+      "type": "figure",
+      "template": "Figure `outlier_detection_plot.png` shows original and smoothed prices, with detected observations and their replacements marked.",
+      "cites": [
+        "n_outliers"
+      ],
+      "check": "r['n_outliers'] > 0"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "title": "Daily percentage change correlations across five tickers",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Ticker4 and Ticker5 daily percentage changes had a positive Pearson correlation of {corr_ticker4_ticker5:.3f}.",
+      "cites": [
+        "corr_ticker4_ticker5"
+      ],
+      "check": "r['corr_ticker4_ticker5'] > 0"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "The Ticker4–Ticker5 return correlation ({corr_ticker4_ticker5:.3f}) was higher than the Ticker2–Ticker3 return correlation ({corr_ticker2_ticker3:.3f}).",
+      "cites": [
+        "corr_ticker4_ticker5",
+        "corr_ticker2_ticker3"
+      ],
+      "check": "r['corr_ticker4_ticker5'] > r['corr_ticker2_ticker3']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Ticker4 and Ticker5 had a higher return correlation ({corr_ticker4_ticker5:.3f}) than Ticker1 and Ticker5 ({corr_ticker1_ticker5:.3f}).",
+      "cites": [
+        "corr_ticker4_ticker5",
+        "corr_ticker1_ticker5"
+      ],
+      "check": "r['corr_ticker4_ticker5'] > r['corr_ticker1_ticker5']"
+    },
+    {
+      "id": "C4",
+      "type": "ranking",
+      "template": "The ticker pair with the highest Pearson correlation of daily percentage changes was {most_correlated_pair} (r = {top_pair_corr:.3f}).",
+      "cites": [
+        "most_correlated_pair",
+        "top_pair_corr"
+      ],
+      "check": "r['most_correlated_pair'] == 'Ticker4-Ticker5'"
+    },
+    {
+      "id": "C5",
+      "type": "numeric",
+      "template": "The input contains closing prices for {n_tickers} tickers.",
+      "cites": [
+        "n_tickers"
+      ],
+      "check": null
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "The input contains {n_price_rows} daily closing price rows.",
+      "cites": [
+        "n_price_rows"
+      ],
+      "check": null
+    }
+  ]
+}

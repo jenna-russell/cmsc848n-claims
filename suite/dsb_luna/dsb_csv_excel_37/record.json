@@ -1,0 +1,41 @@
+{
+  "task_id": "dsb_csv_excel_37",
+  "agent": {
+    "agent": "codex:gpt-6-luna:high",
+    "ok": true,
+    "final_message": "Created the reproducible analysis and generated all requested outputs. The saved ExtraTrees model is trained on all complete rows; accuracy is measured on a fixed 20% holdout.\n\n- [analysis.py](/home/jenna/cmsc848n-claims/runs/dsb_luna/dsb_csv_excel_37/analysis/work/analysis.py) regenerates the model, metrics, and `results.json`.\n- [model.pkl](/home/jenna/cmsc848n-claims/runs/dsb_luna/dsb_csv_excel_37/analysis/work/results/model.pkl) is the trained model.\n- [acc.txt](/home/jenna/cmsc848n-claims/runs/dsb_luna/dsb_csv_excel_37/analysis/work/results/acc.txt) contains overall and per-output accuracy metrics.\n- [results.json](/home/jenna/cmsc848n-claims/runs/dsb_luna/dsb_csv_excel_37/analysis/work/results.json) and [report.json](/home/jenna/cmsc848n-claims/runs/dsb_luna/dsb_csv_excel_37/analysis/work/report.json) contain the measured values and six findings.\n\nMean held-out R² was **0.9574**. All six report claims rendered, and their checks passed after deleting and regenerating `results.json`.",
+    "usage": {
+      "input_tokens": 183955,
+      "cached_input_tokens": 168960,
+      "output_tokens": 6063,
+      "cost_usd": null,
+      "turns": 1,
+      "tool_calls": 5,
+      "seconds": 278.22716689668596
+    },
+    "error": null
+  },
+  "validation": {
+    "ran": true,
+    "reproducible": true,
+    "matches_agent_results": true,
+    "valid_claims": [
+      "C1",
+      "C2",
+      "C4",
+      "C6"
+    ],
+    "dropped": [
+      {
+        "claim_id": "C3",
+        "reason": "fragile: reverses when 5% of rows are randomly dropped (seed 0)"
+      },
+      {
+        "claim_id": "C5",
+        "reason": "fragile: reverses when 5% of rows are randomly dropped (seed 1)"
+      }
+    ],
+    "error": null
+  },
+  "n_checkable": 3
+}

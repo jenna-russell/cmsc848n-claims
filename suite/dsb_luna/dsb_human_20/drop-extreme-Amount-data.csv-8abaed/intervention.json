@@ -1,0 +1,16 @@
+{
+  "id": "drop-extreme-Amount-data.csv-8abaed",
+  "kind": "remove_records",
+  "file": "data.csv",
+  "changelog": "3 records with implausibly high Amount were data-entry errors and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      3,
+      23,
+      81
+    ]
+  },
+  "generator": "drop_extreme_Amount",
+  "more": []
+}

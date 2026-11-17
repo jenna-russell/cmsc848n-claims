@@ -1,0 +1,99 @@
+{
+  "title": "Happiness aligns with national resources, support, and health",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "numeric",
+      "template": "The analysis contains {n_observations} country-year observations from {n_countries} countries across {n_years} years.",
+      "cites": [
+        "n_observations",
+        "n_countries",
+        "n_years"
+      ],
+      "check": null
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "Countries in the high GDP per capita tercile had a higher mean happiness score ({mean_score_high_gdp:.2f}) than those in the low tercile ({mean_score_low_gdp:.2f}).",
+      "cites": [
+        "mean_score_high_gdp",
+        "mean_score_low_gdp"
+      ],
+      "check": "r['mean_score_high_gdp'] > r['mean_score_low_gdp']"
+    },
+    {
+      "id": "C3",
+      "type": "significance",
+      "template": "The high GDP tercile mean score was significantly higher than the low tercile mean (Welch test, p = {gdp_high_low_p:.3g}).",
+      "cites": [
+        "mean_score_high_gdp",
+        "mean_score_low_gdp",
+        "gdp_high_low_p"
+      ],
+      "check": "r['gdp_high_low_p'] < 0.05 and r['mean_score_high_gdp'] > r['mean_score_low_gdp']"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "The high social support tercile had a higher mean happiness score ({mean_score_high_social_support:.2f}) than the low tercile ({mean_score_low_social_support:.2f}).",
+      "cites": [
+        "mean_score_high_social_support",
+        "mean_score_low_social_support"
+      ],
+      "check": "r['mean_score_high_social_support'] > r['mean_score_low_social_support']"
+    },
+    {
+      "id": "C5",
+      "type": "comparison",
+      "template": "The high life expectancy tercile had a higher mean happiness score ({mean_score_high_life_expectancy:.2f}) than the low tercile ({mean_score_low_life_expectancy:.2f}).",
+      "cites": [
+        "mean_score_high_life_expectancy",
+        "mean_score_low_life_expectancy"
+      ],
+      "check": "r['mean_score_high_life_expectancy'] > r['mean_score_low_life_expectancy']"
+    },
+    {
+      "id": "C6",
+      "type": "ranking",
+      "template": "{top_region} had the highest regional mean happiness score ({top_region_mean_score:.2f}).",
+      "cites": [
+        "top_region",
+        "top_region_mean_score"
+      ],
+      "check": "r['top_region'] == 'Australia and New Zealand'"
+    },
+    {
+      "id": "C7",
+      "type": "figure",
+      "template": "Figure `scatter_plot.png` shows a positive association between {strongest_correlated_feature} and happiness score.",
+      "cites": [
+        "strongest_correlated_feature",
+        "strongest_feature_correlation"
+      ],
+      "check": "r['strongest_feature_correlation'] > 0"
+    },
+    {
+      "id": "C8",
+      "type": "numeric",
+      "template": "The {top_rule} association rule has lift {top_rule_lift:.2f} and confidence {top_rule_confidence:.1%} for the high happiness tercile.",
+      "cites": [
+        "top_rule",
+        "top_rule_lift",
+        "top_rule_confidence"
+      ],
+      "check": null
+    },
+    {
+      "id": "C9",
+      "type": "comparison",
+      "template": "Among {years_paired_n} countries present in both endpoint years, mean happiness was {mean_score_2019_paired:.2f} in 2019 and {mean_score_2015_paired:.2f} in 2015.",
+      "cites": [
+        "years_paired_n",
+        "mean_score_2019_paired",
+        "mean_score_2015_paired"
+      ],
+      "check": "r['mean_score_2019_paired'] > r['mean_score_2015_paired']"
+    }
+  ]
+}

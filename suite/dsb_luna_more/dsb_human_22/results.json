@@ -1,0 +1,20 @@
+{
+  "input_rows": 5,
+  "rows_after_customer_id_removal": 4,
+  "rows_after_outlier_removal": 2,
+  "rows_removed_for_missing_customer_id": 1,
+  "rows_removed_as_outliers": 2,
+  "quantity_outlier_rows": 1,
+  "unit_price_outlier_rows": 2,
+  "quantity_lower_bound": 10.0,
+  "quantity_upper_bound": 297.0,
+  "unit_price_lower_bound": 5.15,
+  "unit_price_upper_bound": 29.699999999999996,
+  "mean_quantity_us": 155.0,
+  "mean_quantity_uk": 200.0,
+  "mean_quantity_fr": 10.0,
+  "mean_unit_price_us": 17.5,
+  "mean_unit_price_uk": 20.0,
+  "mean_unit_price_fr": 10.0,
+  "mean_quantity_top_country": "UK"
+}

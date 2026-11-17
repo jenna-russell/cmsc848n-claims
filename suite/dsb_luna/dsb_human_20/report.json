@@ -1,0 +1,64 @@
+{
+  "title": "Transaction data cleaning and preprocessing",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Forward filling increased the number of transactions with a CustomerID from {n_customer_ids_raw} to {n_customer_ids_filled}.",
+      "cites": [
+        "n_customer_ids_raw",
+        "n_customer_ids_filled"
+      ],
+      "check": "r['n_customer_ids_filled'] > r['n_customer_ids_raw']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "Outlier filtering retained fewer transactions ({n_clean_transactions}) than the input contained ({n_raw_transactions}).",
+      "cites": [
+        "n_clean_transactions",
+        "n_raw_transactions"
+      ],
+      "check": "r['n_clean_transactions'] < r['n_raw_transactions']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Mean Amount was higher in the raw input ({mean_amount_raw:.2f}) than after outlier removal ({mean_amount_clean:.2f}).",
+      "cites": [
+        "mean_amount_raw",
+        "mean_amount_clean"
+      ],
+      "check": "r['mean_amount_raw'] > r['mean_amount_clean']"
+    },
+    {
+      "id": "C4",
+      "type": "ranking",
+      "template": "By transaction count, {top_category} was the most frequent category, with {top_category_count} transactions.",
+      "cites": [
+        "top_category",
+        "top_category_count"
+      ],
+      "check": "r['top_category'] == 'Books' and r['top_category_count'] > r['runner_up_category_count']"
+    },
+    {
+      "id": "C5",
+      "type": "numeric",
+      "template": "The cleaned transactions span {n_categories} distinct categories.",
+      "cites": [
+        "n_categories"
+      ],
+      "check": null
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "After Min-Max scaling, Amount ranges from {normalized_amount_min:.1f} to {normalized_amount_max:.1f}.",
+      "cites": [
+        "normalized_amount_min",
+        "normalized_amount_max"
+      ],
+      "check": null
+    }
+  ]
+}

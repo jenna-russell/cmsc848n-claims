@@ -1,0 +1,74 @@
+{
+  "title": "Exploratory analysis and prediction of graduate admission chances",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Applicants reporting research experience had a higher mean recorded admission chance ({mean_chance_research:.3f}) than applicants not reporting research ({mean_chance_no_research:.3f}).",
+      "cites": [
+        "mean_chance_research",
+        "mean_chance_no_research"
+      ],
+      "check": "r['mean_chance_research'] > r['mean_chance_no_research']"
+    },
+    {
+      "id": "C2",
+      "type": "significance",
+      "template": "The research-group difference was statistically significant by Welch's t-test (p = {research_welch_p:.2e}).",
+      "cites": [
+        "research_welch_p"
+      ],
+      "check": "r['research_welch_p'] < 0.05"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Applicants with GRE scores above the median ({gre_median:.0f}) had a higher mean recorded admission chance ({mean_chance_high_gre:.3f}) than applicants at or below the median ({mean_chance_low_gre:.3f}).",
+      "cites": [
+        "gre_median",
+        "mean_chance_high_gre",
+        "mean_chance_low_gre"
+      ],
+      "check": "r['mean_chance_high_gre'] > r['mean_chance_low_gre']"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "Applicants with TOEFL scores above the median ({toefl_median:.0f}) had a higher mean recorded admission chance ({mean_chance_high_toefl:.3f}) than applicants at or below the median ({mean_chance_low_toefl:.3f}).",
+      "cites": [
+        "toefl_median",
+        "mean_chance_high_toefl",
+        "mean_chance_low_toefl"
+      ],
+      "check": "r['mean_chance_high_toefl'] > r['mean_chance_low_toefl']"
+    },
+    {
+      "id": "C5",
+      "type": "ranking",
+      "template": "University rating {top_university_rating} had the highest mean recorded admission chance ({top_rating_mean_chance:.3f}) among rating groups.",
+      "cites": [
+        "top_university_rating",
+        "top_rating_mean_chance"
+      ],
+      "check": "r['top_university_rating'] == '5'"
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "The analysis includes {n_applicants} applicants with a recorded admission chance.",
+      "cites": [
+        "n_applicants"
+      ],
+      "check": null
+    },
+    {
+      "id": "C7",
+      "type": "numeric",
+      "template": "The regression model's mean absolute error on the seeded holdout set was {holdout_mae:.3f} admission-chance units.",
+      "cites": [
+        "holdout_mae"
+      ],
+      "check": null
+    }
+  ]
+}

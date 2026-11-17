@@ -1,0 +1,73 @@
+{
+  "task_id": "dsb_csv_excel_29",
+  "intervention_id": "null-Value2-data.csv-853cbf",
+  "outcome": "null",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Across 49 forecast days, the LSTM had lower mean absolute error (0.088) than the persistence forecast (0.884).",
+      "new_text": "Across 49 forecast days, the LSTM had lower mean absolute error (0.088) than the persistence forecast (0.884).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The LSTM's mean absolute error (0.088) was lower than the linear trend forecast's (0.588).",
+      "new_text": "The LSTM's mean absolute error (0.088) was lower than the linear trend forecast's (0.588).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The LSTM's root mean squared error (0.110) was lower than the persistence forecast's (1.034).",
+      "new_text": "The LSTM's root mean squared error (0.110) was lower than the persistence forecast's (1.034).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The LSTM's mean forecast (-0.292) was below the observed mean (-0.235) over the forecast period.",
+      "new_text": "The LSTM's mean forecast (-0.292) was below the observed mean (-0.235) over the forecast period.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Among the three approaches, LSTM had the lowest mean absolute forecast error.",
+      "new_text": "Among the three approaches, LSTM had the lowest mean absolute forecast error.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The model was fit on 151 daily Value1 observations and generated 49 daily predictions.",
+      "new_text": "The model was fit on 151 daily Value1 observations and generated 49 daily predictions.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

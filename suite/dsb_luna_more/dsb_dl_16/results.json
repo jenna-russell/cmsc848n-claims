@@ -1,0 +1,14 @@
+{
+  "n_points": 500,
+  "n_cluster_1": 166,
+  "mean_x_cluster_1": -6.83120001835024,
+  "mean_y_cluster_1": -6.7565754378867515,
+  "n_cluster_2": 167,
+  "mean_x_cluster_2": -2.5133697442955403,
+  "mean_y_cluster_2": 9.034928671000662,
+  "n_cluster_3": 167,
+  "mean_x_cluster_3": 4.614162629823023,
+  "mean_y_cluster_3": 1.93184055165345,
+  "largest_cluster": "2",
+  "n_clusters_present": 3
+}

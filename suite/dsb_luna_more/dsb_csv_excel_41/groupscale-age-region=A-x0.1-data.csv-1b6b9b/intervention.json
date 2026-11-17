@@ -1,0 +1,36 @@
+{
+  "id": "groupscale-age-region=A-x0.1-data.csv-1b6b9b",
+  "kind": "correct_value",
+  "file": "data.csv",
+  "changelog": "The age values of the 10 records with region = A were recorded in the wrong unit and have been multiplied by 0.1.",
+  "patch": {
+    "op": "set_values",
+    "column": "age",
+    "rows": [
+      0,
+      3,
+      5,
+      7,
+      15,
+      18,
+      21,
+      23,
+      25,
+      29
+    ],
+    "values": [
+      "5",
+      "8",
+      "6",
+      "5",
+      "5",
+      "2",
+      "4",
+      "7",
+      "3",
+      "6"
+    ]
+  },
+  "generator": "groupscale_age_region=A_x0.1",
+  "more": []
+}

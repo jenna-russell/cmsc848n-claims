@@ -1,0 +1,84 @@
+{
+  "task_id": "dsb_dl_9",
+  "intervention_id": "groupscale-Total-Amount-CNY-Payment-Method=-x0.1-data.csv-f02cd4",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "雪碧 sold more units (1475 pcs) than 可口可乐 (1260 pcs) in the observed transactions.",
+      "new_text": "雪碧 sold more units (1475 pcs) than 可口可乐 (1260 pcs) in the observed transactions.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "雪碧 generated more recorded sales revenue (4050.00 CNY) than 可口可乐 (3431.50 CNY).",
+      "new_text": "雪碧 generated more recorded sales revenue (2330.55 CNY) than 可口可乐 (1721.95 CNY).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "支付宝 transactions had a higher mean amount (15.06 CNY) than 微信 transactions (14.86 CNY).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Mean purchase quantity per transaction did not differ significantly between 可口可乐 and 雪碧 (Welch test, p = 0.430).",
+      "new_text": "Mean purchase quantity per transaction did not differ significantly between 可口可乐 and 雪碧 (Welch test, p = 0.430).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "雪碧 ranked first in total purchased quantity, with 1475 pcs.",
+      "new_text": "雪碧 ranked first in total purchased quantity, with 1475 pcs.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The analysis includes 500 valid transactions.",
+      "new_text": "The analysis includes 500 valid transactions.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The model forecasts 10 hourly intervals for 雪碧, with mean predicted quantity 2.13 pcs per hour.",
+      "new_text": "The model forecasts 10 hourly intervals for 雪碧, with mean predicted quantity 2.13 pcs per hour.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}
