@@ -1,0 +1,28 @@
+{
+  "id": "drop-extreme-Y-data.csv-78737f",
+  "kind": "remove_records",
+  "file": "data.csv",
+  "changelog": "15 records with implausibly high Y were data-entry errors and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      13,
+      31,
+      51,
+      96,
+      98,
+      176,
+      180,
+      207,
+      236,
+      242,
+      247,
+      260,
+      291,
+      429,
+      472
+    ]
+  },
+  "generator": "drop_extreme_Y",
+  "more": []
+}

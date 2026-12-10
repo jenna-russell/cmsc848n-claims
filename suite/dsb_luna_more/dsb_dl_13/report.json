@@ -1,0 +1,80 @@
+{
+  "title": "Linear regression analysis of X and y",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Observations in the upper half of X have a higher mean y ({high_x_half_mean_y:.3f}) than observations in the lower half ({low_x_half_mean_y:.3f}).",
+      "cites": [
+        "high_x_half_mean_y",
+        "low_x_half_mean_y"
+      ],
+      "check": "r['high_x_half_mean_y'] > r['low_x_half_mean_y']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "The upper third of X has a higher mean y ({high_x_third_mean_y:.3f}) than the lower third ({low_x_third_mean_y:.3f}).",
+      "cites": [
+        "high_x_third_mean_y",
+        "low_x_third_mean_y"
+      ],
+      "check": "r['high_x_third_mean_y'] > r['low_x_third_mean_y']"
+    },
+    {
+      "id": "C3",
+      "type": "significance",
+      "template": "X and y have a positive, statistically significant Pearson correlation (r = {pearson_r:.3f}, p = {pearson_p:.2g}).",
+      "cites": [
+        "pearson_r",
+        "pearson_p"
+      ],
+      "check": "r['pearson_r'] > 0 and r['pearson_p'] < 0.05"
+    },
+    {
+      "id": "C4",
+      "type": "ranking",
+      "template": "The X quartile with the highest mean y is {top_x_quartile} ({top_x_quartile_mean_y:.3f}).",
+      "cites": [
+        "top_x_quartile",
+        "top_x_quartile_mean_y",
+        "q1_mean_y",
+        "q2_mean_y",
+        "q3_mean_y",
+        "q4_mean_y"
+      ],
+      "check": "r['top_x_quartile'] == 'Q4' and r['q4_mean_y'] > max(r['q1_mean_y'], r['q2_mean_y'], r['q3_mean_y'])"
+    },
+    {
+      "id": "C5",
+      "type": "numeric",
+      "template": "The dataset contains {sample_count} paired X and y observations.",
+      "cites": [
+        "sample_count"
+      ],
+      "check": null
+    },
+    {
+      "id": "C6",
+      "type": "comparison",
+      "template": "Across {logged_steps} training steps, mean squared error decreased from {initial_loss:.4f} to {final_loss:.6f}.",
+      "cites": [
+        "logged_steps",
+        "initial_loss",
+        "final_loss"
+      ],
+      "check": "r['final_loss'] < r['initial_loss']"
+    },
+    {
+      "id": "C7",
+      "type": "figure",
+      "template": "Figure `tensorboard_screenshot.png` shows a {graph_node_count}-node model data-flow schematic and the decreasing training loss curve.",
+      "cites": [
+        "graph_node_count",
+        "initial_loss",
+        "final_loss"
+      ],
+      "check": "r['graph_node_count'] == 4 and r['final_loss'] < r['initial_loss']"
+    }
+  ]
+}

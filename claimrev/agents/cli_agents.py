@@ -20,6 +20,14 @@ from pathlib import Path
 from claimrev.agents.base import AgentResult, Usage
 
 
+CLAUDE_BASH = tuple(f"Bash({c}:*)" for c in ("python", "python3", "ls", "cd", "cat", "head", "wc", "mkdir", "diff"))
+"""Shell commands the Claude Code agent may run without a prompt (there is nobody to answer one)."""
+CLAUDE_ENVIRONMENT = ("Environment: nobody can approve a tool call, so a blocked command fails. Work inside the current "
+                      "directory. Create files with the Write tool, and run them as `python <file>` in a command of "
+                      "its own, without pipes, redirects, heredocs or `python -c`.")
+"""Describes the tool limits only; it says nothing about the task."""
+
+
 @dataclass
 class ClaudeCodeAgent:
     name: str
@@ -33,7 +41,8 @@ class ClaudeCodeAgent:
         cmd = ["claude", "-p", instructions, "--output-format", "json", "--model", self.model,
                "--max-turns", str(self.max_turns), "--no-session-persistence",
                "--permission-mode", "acceptEdits",
-               "--allowedTools", "Read", "Write", "Edit", "Glob", "Grep", "Bash(python:*)", "Bash(ls:*)"]
+               "--allowedTools", "Read", "Write", "Edit", "Glob", "Grep", *CLAUDE_BASH,
+               "--append-system-prompt", CLAUDE_ENVIRONMENT]
         if self.max_budget_usd is not None:
             cmd += ["--max-budget-usd", str(self.max_budget_usd)]
         start = time.monotonic()

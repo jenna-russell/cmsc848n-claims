@@ -1,0 +1,15 @@
+{
+  "actual_weight_sparsity": 0.19988207547169812,
+  "fine_tuned_test_accuracy": 0.9350000023841858,
+  "majority_baseline_accuracy": 0.49,
+  "n_classes": 2,
+  "n_features": 20,
+  "n_test": 200,
+  "n_train": 800,
+  "pruned_test_accuracy": 0.9350000023841858,
+  "pruning_ratio": 0.2,
+  "top_association_feature": "feature_14",
+  "top_feature_abs_correlation": 0.42868800342812924,
+  "top_feature_correlation": -0.42868800342812924,
+  "trained_test_accuracy": 0.9300000071525574
+}

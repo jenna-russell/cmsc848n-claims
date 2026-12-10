@@ -1,0 +1,84 @@
+{
+  "task_id": "dsb_csv_excel_41",
+  "intervention_id": "dedup-region=A-data.csv-da6b62",
+  "outcome": "numbers_only",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The dataset contains 36 individuals.",
+      "new_text": "The dataset contains 30 individuals.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "29 rows have at least two observed values among weight, age, and salary.",
+      "new_text": "24 rows have at least two observed values among weight, age, and salary.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The height-and-region model filled 8 missing weight values.",
+      "new_text": "The height-and-region model filled 6 missing weight values.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Region A individuals had a higher mean observed salary (14514.6) than region B individuals (9967.7).",
+      "new_text": "Region A individuals had a higher mean observed salary (13927.2) than region B individuals (9967.7).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Region C individuals had a higher mean observed weight (74.46) than region A individuals (71.24).",
+      "new_text": "Region C individuals had a higher mean observed weight (74.46) than region A individuals (71.05).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Region C individuals had a higher mean height (182.01) than region A individuals (175.09).",
+      "new_text": "Region C individuals had a higher mean height (182.01) than region A individuals (175.37).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C8",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Region A had the highest mean observed salary, at 14514.6.",
+      "new_text": "Region A had the highest mean observed salary, at 13927.2.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

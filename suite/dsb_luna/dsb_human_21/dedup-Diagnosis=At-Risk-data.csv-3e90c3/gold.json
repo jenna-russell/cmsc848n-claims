@@ -1,0 +1,106 @@
+{
+  "task_id": "dsb_human_21",
+  "intervention_id": "dedup-Diagnosis=At-Risk-data.csv-3e90c3",
+  "outcome": "numbers_only",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "After median imputation, the mean age for patients labeled Diseased (48.3 years) was lower than for patients labeled Healthy (51.5 years).",
+      "new_text": "After median imputation, the mean age for patients labeled Diseased (48.3 years) was lower than for patients labeled Healthy (51.5 years).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "After median imputation and percentile clipping, mean blood pressure was higher for patients labeled Diseased (122.1) than for patients labeled At Risk (119.6).",
+      "new_text": "After median imputation and percentile clipping, mean blood pressure was higher for patients labeled Diseased (122.6) than for patients labeled At Risk (121.6).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "After median imputation and percentile clipping, mean cholesterol was higher for patients labeled Diseased (209.7) than for patients labeled Healthy (201.5).",
+      "new_text": "After median imputation and percentile clipping, mean cholesterol was higher for patients labeled Diseased (209.6) than for patients labeled Healthy (201.4).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The age difference between patients labeled Diseased and Healthy was not statistically significant by a two-sided Welch t-test (p = 0.450).",
+      "new_text": "The age difference between patients labeled Diseased and Healthy was not statistically significant by a two-sided Welch t-test (p = 0.450).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The blood pressure difference between patients labeled Diseased and At Risk was not statistically significant by a two-sided Welch t-test (p = 0.517).",
+      "new_text": "The blood pressure difference between patients labeled Diseased and At Risk was not statistically significant by a two-sided Welch t-test (p = 0.859).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The cholesterol difference between patients labeled Diseased and Healthy was not statistically significant by a two-sided Welch t-test (p = 0.171).",
+      "new_text": "The cholesterol difference between patients labeled Diseased and Healthy was not statistically significant by a two-sided Welch t-test (p = 0.167).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Patients labeled Diseased had the highest mean cholesterol among the diagnosis groups after percentile clipping.",
+      "new_text": "Patients labeled Diseased had the highest mean cholesterol among the diagnosis groups after percentile clipping.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C8",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The dataset contains 100 medical records.",
+      "new_text": "The dataset contains 84 medical records.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C9",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The dataset contains 3 distinct nonmissing diagnosis labels.",
+      "new_text": "The dataset contains 3 distinct nonmissing diagnosis labels.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

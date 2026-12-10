@@ -1,0 +1,16 @@
+{
+  "n_customers": 30000,
+  "default_count": 6636,
+  "overall_default_rate": 0.2212,
+  "mean_limit_default": 130109.65641952984,
+  "mean_limit_nondefault": 178099.72607430234,
+  "limit_welch_p": 3.3641002455114755e-178,
+  "mean_pay_amt1_default": 3397.0441531042798,
+  "mean_pay_amt1_nondefault": 6307.337356617018,
+  "pay_amt1_welch_p": 3.545865445389793e-68,
+  "default_rate_pay0_positive": 0.5029334115576415,
+  "default_rate_pay0_nonpositive": 0.13834009145026313,
+  "pay0_default_chi2_p": 0.0,
+  "top_education_label": "High school",
+  "top_education_default_rate": 0.2515761643278422
+}

@@ -32,7 +32,7 @@ The CMSC 848N final report and presentation are due **Dec 8–10, 2026** (writte
   - Known unresolvable discrepancies between the September notes (up to 0.02 accuracy on two rows: pilot dependency graph 0.99/2.9k vs 0.98/3.0k; pilot no-trace agent 0.89/11.1k vs 0.88/11.9k; and `rq_summary.md` excludes the one-time compile cost from no-code dependency-graph tokens while `summary.md` amortizes it).
 - **Preserved suite exports:**
   - Development split: [suite/pilot2_luna/](suite/pilot2_luna/) on `main` (frozen `analysis.py`, `results.json`, `report.json`, patches, gold labels, and unreviewed `claims_review.csv`).
-  - Suites A and B: `suite/dsb_luna/` and `suite/dsb_luna_more/` on branch `wip/2026-11-17-sailor-cmsc848n-claims` (note: `dsb_luna_more` includes `dsb_human_9`, a second independent Codex analysis of the UCI heart-disease task).
+  - Suites A and B: `suite/dsb_luna/` and `suite/dsb_luna_more/` on `main` (copied from branch `wip/2026-11-17-sailor-cmsc848n-claims` on 2026-12-10) (note: `dsb_luna_more` includes `dsb_human_9`, a second independent Codex analysis of the UCI heart-disease task).
   - **Suite importer (`claimrev/suite_import.py`, `claimrev import --run pilot2_luna`):** built and verified on Zaratan; rebuilds `runs/` from `suite/`, re-runs each frozen analysis, and reproduces all 23 pilot gold labels (`adult` `roc_auc` differs by ~1e-6 relative, no label affected).
   - **Offline model bridge (`claimrev/llm.py`, `<model>@offline:<dir>`, `scripts/offline_llm_claude.py`):** allows single-call methods (`critique-v2`, `retrieve-v2`, `depgraph`, `re-execution only`) to run via tool-free `claude -p` calls under full / vague / silent changelogs and simultaneous corrections (69 tests passed, 1 skipped on Zaratan).
 
@@ -74,7 +74,7 @@ See [results/summary.md](results/summary.md) for full tables:
 2. **Code repo reproducibility:** verified tests (`uv run pytest -q tests`, 69 passed, 1 skipped on Zaratan), updated docs, and archived `results/summary.md`.
 3. **New single-call runs with Claude reviser (in progress, awaiting `claude auth login`):** run `critique-v2`, `retrieve-v2`, `depgraph` (+ shuffled links), and `re-execution only` via the offline bridge on `pilot2_luna` under full / vague / silent changelogs and simultaneous corrections (`combos`), scored with `--strict` + revision F1 + paired bootstrap CIs.
 
-4. **Held-out evaluation (in progress, 2026-12-10):** run `heldout_claude` on Nexus. Analyses are done (25 of 26 usable; `qrdata_pm25_2011_durham` produced no `analysis.py`); corrections and gold labels are being generated; revision runs and scoring are next. Summarise in `results/heldout.md`.
+4. **Held-out evaluation (done 2026-12-10):** run `heldout_claude` on Nexus, 24 analyses, 123 corrections, all methods plus vague / silent changelogs for re-execution, dependency graph and the agent. Results and reading in [results/heldout.md](results/heldout.md); the development pattern repeats and links add at most +0.02 F1 over re-execution (no changelog only).
 
 ### Tier 2 — ICML / Datasets & Benchmarks submission (post-semester, per Furong's feedback)
 1. **Hard-setting headroom:** measure plain re-execution and all baselines on vague/silent changelogs, simultaneous corrections, stale/buried scripts, and no-named-outputs.
@@ -93,6 +93,7 @@ See [results/summary.md](results/summary.md) for full tables:
 
 - **Location:** `~/cmsc848n-claims` on `nexusclip` (needs the UMD VPN). `uv sync`, then `uv run pytest -q tests` (70 passed; systemd user scopes work on the login node, so the sandbox tests run).
 - **Held-out sources:** `external/BLADE` (github.com/behavioral-data/BLADE) and `external/QRData` (github.com/xxxiaol/QRData, with `benchmark/data.zip` unzipped); `external/` is not committed.
+- **Slurm:** compute nodes have no systemd user bus, so set `CLAIMREV_NO_SCOPE=1`; `tron` (`--account=nexus`), `clip` and `class` partitions all work.
 - **Models:** the Claude Code CLI is signed in there. No vLLM environment or open-model weights are installed.
 
 ## Conventions

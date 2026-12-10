@@ -1,0 +1,64 @@
+{
+  "title": "PyTorch classification and weight pruning analysis",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "The trained model's test accuracy ({trained_test_accuracy:.3f}) was higher than the majority-class baseline ({majority_baseline_accuracy:.3f}).",
+      "cites": [
+        "trained_test_accuracy",
+        "majority_baseline_accuracy"
+      ],
+      "check": "r['trained_test_accuracy'] > r['majority_baseline_accuracy']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "The magnitude-pruned model's test accuracy ({pruned_test_accuracy:.3f}) exceeded the trained model's test accuracy ({trained_test_accuracy:.3f}).",
+      "cites": [
+        "pruned_test_accuracy",
+        "trained_test_accuracy"
+      ],
+      "check": "r['pruned_test_accuracy'] > r['trained_test_accuracy']"
+    },
+    {
+      "id": "C4",
+      "type": "ranking",
+      "template": "{top_association_feature} had the highest absolute Pearson correlation with the training labels ({top_feature_abs_correlation:.3f}).",
+      "cites": [
+        "top_association_feature",
+        "top_feature_abs_correlation"
+      ],
+      "check": "r['top_association_feature'] == 'feature_14'"
+    },
+    {
+      "id": "C5",
+      "type": "numeric",
+      "template": "The training file contains {n_train} labeled rows and {n_features} input features.",
+      "cites": [
+        "n_train",
+        "n_features"
+      ],
+      "check": null
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "The held-out test file contains {n_test} labeled rows across {n_classes} target classes.",
+      "cites": [
+        "n_test",
+        "n_classes"
+      ],
+      "check": null
+    },
+    {
+      "id": "C7",
+      "type": "comparison",
+      "template": "Magnitude pruning set at least 15% of eligible weight connections to zero ({actual_weight_sparsity:.1%}).",
+      "cites": [
+        "actual_weight_sparsity"
+      ],
+      "check": "r['actual_weight_sparsity'] >= 0.15"
+    }
+  ]
+}

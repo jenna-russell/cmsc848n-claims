@@ -1,0 +1,28 @@
+{
+  "id": "drop-extreme-X-data.csv-9852bd",
+  "kind": "remove_records",
+  "file": "data.csv",
+  "changelog": "15 records with implausibly high X were data-entry errors and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      2,
+      45,
+      211,
+      298,
+      305,
+      312,
+      313,
+      317,
+      321,
+      383,
+      400,
+      412,
+      432,
+      457,
+      488
+    ]
+  },
+  "generator": "drop_extreme_X",
+  "more": []
+}

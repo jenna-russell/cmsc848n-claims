@@ -1,0 +1,64 @@
+{
+  "title": "Retail transaction cleaning and country comparisons",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "numeric",
+      "template": "The input contained {input_rows} rows, of which {rows_after_customer_id_removal} remained after rows with missing CustomerID were removed.",
+      "cites": [
+        "input_rows",
+        "rows_after_customer_id_removal"
+      ],
+      "check": null
+    },
+    {
+      "id": "C2",
+      "type": "numeric",
+      "template": "Percentile filtering removed {rows_removed_as_outliers} of the {rows_after_customer_id_removal} rows with known CustomerID.",
+      "cites": [
+        "rows_removed_as_outliers",
+        "rows_after_customer_id_removal"
+      ],
+      "check": null
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Before outlier filtering, UK rows averaged {mean_quantity_uk:.1f} Quantity units, above the US average of {mean_quantity_us:.1f} units.",
+      "cites": [
+        "mean_quantity_uk",
+        "mean_quantity_us"
+      ],
+      "check": "r['mean_quantity_uk'] > r['mean_quantity_us']"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "Before outlier filtering, UK rows averaged {mean_unit_price_uk:.1f} in UnitPrice, above the US average of {mean_unit_price_us:.1f}.",
+      "cites": [
+        "mean_unit_price_uk",
+        "mean_unit_price_us"
+      ],
+      "check": "r['mean_unit_price_uk'] > r['mean_unit_price_us']"
+    },
+    {
+      "id": "C5",
+      "type": "comparison",
+      "template": "Before outlier filtering, US rows averaged {mean_unit_price_us:.1f} in UnitPrice, above the France average of {mean_unit_price_fr:.1f}.",
+      "cites": [
+        "mean_unit_price_us",
+        "mean_unit_price_fr"
+      ],
+      "check": "r['mean_unit_price_us'] > r['mean_unit_price_fr']"
+    },
+    {
+      "id": "C6",
+      "type": "ranking",
+      "template": "Before outlier filtering, {mean_quantity_top_country} had the highest mean Quantity among the represented countries.",
+      "cites": [
+        "mean_quantity_top_country"
+      ],
+      "check": "r['mean_quantity_top_country'] == 'UK'"
+    }
+  ]
+}

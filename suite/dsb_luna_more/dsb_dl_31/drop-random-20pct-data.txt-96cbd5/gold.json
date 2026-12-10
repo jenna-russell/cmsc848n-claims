@@ -1,0 +1,106 @@
+{
+  "task_id": "dsb_dl_31",
+  "intervention_id": "drop-random-20pct-data.txt-96cbd5",
+  "outcome": "numbers_only",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The first half of valid draws had a higher mean blue-ball number (8.820) than the second half (8.722).",
+      "new_text": "The first half of valid draws had a higher mean blue-ball number (8.855) than the second half (8.707).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The CNN averaged more red-ball hits per held-out draw (1.040) than the historical-frequency baseline (0.985).",
+      "new_text": "The CNN averaged more red-ball hits per held-out draw (1.075) than the historical-frequency baseline (1.044).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Historical blue-ball frequencies differed from a uniform distribution at the 5% level (chi-square p = 0.042).",
+      "new_text": "Historical blue-ball frequencies differed from a uniform distribution at the 5% level (chi-square p = 0.000).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Historical red-ball frequencies did not differ significantly from a uniform distribution at the 5% level (chi-square p = 0.962).",
+      "new_text": "Historical red-ball frequencies did not differ significantly from a uniform distribution at the 5% level (chi-square p = 0.990).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Red ball 22 was drawn most often, appearing 212 times.",
+      "new_text": "Red ball 22 was drawn most often, appearing 169 times.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The analysis retained 1000 valid draws, using 800 for training and 200 for held-out evaluation.",
+      "new_text": "The analysis retained 800 valid draws, using 640 for training and 160 for held-out evaluation.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The CNN's held-out exact seven-ball accuracy was 0.000.",
+      "new_text": "The CNN's held-out exact seven-ball accuracy was 0.000.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C8",
+      "label": "update",
+      "source": "auto",
+      "old_text": "For the next issue, the CNN predicts red balls 13, 15, 19, 22, 23, and 29, with blue ball 16.",
+      "new_text": "For the next issue, the CNN predicts red balls 5, 7, 16, 22, 23, and 29, with blue ball 16.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C9",
+      "label": null,
+      "source": "pending",
+      "old_text": "These held-out results do not establish a dependable predictive advantage for the CNN on future lottery draws.",
+      "new_text": null,
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

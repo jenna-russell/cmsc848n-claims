@@ -1,0 +1,78 @@
+{
+  "title": "Binary classification of positive and negative samples",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Positive samples had a higher mean per-sample feature value ({positive_mean_sample_feature_value:.3f}) than negative samples ({negative_mean_sample_feature_value:.3f}).",
+      "cites": [
+        "positive_mean_sample_feature_value",
+        "negative_mean_sample_feature_value"
+      ],
+      "check": "r['positive_mean_sample_feature_value'] > r['negative_mean_sample_feature_value']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "Positive samples had a higher mean value for {feature_0_name} ({positive_feature_0_mean:.3f}) than negative samples ({negative_feature_0_mean:.3f}).",
+      "cites": [
+        "feature_0_name",
+        "positive_feature_0_mean",
+        "negative_feature_0_mean"
+      ],
+      "check": "r['positive_feature_0_mean'] > r['negative_feature_0_mean']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Positive-class test recall ({test_recall_positive:.3f}) equaled negative-class test recall ({test_recall_negative:.3f}).",
+      "cites": [
+        "test_recall_positive",
+        "test_recall_negative"
+      ],
+      "check": "r['test_recall_positive'] == r['test_recall_negative']"
+    },
+    {
+      "id": "C5",
+      "type": "numeric",
+      "template": "The dataset contains {n_positive_samples} positive samples and {n_negative_samples} negative samples, with {n_features} features per sample.",
+      "cites": [
+        "n_positive_samples",
+        "n_negative_samples",
+        "n_features"
+      ],
+      "check": null
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "On {n_test_samples} held-out samples, the network achieved accuracy {test_accuracy:.3f} and ROC AUC {test_roc_auc:.3f}.",
+      "cites": [
+        "n_test_samples",
+        "test_accuracy",
+        "test_roc_auc"
+      ],
+      "check": null
+    },
+    {
+      "id": "C7",
+      "type": "figure",
+      "template": "Figure `confusion_matrix.png` shows {test_true_negative} negative and {test_true_positive} positive test samples correctly classified, with no errors.",
+      "cites": [
+        "test_true_negative",
+        "test_true_positive"
+      ],
+      "check": "r['test_false_positive'] == 0 and r['test_false_negative'] == 0"
+    },
+    {
+      "id": "C8",
+      "type": "figure",
+      "template": "Figure `roc_curve.png` shows a test ROC AUC of {test_roc_auc:.3f}, above the chance level of {chance_level_auc:.1f}.",
+      "cites": [
+        "test_roc_auc",
+        "chance_level_auc"
+      ],
+      "check": "r['test_roc_auc'] > r['chance_level_auc']"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "drop-extreme-Height-Fish.csv-99eba7",
+  "kind": "remove_records",
+  "file": "Fish.csv",
+  "changelog": "4 records with implausibly high Height were data-entry errors and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      29,
+      31,
+      32,
+      33
+    ]
+  },
+  "generator": "drop_extreme_Height",
+  "more": []
+}

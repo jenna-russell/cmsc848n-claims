@@ -1,0 +1,75 @@
+{
+  "task_id": "dsb_csv_excel_10",
+  "intervention_id": "null-0-input-data.csv-654384",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The training-mean baseline had lower held-out MAE (0.245) than the neural network (0.262).",
+      "new_text": "The training-mean baseline had lower held-out MAE (0.245) than the neural network (0.267).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The training-mean baseline had higher mean held-out R² (-0.025) than the neural network (-0.240).",
+      "new_text": "The training-mean baseline had higher mean held-out R² (-0.025) than the neural network (-0.270).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "A paired test found significantly lower absolute errors for the training-mean baseline than for the neural network (p = 0.0024).",
+      "new_text": "A paired test found significantly lower absolute errors for the training-mean baseline than for the neural network (p = 0.0002).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "Among the 7 outputs, output_0 had the highest neural-network held-out R² (-0.110).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": "Among the 7 outputs, output_2 had the highest neural-network held-out R² (-0.192).",
+      "changed_categories": [
+        "output_2"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The aligned dataset contains 500 samples, 12 input features, and 7 output features.",
+      "new_text": "The aligned dataset contains 500 samples, 12 input features, and 7 output features.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The neural network's mean held-out R² across 7 outputs was -0.240 on 100 test samples.",
+      "new_text": "The neural network's mean held-out R² across 7 outputs was -0.270 on 100 test samples.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

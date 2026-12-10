@@ -1,0 +1,106 @@
+{
+  "task_id": "dsb_human_18",
+  "intervention_id": "unit-flipper-length-mm-10pct-data.csv-937276",
+  "outcome": "null",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Male penguins had a greater mean culmen length (45.8 mm) than female penguins (42.1 mm).",
+      "new_text": "Male penguins had a greater mean culmen length (45.8 mm) than female penguins (42.1 mm).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Mean culmen length differed significantly by sex (Welch t-test, p = 1.23e-10).",
+      "new_text": "Mean culmen length differed significantly by sex (Welch t-test, p = 1.23e-10).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Male penguins had a greater mean culmen depth (17.9 mm) than female penguins (16.4 mm).",
+      "new_text": "Male penguins had a greater mean culmen depth (17.9 mm) than female penguins (16.4 mm).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Mean body mass differed significantly by sex (Welch t-test, p = 4.53e-16).",
+      "new_text": "Mean body mass differed significantly by sex (Welch t-test, p = 4.53e-16).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Male penguins had a greater mean body mass (4544 g) than female penguins (3862 g).",
+      "new_text": "Male penguins had a greater mean body mass (4544 g) than female penguins (3862 g).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The MALE group ranked first in mean body mass (4544 g for males versus 3862 g for females).",
+      "new_text": "The MALE group ranked first in mean body mass (4544 g for males versus 3862 g for females).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "PCA included 342 penguins with at least one recorded measurement, of whom 334 had a usable sex label.",
+      "new_text": "PCA included 342 penguins with at least one recorded measurement, of whom 334 had a usable sex label.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C8",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Logistic regression classified held-out penguins with 91.0% accuracy using the PCA scores.",
+      "new_text": "Logistic regression classified held-out penguins with 91.0% accuracy using the PCA scores.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C9",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Figure `pca_visualization.png` shows PC1 accounting for more measurement variance (47.1%) than PC2 (25.3%).",
+      "new_text": "Figure `pca_visualization.png` shows PC1 accounting for more measurement variance (47.1%) than PC2 (25.3%).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

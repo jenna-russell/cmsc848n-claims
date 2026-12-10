@@ -1,0 +1,74 @@
+{
+  "title": "Hourly sales patterns and short-horizon product forecast",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "雪碧 sold more units ({product_b_total_quantity:.0f} pcs) than 可口可乐 ({product_a_total_quantity:.0f} pcs) in the observed transactions.",
+      "cites": [
+        "product_b_total_quantity",
+        "product_a_total_quantity"
+      ],
+      "check": "r['product_b_total_quantity'] > r['product_a_total_quantity']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "雪碧 generated more recorded sales revenue ({product_b_total_amount:.2f} CNY) than 可口可乐 ({product_a_total_amount:.2f} CNY).",
+      "cites": [
+        "product_b_total_amount",
+        "product_a_total_amount"
+      ],
+      "check": "r['product_b_total_amount'] > r['product_a_total_amount']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "支付宝 transactions had a higher mean amount ({payment_b_mean_amount:.2f} CNY) than 微信 transactions ({payment_a_mean_amount:.2f} CNY).",
+      "cites": [
+        "payment_b_mean_amount",
+        "payment_a_mean_amount"
+      ],
+      "check": "r['payment_b_mean_amount'] > r['payment_a_mean_amount']"
+    },
+    {
+      "id": "C4",
+      "type": "significance",
+      "template": "Mean purchase quantity per transaction did not differ significantly between 可口可乐 and 雪碧 (Welch test, p = {product_quantity_welch_p:.3f}).",
+      "cites": [
+        "product_quantity_welch_p"
+      ],
+      "check": "r['product_quantity_welch_p'] >= 0.05"
+    },
+    {
+      "id": "C5",
+      "type": "ranking",
+      "template": "{top_product} ranked first in total purchased quantity, with {top_product_total_quantity:.0f} pcs.",
+      "cites": [
+        "top_product",
+        "top_product_total_quantity"
+      ],
+      "check": "r['top_product'] == '雪碧'"
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "The analysis includes {n_transactions} valid transactions.",
+      "cites": [
+        "n_transactions"
+      ],
+      "check": null
+    },
+    {
+      "id": "C7",
+      "type": "numeric",
+      "template": "The model forecasts {forecast_horizon} hourly intervals for {top_product}, with mean predicted quantity {forecast_mean_quantity:.2f} pcs per hour.",
+      "cites": [
+        "forecast_horizon",
+        "top_product",
+        "forecast_mean_quantity"
+      ],
+      "check": null
+    }
+  ]
+}

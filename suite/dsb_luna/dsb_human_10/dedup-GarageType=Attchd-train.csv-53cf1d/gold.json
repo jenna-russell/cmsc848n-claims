@@ -1,0 +1,97 @@
+{
+  "task_id": "dsb_human_10",
+  "intervention_id": "dedup-GarageType=Attchd-train.csv-53cf1d",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The labeled training set contains 1,460 homes, and the unlabeled Kaggle test set contains 1,459 homes.",
+      "new_text": "The labeled training set contains 1,025 homes, and the unlabeled Kaggle test set contains 1,459 homes.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Homes in the higher overall-quality band had a higher median sale price ($285,000) than homes in the lower band ($127,750).",
+      "new_text": "Homes in the higher overall-quality band had a higher median sale price ($302,488) than homes in the lower band ($124,950).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Mean sale price was higher in the higher-quality band, and the Welch two-sample t-test found a significant difference (p = 3.55e-79).",
+      "new_text": "Mean sale price was higher in the higher-quality band, and the Welch two-sample t-test found a significant difference (p = 7.26e-53).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Newer homes had a higher median sale price ($223,750) than older homes ($136,250).",
+      "new_text": "Newer homes had a higher median sale price ($224,700) than older homes ($132,000).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Homes with multi-car garages had a higher median sale price ($186,600) than homes with no garage ($100,000).",
+      "new_text": "Homes with multi-car garages had a higher median sale price ($179,720) than homes with no garage ($100,000).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "Among neighborhoods with at least 10 labeled sales, NridgHt had the highest median sale price ($315,000).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": "Among neighborhoods with at least 10 labeled sales, StoneBr had the highest median sale price ($361,919).",
+      "changed_categories": [
+        "StoneBr"
+      ]
+    },
+    {
+      "claim_id": "C7",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Figure `visualizations.png` plots above-ground living area against sale price and shows a positive association (Pearson r = 0.71).",
+      "new_text": "Figure `visualizations.png` plots above-ground living area against sale price and shows a positive association (Pearson r = 0.73).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C8",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Cross-validated out-of-fold estimates produced a mean absolute error of $17,517 and a root mean squared error of $30,353.",
+      "new_text": "Cross-validated out-of-fold estimates produced a mean absolute error of $18,235 and a root mean squared error of $31,910.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

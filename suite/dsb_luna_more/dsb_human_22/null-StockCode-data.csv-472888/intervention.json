@@ -1,0 +1,26 @@
+{
+  "id": "null-StockCode-data.csv-472888",
+  "kind": "null",
+  "file": "data.csv",
+  "changelog": "The StockCode column in data.csv was re-exported from the source system with corrected values.",
+  "patch": {
+    "op": "set_values",
+    "column": "StockCode",
+    "rows": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "values": [
+      "C",
+      "D",
+      "E",
+      "B",
+      "A"
+    ]
+  },
+  "generator": "null_StockCode",
+  "more": []
+}

@@ -64,10 +64,13 @@ class Sandbox:
         }
 
     def run_script(self, workdir: Path, script: str = "analysis.py") -> ExecResult:
-        _require_user_scopes()
         ns = "-rn" if self.isolate_network else "-r"
-        cmd = ["systemd-run", "--user", "--scope", "--quiet", "-p", f"TasksMax={self.max_tasks}",
-               "unshare", ns, "--pid", "--fork", "--kill-child", str(self.python), script]
+        cmd = ["unshare", ns, "--pid", "--fork", "--kill-child", str(self.python), script]
+        if os.environ.get("CLAIMREV_NO_SCOPE") != "1":
+            _require_user_scopes()
+            cmd = ["systemd-run", "--user", "--scope", "--quiet", "-p", f"TasksMax={self.max_tasks}", *cmd]
+        # CLAIMREV_NO_SCOPE=1: inside a batch job with no systemd user bus (e.g. a Slurm compute node), where the
+        # scheduler's cgroup already bounds the job; the namespaces (network, pid) are still applied.
         start = time.monotonic()
         try:
             proc = subprocess.run(cmd, cwd=workdir, env=self._env(workdir), capture_output=True,

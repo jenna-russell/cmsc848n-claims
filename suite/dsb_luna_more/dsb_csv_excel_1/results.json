@@ -1,0 +1,13 @@
+{
+  "n_source_data_rows": 100,
+  "g_second_row": 97.0,
+  "n_d_range_rows": 51,
+  "n_f18_rows": 33,
+  "n_d_and_f_rows": 15,
+  "n_filtered_rows": 0,
+  "n_values_copied": 0,
+  "mean_g_d_range": 53.21568627450981,
+  "mean_g_f18": 55.303030303030305,
+  "max_g_d_and_f": 94.0,
+  "max_g_d_and_f_row": "row 78"
+}

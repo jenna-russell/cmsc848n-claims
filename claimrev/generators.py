@@ -71,8 +71,12 @@ def candidates(table: Table, file: str, analysis_py: Path, seed: int = 0) -> lis
         add(InterventionKind.REMOVE_RECORDS, f"drop_extreme_{col}",
             f"{len(top)} records with implausibly high {col} were data-entry errors and have been removed.",
             RemoveRows(rows=sorted(top.tolist())))
+        present = df.index[df[col].notna()]
         for frac in (0.1, 0.3):
-            idx = sorted(rng.choice(df.index[df[col].notna()], size=max(1, int(frac * len(df))), replace=False).tolist())
+            if not len(present):
+                break
+            # a sparse column can hold fewer values than the requested share of rows
+            idx = sorted(rng.choice(present, size=min(len(present), max(1, int(frac * len(df)))), replace=False).tolist())
             add(InterventionKind.CORRECT_VALUE, f"unit_{col}_{int(frac * 100)}pct",
                 f"{len(idx)} values of {col} had been recorded at double their true value and have been halved.",
                 SetValues(column=col, rows=idx, values=_fmt(df.loc[idx, col] / 2, df[col])))

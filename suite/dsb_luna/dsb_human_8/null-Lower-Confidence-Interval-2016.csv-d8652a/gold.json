@@ -1,0 +1,106 @@
+{
+  "task_id": "dsb_human_8",
+  "intervention_id": "null-Lower-Confidence-Interval-2016.csv-d8652a",
+  "outcome": "null",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The analysis contains 782 country-year observations from 170 countries across 5 years.",
+      "new_text": "The analysis contains 782 country-year observations from 170 countries across 5 years.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Countries in the high GDP per capita tercile had a higher mean happiness score (6.43) than those in the low tercile (4.36).",
+      "new_text": "Countries in the high GDP per capita tercile had a higher mean happiness score (6.43) than those in the low tercile (4.36).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The high GDP tercile mean score was significantly higher than the low tercile mean (Welch test, p = 9.74e-126).",
+      "new_text": "The high GDP tercile mean score was significantly higher than the low tercile mean (Welch test, p = 9.74e-126).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The high social support tercile had a higher mean happiness score (6.19) than the low tercile (4.55).",
+      "new_text": "The high social support tercile had a higher mean happiness score (6.19) than the low tercile (4.55).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The high life expectancy tercile had a higher mean happiness score (6.37) than the low tercile (4.33).",
+      "new_text": "The high life expectancy tercile had a higher mean happiness score (6.37) than the low tercile (4.33).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Australia and New Zealand had the highest regional mean happiness score (7.29).",
+      "new_text": "Australia and New Zealand had the highest regional mean happiness score (7.29).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Figure `scatter_plot.png` shows a positive association between gdp_per_capita and happiness score.",
+      "new_text": "Figure `scatter_plot.png` shows a positive association between gdp_per_capita and happiness score.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C8",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The gdp_per_capita=high association rule has lift 2.20 and confidence 73.6% for the high happiness tercile.",
+      "new_text": "The gdp_per_capita=high association rule has lift 2.20 and confidence 73.6% for the high happiness tercile.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C9",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Among 149 countries present in both endpoint years, mean happiness was 5.43 in 2019 and 5.38 in 2015.",
+      "new_text": "Among 149 countries present in both endpoint years, mean happiness was 5.43 in 2019 and 5.38 in 2015.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

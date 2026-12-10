@@ -1,0 +1,15 @@
+{
+  "n_training_days": 151,
+  "n_forecast_days": 49,
+  "training_value1_mean": 0.11288288980722427,
+  "forecast_actual_value1_mean": -0.23509463623747945,
+  "forecast_lstm_mean": -0.2924641639387825,
+  "forecast_lstm_mae": 0.08774561078570044,
+  "forecast_persistence_mae": 0.8842217067215041,
+  "forecast_trend_mae": 0.5883539873329184,
+  "forecast_lstm_rmse": 0.10992027375292489,
+  "forecast_persistence_rmse": 1.0338466987257295,
+  "forecast_trend_rmse": 0.6762199885683072,
+  "forecast_lstm_bias": -0.05736952770130303,
+  "lowest_mae_model": "LSTM"
+}

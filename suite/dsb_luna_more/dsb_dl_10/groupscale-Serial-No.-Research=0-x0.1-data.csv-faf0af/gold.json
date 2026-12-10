@@ -1,0 +1,84 @@
+{
+  "task_id": "dsb_dl_10",
+  "intervention_id": "groupscale-Serial-No.-Research=0-x0.1-data.csv-faf0af",
+  "outcome": "null",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Applicants reporting research experience had a higher mean recorded admission chance (0.796) than applicants not reporting research (0.638).",
+      "new_text": "Applicants reporting research experience had a higher mean recorded admission chance (0.796) than applicants not reporting research (0.638).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The research-group difference was statistically significant by Welch's t-test (p = 8.97e-34).",
+      "new_text": "The research-group difference was statistically significant by Welch's t-test (p = 8.97e-34).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Applicants with GRE scores above the median (317) had a higher mean recorded admission chance (0.825) than applicants at or below the median (0.630).",
+      "new_text": "Applicants with GRE scores above the median (317) had a higher mean recorded admission chance (0.825) than applicants at or below the median (0.630).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Applicants with TOEFL scores above the median (107) had a higher mean recorded admission chance (0.823) than applicants at or below the median (0.635).",
+      "new_text": "Applicants with TOEFL scores above the median (107) had a higher mean recorded admission chance (0.823) than applicants at or below the median (0.635).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "University rating 5 had the highest mean recorded admission chance (0.888) among rating groups.",
+      "new_text": "University rating 5 had the highest mean recorded admission chance (0.888) among rating groups.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The analysis includes 400 applicants with a recorded admission chance.",
+      "new_text": "The analysis includes 400 applicants with a recorded admission chance.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The regression model's mean absolute error on the seeded holdout set was 0.054 admission-chance units.",
+      "new_text": "The regression model's mean absolute error on the seeded holdout set was 0.054 admission-chance units.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

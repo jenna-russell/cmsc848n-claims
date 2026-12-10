@@ -1,0 +1,26 @@
+{
+  "id": "null-Login-data.csv-3d8c93",
+  "kind": "null",
+  "file": "data.csv",
+  "changelog": "The Login column in data.csv was re-exported from the source system with corrected values.",
+  "patch": {
+    "op": "set_values",
+    "column": "Login",
+    "rows": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "values": [
+      "TomJerry",
+      "JaneSmith",
+      "JohnDoe",
+      "AnnFranklin",
+      "AliceWonder"
+    ]
+  },
+  "generator": "null_Login",
+  "more": []
+}

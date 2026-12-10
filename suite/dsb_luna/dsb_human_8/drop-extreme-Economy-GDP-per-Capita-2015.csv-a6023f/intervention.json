@@ -1,0 +1,17 @@
+{
+  "id": "drop-extreme-Economy-GDP-per-Capita-2015.csv-a6023f",
+  "kind": "remove_records",
+  "file": "2015.csv",
+  "changelog": "4 records with implausibly high Economy (GDP per Capita) were data-entry errors and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      16,
+      23,
+      27,
+      38
+    ]
+  },
+  "generator": "drop_extreme_Economy (GDP per Capita)",
+  "more": []
+}

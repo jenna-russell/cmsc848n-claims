@@ -1,0 +1,21 @@
+{
+  "n_individuals": 36,
+  "n_rows_selected": 29,
+  "n_weight_imputed": 8,
+  "mean_salary_region_a": 14514.6,
+  "mean_salary_region_b": 9967.7,
+  "mean_observed_weight_region_c": 74.45666666666666,
+  "mean_observed_weight_region_a": 71.24000000000001,
+  "mean_height_region_a": 175.09333333333333,
+  "mean_height_region_c": 182.01166666666666,
+  "mean_age_region_b": 56.0,
+  "mean_age_region_c": 56.625,
+  "top_salary_region": "A",
+  "top_salary_region_mean": 14514.6,
+  "missing_proportion_weight": 0.2222222222222222,
+  "missing_proportion_salary": 0.2222222222222222,
+  "missing_proportion_id": 0.0,
+  "missing_proportion_region": 0.0,
+  "missing_proportion_height": 0.0,
+  "missing_proportion_age": 0.25
+}

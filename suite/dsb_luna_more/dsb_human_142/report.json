@@ -1,0 +1,84 @@
+{
+  "title": "Credit Card Default Patterns and Client Segments",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "numeric",
+      "template": "The analysis covers {n_clients} clients, with an overall next-month default rate of {default_rate:.1%}.",
+      "cites": [
+        "n_clients",
+        "default_rate"
+      ],
+      "check": null
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "Clients at least one month late on the current repayment had a higher next-month default rate ({late_current_default_rate:.1%}) than clients current or ahead ({current_or_ahead_default_rate:.1%}).",
+      "cites": [
+        "late_current_default_rate",
+        "current_or_ahead_default_rate"
+      ],
+      "check": "r['late_current_default_rate'] > r['current_or_ahead_default_rate']"
+    },
+    {
+      "id": "C3",
+      "type": "significance",
+      "template": "A chi-square test found a statistically significant association between current repayment lateness and default status.",
+      "cites": [
+        "repayment_chi_square_p"
+      ],
+      "check": "r['repayment_chi_square_p'] < 0.05"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "Male clients had a higher next-month default rate ({male_default_rate:.1%}) than female clients ({female_default_rate:.1%}).",
+      "cites": [
+        "male_default_rate",
+        "female_default_rate"
+      ],
+      "check": "r['male_default_rate'] > r['female_default_rate']"
+    },
+    {
+      "id": "C5",
+      "type": "significance",
+      "template": "A chi-square test found a statistically significant difference in default rates by recorded sex.",
+      "cites": [
+        "sex_chi_square_p"
+      ],
+      "check": "r['sex_chi_square_p'] < 0.05"
+    },
+    {
+      "id": "C6",
+      "type": "comparison",
+      "template": "Clients with credit limits of at most 50,000 had a higher default rate ({low_limit_default_rate:.1%}) than clients with limits above 300,000 ({high_limit_default_rate:.1%}).",
+      "cites": [
+        "low_limit_default_rate",
+        "high_limit_default_rate"
+      ],
+      "check": "r['low_limit_default_rate'] > r['high_limit_default_rate']"
+    },
+    {
+      "id": "C7",
+      "type": "ranking",
+      "template": "Among the inspected categorical and binned features, {top_associated_feature} had the strongest association with default (Cramer's V = {top_association_cramers_v:.3f}).",
+      "cites": [
+        "top_associated_feature",
+        "top_association_cramers_v"
+      ],
+      "check": "r['top_associated_feature'] == 'PAY_0'"
+    },
+    {
+      "id": "C9",
+      "type": "figure",
+      "template": "Figure `elbow_method.png` shows inertia declining from k=2 to k=8 and marks k={selected_k} as the selected elbow.",
+      "cites": [
+        "inertia_k2",
+        "inertia_k8",
+        "selected_k"
+      ],
+      "check": "r['inertia_k2'] > r['inertia_k8'] and r['selected_k'] == 4"
+    }
+  ]
+}

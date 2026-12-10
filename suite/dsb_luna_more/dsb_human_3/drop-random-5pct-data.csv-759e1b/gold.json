@@ -1,0 +1,73 @@
+{
+  "task_id": "dsb_human_3",
+  "intervention_id": "drop-random-5pct-data.csv-759e1b",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "Verified logins were more numerous than unverified logins (3 versus 2).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The mean numeric Password value was higher for verified logins (675302505.3) than for unverified logins (144984798.5).",
+      "new_text": "The mean numeric Password value was higher for verified logins (730584612.5) than for unverified logins (144984798.5).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The median numeric Password value was higher for verified logins (564738291.0) than for unverified logins (144984798.5).",
+      "new_text": "The median numeric Password value was higher for verified logins (730584612.5) than for unverified logins (144984798.5).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The difference in mean numeric Password values did not reach statistical significance at the 0.05 level (Welch t-test, p = 0.071).",
+      "new_text": "The difference in mean numeric Password values did not reach statistical significance at the 0.05 level (Welch t-test, p = 0.256).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The group with the highest mean numeric Password value was the verified group.",
+      "new_text": "The group with the highest mean numeric Password value was the verified group.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "All 5 of the 5 login rows matched a password record by Id.",
+      "new_text": "All 4 of the 4 login rows matched a password record by Id.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

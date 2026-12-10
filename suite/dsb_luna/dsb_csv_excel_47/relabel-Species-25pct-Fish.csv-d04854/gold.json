@@ -1,0 +1,64 @@
+{
+  "task_id": "dsb_csv_excel_47",
+  "intervention_id": "relabel-Species-25pct-Fish.csv-d04854",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The analysis uses 122 samples from Bream, Roach, Parkki, and Perch, with 114 for training and 8 for testing.",
+      "new_text": "The analysis uses 113 samples from Bream, Roach, Parkki, and Perch, with 105 for training and 8 for testing.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "KNN with k=5 had higher test accuracy (0.500) than KNN with k=15 (0.375).",
+      "new_text": "KNN with k=5 had higher test accuracy (0.625) than KNN with k=15 (0.250).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "KNN with k=15 had higher test accuracy (0.375) than KNN with k=100 (0.250).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "Among k values 1, 5, 15, and 100, k=1 had the highest test accuracy (0.625).",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": "Among k values 1, 5, 15, and 100, k=5 had the highest test accuracy (0.625).",
+      "changed_categories": [
+        "5"
+      ]
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The test set contains 2 Bream, 2 Roach, 2 Parkki, and 2 Perch samples.",
+      "new_text": "The test set contains 2 Bream, 2 Roach, 2 Parkki, and 2 Perch samples.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

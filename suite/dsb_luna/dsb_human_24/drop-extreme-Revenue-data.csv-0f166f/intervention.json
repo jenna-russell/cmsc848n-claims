@@ -1,0 +1,16 @@
+{
+  "id": "drop-extreme-Revenue-data.csv-0f166f",
+  "kind": "remove_records",
+  "file": "data.csv",
+  "changelog": "3 records with implausibly high Revenue were data-entry errors and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      56,
+      62,
+      73
+    ]
+  },
+  "generator": "drop_extreme_Revenue",
+  "more": []
+}

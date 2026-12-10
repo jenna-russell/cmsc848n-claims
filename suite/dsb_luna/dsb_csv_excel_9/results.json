@@ -1,0 +1,16 @@
+{
+  "analysis_date": "2024-01-01",
+  "strong_stock_count": 1,
+  "strong_stock_share": 0.2,
+  "non_strong_stock_count": 4,
+  "latest_stock_count": 5,
+  "mean_close_latest": 345.97874354408043,
+  "median_close_latest": 412.2102060975448,
+  "mean_ma5_latest": 299.2474039386444,
+  "mean_ma20_latest": 310.8258235949913,
+  "top_industry": "Energy",
+  "top_industry_total_count": 1,
+  "industry_count": 5,
+  "all_classified_stock_count": 5,
+  "non_strong_close_mean": 329.42087790571435
+}

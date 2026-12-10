@@ -1,0 +1,43 @@
+{
+  "id": "drop-extreme-blue-data.txt-ee738f",
+  "kind": "remove_records",
+  "file": "data.txt",
+  "changelog": "30 records with implausibly high blue were data-entry errors and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      8,
+      12,
+      18,
+      19,
+      45,
+      50,
+      55,
+      66,
+      86,
+      88,
+      91,
+      103,
+      149,
+      187,
+      188,
+      192,
+      205,
+      211,
+      220,
+      231,
+      241,
+      249,
+      258,
+      270,
+      283,
+      297,
+      298,
+      301,
+      312,
+      315
+    ]
+  },
+  "generator": "drop_extreme_blue",
+  "more": []
+}

@@ -1,0 +1,98 @@
+{
+  "title": "Naive Bayes performance and economic indicators of house price rises",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "numeric",
+      "template": "The cleaned dataset contains {n_rows_clean} yearly records and {n_features} input features.",
+      "cites": [
+        "n_rows_clean",
+        "n_features"
+      ],
+      "check": null
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "No-large-rise years ({n_negative}) outnumbered large-rise years ({n_positive}) in the target labels.",
+      "cites": [
+        "n_negative",
+        "n_positive"
+      ],
+      "check": "r['n_negative'] > r['n_positive']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Years with high M2 growth had a higher large-rise rate ({m2_high_price_rise_rate:.1%}) than years with low M2 growth ({m2_low_price_rise_rate:.1%}).",
+      "cites": [
+        "m2_high_price_rise_rate",
+        "m2_low_price_rise_rate"
+      ],
+      "check": "r['m2_high_price_rise_rate'] > r['m2_low_price_rise_rate']"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "Years with high land-supply growth had a lower large-rise rate ({land_high_price_rise_rate:.1%}) than years with low land-supply growth ({land_low_price_rise_rate:.1%}).",
+      "cites": [
+        "land_high_price_rise_rate",
+        "land_low_price_rise_rate"
+      ],
+      "check": "r['land_high_price_rise_rate'] < r['land_low_price_rise_rate']"
+    },
+    {
+      "id": "C5",
+      "type": "comparison",
+      "template": "Net-inflow years had a higher large-rise rate ({inflow_price_rise_rate:.1%}) than no-inflow years ({no_inflow_price_rise_rate:.1%}).",
+      "cites": [
+        "inflow_price_rise_rate",
+        "no_inflow_price_rise_rate"
+      ],
+      "check": "r['inflow_price_rise_rate'] > r['no_inflow_price_rise_rate']"
+    },
+    {
+      "id": "C6",
+      "type": "ranking",
+      "template": "Among the {n_condition_states} economic-indicator states, {top_condition} had the highest observed large-rise rate ({top_condition_price_rise_rate:.1%}).",
+      "cites": [
+        "n_condition_states",
+        "top_condition",
+        "top_condition_price_rise_rate"
+      ],
+      "check": "r['top_condition'] == 'Land supply growth <=10%'"
+    },
+    {
+      "id": "C7",
+      "type": "comparison",
+      "template": "GaussianNB and MultinomialNB tied on leave-one-out accuracy at {gaussian_accuracy:.1%}.",
+      "cites": [
+        "gaussian_accuracy",
+        "multinomial_accuracy"
+      ],
+      "check": "r['gaussian_accuracy'] == r['multinomial_accuracy']"
+    },
+    {
+      "id": "C8",
+      "type": "figure",
+      "template": "Figure model_comparison.png shows the two models tied on leave-one-out accuracy at {gaussian_accuracy:.1%}.",
+      "cites": [
+        "gaussian_accuracy",
+        "multinomial_accuracy"
+      ],
+      "check": "r['gaussian_accuracy'] == r['multinomial_accuracy']"
+    },
+    {
+      "id": "C9",
+      "type": "numeric",
+      "template": "In leave-one-out evaluation, GaussianNB detected {gaussian_true_positives} positive cases and missed {gaussian_false_negatives}; MultinomialNB detected {multinomial_true_positives} and missed {multinomial_false_negatives}.",
+      "cites": [
+        "gaussian_true_positives",
+        "gaussian_false_negatives",
+        "multinomial_true_positives",
+        "multinomial_false_negatives"
+      ],
+      "check": null
+    }
+  ]
+}

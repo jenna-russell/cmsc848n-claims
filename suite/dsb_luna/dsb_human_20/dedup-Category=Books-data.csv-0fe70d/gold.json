@@ -1,0 +1,75 @@
+{
+  "task_id": "dsb_human_20",
+  "intervention_id": "dedup-Category=Books-data.csv-0fe70d",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Forward filling increased the number of transactions with a CustomerID from 85 to 100.",
+      "new_text": "Forward filling increased the number of transactions with a CustomerID from 73 to 85.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Outlier filtering retained fewer transactions (98) than the input contained (100).",
+      "new_text": "Outlier filtering retained fewer transactions (83) than the input contained (85).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Mean Amount was higher in the raw input (250.84) than after outlier removal (153.87).",
+      "new_text": "Mean Amount was higher in the raw input (274.16) than after outlier removal (160.24).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "By transaction count, Books was the most frequent category, with 29 transactions.",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": "By transaction count, Electronics was the most frequent category, with 27 transactions.",
+      "changed_categories": [
+        "Electronics"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The cleaned transactions span 4 distinct categories.",
+      "new_text": "The cleaned transactions span 4 distinct categories.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "After Min-Max scaling, Amount ranges from 0.0 to 1.0.",
+      "new_text": "After Min-Max scaling, Amount ranges from 0.0 to 1.0.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

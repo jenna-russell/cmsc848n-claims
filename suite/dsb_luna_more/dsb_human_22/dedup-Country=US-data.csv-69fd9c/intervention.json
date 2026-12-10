@@ -1,0 +1,14 @@
+{
+  "id": "dedup-Country=US-data.csv-69fd9c",
+  "kind": "remove_records",
+  "file": "data.csv",
+  "changelog": "1 records with Country = US were duplicate entries and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      0
+    ]
+  },
+  "generator": "dedup_Country=US",
+  "more": []
+}

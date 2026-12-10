@@ -1,0 +1,72 @@
+{
+  "title": "Missing data and regional patterns in individual records",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "numeric",
+      "template": "The dataset contains {n_individuals} individuals.",
+      "cites": [
+        "n_individuals"
+      ],
+      "check": null
+    },
+    {
+      "id": "C2",
+      "type": "numeric",
+      "template": "{n_rows_selected} rows have at least two observed values among weight, age, and salary.",
+      "cites": [
+        "n_rows_selected"
+      ],
+      "check": null
+    },
+    {
+      "id": "C3",
+      "type": "numeric",
+      "template": "The height-and-region model filled {n_weight_imputed} missing weight values.",
+      "cites": [
+        "n_weight_imputed"
+      ],
+      "check": null
+    },
+    {
+      "id": "C5",
+      "type": "comparison",
+      "template": "Region A individuals had a higher mean observed salary ({mean_salary_region_a:.1f}) than region B individuals ({mean_salary_region_b:.1f}).",
+      "cites": [
+        "mean_salary_region_a",
+        "mean_salary_region_b"
+      ],
+      "check": "r['mean_salary_region_a'] > r['mean_salary_region_b']"
+    },
+    {
+      "id": "C6",
+      "type": "comparison",
+      "template": "Region C individuals had a higher mean observed weight ({mean_observed_weight_region_c:.2f}) than region A individuals ({mean_observed_weight_region_a:.2f}).",
+      "cites": [
+        "mean_observed_weight_region_c",
+        "mean_observed_weight_region_a"
+      ],
+      "check": "r['mean_observed_weight_region_c'] > r['mean_observed_weight_region_a']"
+    },
+    {
+      "id": "C7",
+      "type": "comparison",
+      "template": "Region C individuals had a higher mean height ({mean_height_region_c:.2f}) than region A individuals ({mean_height_region_a:.2f}).",
+      "cites": [
+        "mean_height_region_c",
+        "mean_height_region_a"
+      ],
+      "check": "r['mean_height_region_c'] > r['mean_height_region_a']"
+    },
+    {
+      "id": "C8",
+      "type": "ranking",
+      "template": "Region {top_salary_region} had the highest mean observed salary, at {top_salary_region_mean:.1f}.",
+      "cites": [
+        "top_salary_region",
+        "top_salary_region_mean"
+      ],
+      "check": "r['top_salary_region'] == 'A'"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "gini_coefficient": 0.5069736336647477,
+  "mean_income": 30165.467331501328,
+  "mean_income_15_24": 11440.309412464927,
+  "mean_income_25_54": 34500.35167400079,
+  "mean_income_55_plus": 30827.43246260326,
+  "median_income": 20500.0,
+  "n_age_15_24": 23522,
+  "n_age_25_54": 93399,
+  "n_age_55_plus": 53748,
+  "n_records": 170669,
+  "p_income_25_54_vs_15_24": 0.0,
+  "p_income_55_plus_vs_15_24": 0.0,
+  "p_income_55_plus_vs_25_54": 6.01791934516611e-63,
+  "top_decile_income_share": 0.3740304581774629,
+  "top_mean_income_age_group": "prime-age adults"
+}

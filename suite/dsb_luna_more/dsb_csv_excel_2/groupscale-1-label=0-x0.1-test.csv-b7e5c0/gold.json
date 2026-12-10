@@ -1,0 +1,95 @@
+{
+  "task_id": "dsb_csv_excel_2",
+  "intervention_id": "groupscale-1-label=0-x0.1-test.csv-b7e5c0",
+  "outcome": "null",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Class 0 signals had higher mean per-sample standard deviation (0.712) than class 1 signals (0.243).",
+      "new_text": "Class 0 signals had higher mean per-sample standard deviation (0.712) than class 1 signals (0.243).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The class difference in per-sample standard deviation is significant by Welch's t-test.",
+      "new_text": "The class difference in per-sample standard deviation is significant by Welch's t-test.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Class 0 had greater mean strongest-frequency-bin energy concentration in its STFT images (0.609) than class 1 (0.299).",
+      "new_text": "Class 0 had greater mean strongest-frequency-bin energy concentration in its STFT images (0.609) than class 1 (0.299).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The class difference in strongest-frequency-bin energy concentration is significant by Welch's t-test.",
+      "new_text": "The class difference in strongest-frequency-bin energy concentration is significant by Welch's t-test.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The CNN had equal test recall for class 0 (1.000) and class 1 (1.000).",
+      "new_text": "The CNN had equal test recall for class 0 (1.000) and class 1 (1.000).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The class 0 group had the highest mean per-sample standard deviation.",
+      "new_text": "The class 0 group had the highest mean per-sample standard deviation.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The CNN correctly classified 100.0% of the 500 labeled test signals.",
+      "new_text": "The CNN correctly classified 100.0% of the 500 labeled test signals.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C8",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Filtering retained 1000 of 1000 training samples.",
+      "new_text": "Filtering retained 1000 of 1000 training samples.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

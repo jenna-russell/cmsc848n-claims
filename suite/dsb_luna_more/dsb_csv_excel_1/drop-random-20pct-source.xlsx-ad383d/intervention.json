@@ -1,0 +1,33 @@
+{
+  "id": "drop-random-20pct-source.xlsx-ad383d",
+  "kind": "remove_records",
+  "file": "source.xlsx",
+  "changelog": "20 records in source.xlsx were found to be test entries and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      0,
+      3,
+      25,
+      37,
+      42,
+      48,
+      50,
+      51,
+      53,
+      54,
+      55,
+      63,
+      65,
+      75,
+      76,
+      83,
+      85,
+      92,
+      93,
+      96
+    ]
+  },
+  "generator": "drop_random_20pct",
+  "more": []
+}

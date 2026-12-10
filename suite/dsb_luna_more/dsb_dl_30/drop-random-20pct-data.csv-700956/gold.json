@@ -1,0 +1,95 @@
+{
+  "task_id": "dsb_dl_30",
+  "intervention_id": "drop-random-20pct-data.csv-700956",
+  "outcome": "numbers_only",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The analysis used 150 valid paired observations from data.csv.",
+      "new_text": "The analysis used 120 valid paired observations from data.csv.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Observations in the upper half of X had a higher mean Y (17.65) than observations in the lower half (8.40).",
+      "new_text": "Observations in the upper half of X had a higher mean Y (17.50) than observations in the lower half (8.29).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The positive X-Y regression slope is statistically significant at the 0.05 level (two-sided p = 6.77e-76).",
+      "new_text": "The positive X-Y regression slope is statistically significant at the 0.05 level (two-sided p = 1.6e-60).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The upper X tercile had a higher mean Y (19.22) than both the middle (13.26) and lower (6.59) X terciles.",
+      "new_text": "The upper X tercile had a higher mean Y (18.88) than both the middle (13.18) and lower (6.62) X terciles.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The upper X tercile had the highest mean Y among the three X terciles.",
+      "new_text": "The upper X tercile had the highest mean Y among the three X terciles.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The fitted line has slope 1.973 and intercept 2.951, with R-squared 0.900.",
+      "new_text": "The fitted line has slope 1.997 and intercept 2.730, with R-squared 0.898.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Gradient descent reduced its objective by 98.3% over 2000 updates.",
+      "new_text": "Gradient descent reduced its objective by 98.3% over 2000 updates.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C8",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Figure `training_results.png` shows an increasing fitted line across the observed X values.",
+      "new_text": "Figure `training_results.png` shows an increasing fitted line across the observed X values.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

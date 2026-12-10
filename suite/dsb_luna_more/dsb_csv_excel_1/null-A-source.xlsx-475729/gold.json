@@ -1,0 +1,62 @@
+{
+  "task_id": "dsb_csv_excel_1",
+  "intervention_id": "null-A-source.xlsx-475729",
+  "outcome": "null",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Rows in the D range had a lower mean column G value (53.2) than rows with F equal to 18 (55.3).",
+      "new_text": "Rows in the D range had a lower mean column G value (53.2) than rows with F equal to 18 (55.3).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "More rows met the D range condition (51) than the F equals 18 condition (33).",
+      "new_text": "More rows met the D range condition (51) than the F equals 18 condition (33).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Among rows meeting both the D and F conditions, the highest column G value (94) was below the second row's column G value (97).",
+      "new_text": "Among rows meeting both the D and F conditions, the highest column G value (94) was below the second row's column G value (97).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The complete filter matched 0 rows.",
+      "new_text": "The complete filter matched 0 rows.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The script copied 0 column G values into target.xlsx.",
+      "new_text": "The script copied 0 column G values into target.xlsx.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

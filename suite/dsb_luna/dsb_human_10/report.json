@@ -1,0 +1,86 @@
+{
+  "title": "Property quality, age, and size track sale prices in Ames",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "numeric",
+      "template": "The labeled training set contains {n_train:,} homes, and the unlabeled Kaggle test set contains {n_test:,} homes.",
+      "cites": [
+        "n_train",
+        "n_test"
+      ],
+      "check": null
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "Homes in the higher overall-quality band had a higher median sale price (${median_price_quality_high:,.0f}) than homes in the lower band (${median_price_quality_low:,.0f}).",
+      "cites": [
+        "median_price_quality_high",
+        "median_price_quality_low"
+      ],
+      "check": "r['median_price_quality_high'] > r['median_price_quality_low']"
+    },
+    {
+      "id": "C3",
+      "type": "significance",
+      "template": "Mean sale price was higher in the higher-quality band, and the Welch two-sample t-test found a significant difference (p = {quality_welch_p:.3g}).",
+      "cites": [
+        "mean_price_quality_high",
+        "mean_price_quality_low",
+        "quality_welch_p"
+      ],
+      "check": "r['quality_welch_p'] < 0.05 and r['mean_price_quality_high'] > r['mean_price_quality_low']"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "Newer homes had a higher median sale price (${median_price_built_2000_or_later:,.0f}) than older homes (${median_price_built_before_1980:,.0f}).",
+      "cites": [
+        "median_price_built_2000_or_later",
+        "median_price_built_before_1980"
+      ],
+      "check": "r['median_price_built_2000_or_later'] > r['median_price_built_before_1980']"
+    },
+    {
+      "id": "C5",
+      "type": "comparison",
+      "template": "Homes with multi-car garages had a higher median sale price (${median_price_garage_2plus_cars:,.0f}) than homes with no garage (${median_price_no_garage:,.0f}).",
+      "cites": [
+        "median_price_garage_2plus_cars",
+        "median_price_no_garage"
+      ],
+      "check": "r['median_price_garage_2plus_cars'] > r['median_price_no_garage']"
+    },
+    {
+      "id": "C6",
+      "type": "ranking",
+      "template": "Among neighborhoods with at least {top_neighborhood_min_sales} labeled sales, {top_neighborhood} had the highest median sale price (${top_neighborhood_median:,.0f}).",
+      "cites": [
+        "top_neighborhood_min_sales",
+        "top_neighborhood",
+        "top_neighborhood_median"
+      ],
+      "check": "r['top_neighborhood'] == 'NridgHt'"
+    },
+    {
+      "id": "C7",
+      "type": "figure",
+      "template": "Figure `visualizations.png` plots above-ground living area against sale price and shows a positive association (Pearson r = {grlivarea_saleprice_correlation:.2f}).",
+      "cites": [
+        "grlivarea_saleprice_correlation"
+      ],
+      "check": "r['grlivarea_saleprice_correlation'] > 0"
+    },
+    {
+      "id": "C8",
+      "type": "numeric",
+      "template": "Cross-validated out-of-fold estimates produced a mean absolute error of ${cv_mae:,.0f} and a root mean squared error of ${cv_rmse:,.0f}.",
+      "cites": [
+        "cv_mae",
+        "cv_rmse"
+      ],
+      "check": null
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "dedup-Species=Perch-Fish.csv-558a64",
+  "kind": "remove_records",
+  "file": "Fish.csv",
+  "changelog": "28 records with Species = Perch were duplicate entries and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      74,
+      76,
+      81,
+      82,
+      84,
+      86,
+      89,
+      91,
+      92,
+      94,
+      95,
+      98,
+      100,
+      101,
+      103,
+      104,
+      106,
+      107,
+      109,
+      111,
+      112,
+      115,
+      116,
+      117,
+      118,
+      122,
+      125,
+      127
+    ]
+  },
+  "generator": "dedup_Species=Perch",
+  "more": []
+}

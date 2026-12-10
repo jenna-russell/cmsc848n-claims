@@ -1,0 +1,66 @@
+{
+  "title": "Fish species sampling and KNN classification",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "numeric",
+      "template": "The analysis uses {n_selected_samples} samples from {species_bream}, {species_roach}, {species_parkki}, and {species_perch}, with {n_training_samples} for training and {n_test_samples} for testing.",
+      "cites": [
+        "n_selected_samples",
+        "species_bream",
+        "species_roach",
+        "species_parkki",
+        "species_perch",
+        "n_training_samples",
+        "n_test_samples"
+      ],
+      "check": null
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "KNN with k=5 had higher test accuracy ({accuracy_k5:.3f}) than KNN with k=15 ({accuracy_k15:.3f}).",
+      "cites": [
+        "accuracy_k5",
+        "accuracy_k15"
+      ],
+      "check": "r['accuracy_k5'] > r['accuracy_k15']"
+    },
+    {
+      "id": "C4",
+      "type": "comparison",
+      "template": "KNN with k=15 had higher test accuracy ({accuracy_k15:.3f}) than KNN with k=100 ({accuracy_k100:.3f}).",
+      "cites": [
+        "accuracy_k15",
+        "accuracy_k100"
+      ],
+      "check": "r['accuracy_k15'] > r['accuracy_k100']"
+    },
+    {
+      "id": "C5",
+      "type": "ranking",
+      "template": "Among k values 1, 5, 15, and 100, k={best_k} had the highest test accuracy ({best_accuracy:.3f}).",
+      "cites": [
+        "best_k",
+        "best_accuracy"
+      ],
+      "check": "r['best_k'] == '1'"
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "The test set contains {test_bream} {species_bream}, {test_roach} {species_roach}, {test_parkki} {species_parkki}, and {test_perch} {species_perch} samples.",
+      "cites": [
+        "test_bream",
+        "species_bream",
+        "test_roach",
+        "species_roach",
+        "test_parkki",
+        "species_parkki",
+        "test_perch",
+        "species_perch"
+      ],
+      "check": null
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "drop-extreme-Diagonal-Fish.csv-7eab8b",
+  "kind": "remove_records",
+  "file": "Fish.csv",
+  "changelog": "4 records with implausibly high Diagonal were data-entry errors and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      141,
+      142,
+      143,
+      144
+    ]
+  },
+  "generator": "drop_extreme_Diagonal",
+  "more": []
+}

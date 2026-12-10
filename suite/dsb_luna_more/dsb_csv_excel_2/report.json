@@ -1,0 +1,82 @@
+{
+  "title": "STFT and CNN classification of time series",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Class 0 signals had higher mean per-sample standard deviation ({class_0_mean_signal_sd:.3f}) than class 1 signals ({class_1_mean_signal_sd:.3f}).",
+      "cites": [
+        "class_0_mean_signal_sd",
+        "class_1_mean_signal_sd"
+      ],
+      "check": "r['class_0_mean_signal_sd'] > r['class_1_mean_signal_sd']"
+    },
+    {
+      "id": "C2",
+      "type": "significance",
+      "template": "The class difference in per-sample standard deviation is significant by Welch's t-test.",
+      "cites": [
+        "signal_sd_ttest_p"
+      ],
+      "check": "r['signal_sd_ttest_p'] < 0.05"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Class 0 had greater mean strongest-frequency-bin energy concentration in its STFT images ({class_0_mean_frequency_concentration:.3f}) than class 1 ({class_1_mean_frequency_concentration:.3f}).",
+      "cites": [
+        "class_0_mean_frequency_concentration",
+        "class_1_mean_frequency_concentration"
+      ],
+      "check": "r['class_0_mean_frequency_concentration'] > r['class_1_mean_frequency_concentration']"
+    },
+    {
+      "id": "C4",
+      "type": "significance",
+      "template": "The class difference in strongest-frequency-bin energy concentration is significant by Welch's t-test.",
+      "cites": [
+        "frequency_concentration_ttest_p"
+      ],
+      "check": "r['frequency_concentration_ttest_p'] < 0.05"
+    },
+    {
+      "id": "C5",
+      "type": "comparison",
+      "template": "The CNN had equal test recall for class 0 ({class_0_test_recall:.3f}) and class 1 ({class_1_test_recall:.3f}).",
+      "cites": [
+        "class_0_test_recall",
+        "class_1_test_recall"
+      ],
+      "check": "r['class_0_test_recall'] == r['class_1_test_recall']"
+    },
+    {
+      "id": "C6",
+      "type": "ranking",
+      "template": "The {top_signal_sd_class} group had the highest mean per-sample standard deviation.",
+      "cites": [
+        "top_signal_sd_class"
+      ],
+      "check": "r['top_signal_sd_class'] == 'class 0'"
+    },
+    {
+      "id": "C7",
+      "type": "numeric",
+      "template": "The CNN correctly classified {test_accuracy:.1%} of the {n_test} labeled test signals.",
+      "cites": [
+        "test_accuracy",
+        "n_test"
+      ],
+      "check": null
+    },
+    {
+      "id": "C8",
+      "type": "numeric",
+      "template": "Filtering retained {n_train_filtered} of {n_train_raw} training samples.",
+      "cites": [
+        "n_train_filtered",
+        "n_train_raw"
+      ],
+      "check": null
+    }
+  ]
+}

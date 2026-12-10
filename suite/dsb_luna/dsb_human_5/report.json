@@ -1,0 +1,83 @@
+{
+  "title": "Overtime and single status are associated with higher attrition in this sample",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Employees reporting overtime had a higher attrition rate ({overtime_yes_rate:.1%}) than employees not reporting overtime ({overtime_no_rate:.1%}).",
+      "cites": [
+        "overtime_yes_rate",
+        "overtime_no_rate"
+      ],
+      "check": "r['overtime_yes_rate'] > r['overtime_no_rate']"
+    },
+    {
+      "id": "C2",
+      "type": "significance",
+      "template": "The association between overtime status and attrition is statistically significant (chi-square p = {overtime_chi2_p:.3g}).",
+      "cites": [
+        "overtime_chi2_p"
+      ],
+      "check": "r['overtime_chi2_p'] < 0.05"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Single employees had a higher attrition rate ({marital_single_rate:.1%}) than married employees ({marital_married_rate:.1%}).",
+      "cites": [
+        "marital_single_rate",
+        "marital_married_rate"
+      ],
+      "check": "r['marital_single_rate'] > r['marital_married_rate']"
+    },
+    {
+      "id": "C4",
+      "type": "significance",
+      "template": "The attrition rate difference between single and married employees is statistically significant (chi-square p = {marital_chi2_p:.3g}).",
+      "cites": [
+        "marital_chi2_p"
+      ],
+      "check": "r['marital_chi2_p'] < 0.05"
+    },
+    {
+      "id": "C5",
+      "type": "comparison",
+      "template": "Sales employees had a higher attrition rate ({department_sales_rate:.1%}) than Research & Development employees ({department_research_&_development_rate:.1%}).",
+      "cites": [
+        "department_sales_rate",
+        "department_research_&_development_rate"
+      ],
+      "check": "r['department_sales_rate'] > r['department_research_&_development_rate']"
+    },
+    {
+      "id": "C7",
+      "type": "numeric",
+      "template": "The tuned Random Forest achieved a test-set ROC-AUC of {test_roc_auc:.3f} on {test_rows} employees.",
+      "cites": [
+        "test_roc_auc",
+        "test_rows"
+      ],
+      "check": null
+    },
+    {
+      "id": "C8",
+      "type": "figure",
+      "template": "Figure `figures/roc_curve.png` shows that the test-set model discriminates attrition better than chance (ROC-AUC {test_roc_auc:.3f}).",
+      "cites": [
+        "test_roc_auc"
+      ],
+      "check": "r['test_roc_auc'] > 0.5"
+    },
+    {
+      "id": "C9",
+      "type": "judgment",
+      "template": "Use risk scores to guide voluntary, supportive retention conversations, and evaluate subgroup error rates before any operational use.",
+      "cites": [
+        "C1",
+        "C3",
+        "C7"
+      ],
+      "check": null
+    }
+  ]
+}

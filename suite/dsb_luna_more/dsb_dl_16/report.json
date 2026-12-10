@@ -1,0 +1,53 @@
+{
+  "title": "K-means clustering of the coordinate population",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "Cluster 2 has a higher mean x coordinate ({mean_x_cluster_2:.2f}) than Cluster 1 ({mean_x_cluster_1:.2f}).",
+      "cites": [
+        "mean_x_cluster_2",
+        "mean_x_cluster_1"
+      ],
+      "check": "r['mean_x_cluster_2'] > r['mean_x_cluster_1']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "Cluster 3 has a higher mean x coordinate ({mean_x_cluster_3:.2f}) than Cluster 2 ({mean_x_cluster_2:.2f}).",
+      "cites": [
+        "mean_x_cluster_3",
+        "mean_x_cluster_2"
+      ],
+      "check": "r['mean_x_cluster_3'] > r['mean_x_cluster_2']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Cluster 2 has a higher mean y coordinate ({mean_y_cluster_2:.2f}) than Cluster 3 ({mean_y_cluster_3:.2f}).",
+      "cites": [
+        "mean_y_cluster_2",
+        "mean_y_cluster_3"
+      ],
+      "check": "r['mean_y_cluster_2'] > r['mean_y_cluster_3']"
+    },
+    {
+      "id": "C5",
+      "type": "numeric",
+      "template": "The population contains {n_points} coordinate pairs.",
+      "cites": [
+        "n_points"
+      ],
+      "check": null
+    },
+    {
+      "id": "C6",
+      "type": "figure",
+      "template": "Figure `scatter_plot.png` displays points from all three populated clusters.",
+      "cites": [
+        "n_clusters_present"
+      ],
+      "check": "r['n_clusters_present'] == 3"
+    }
+  ]
+}

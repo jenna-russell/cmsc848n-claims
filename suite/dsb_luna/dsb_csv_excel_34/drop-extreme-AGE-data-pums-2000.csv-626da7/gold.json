@@ -1,0 +1,106 @@
+{
+  "task_id": "dsb_csv_excel_34",
+  "intervention_id": "drop-extreme-AGE-data-pums-2000.csv-626da7",
+  "outcome": "numbers_only",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "Prime-age adults had higher mean total income ($34,500) than younger adults ($11,440).",
+      "new_text": "Prime-age adults had higher mean total income ($34,500) than younger adults ($11,440).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "A Welch two-sided test found the difference in mean total income between prime-age adults and younger adults was statistically significant.",
+      "new_text": "A Welch two-sided test found the difference in mean total income between prime-age adults and younger adults was statistically significant.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Older adults had higher mean total income ($30,827) than younger adults ($11,440).",
+      "new_text": "Older adults had higher mean total income ($31,497) than younger adults ($11,440).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "A Welch two-sided test found the difference in mean total income between older adults and younger adults was statistically significant.",
+      "new_text": "A Welch two-sided test found the difference in mean total income between older adults and younger adults was statistically significant.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Prime-age adults had higher mean total income ($34,500) than older adults ($30,827).",
+      "new_text": "Prime-age adults had higher mean total income ($34,500) than older adults ($31,497).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "A Welch two-sided test found the difference in mean total income between prime-age adults and older adults was statistically significant.",
+      "new_text": "A Welch two-sided test found the difference in mean total income between prime-age adults and older adults was statistically significant.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "keep",
+      "source": "auto",
+      "old_text": "The age band with the highest mean total income was prime-age adults ($34,500).",
+      "new_text": "The age band with the highest mean total income was prime-age adults ($34,500).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C8",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The Gini coefficient for individual total income was 0.507.",
+      "new_text": "The Gini coefficient for individual total income was 0.506.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C9",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Figure `lorenz_curve.png` shows that the top income decile accounts for 37.4% of total income.",
+      "new_text": "Figure `lorenz_curve.png` shows that the top income decile accounts for 37.3% of total income.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

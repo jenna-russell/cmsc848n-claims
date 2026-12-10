@@ -1,0 +1,86 @@
+{
+  "task_id": "dsb_dl_0",
+  "intervention_id": "dedup-label=0-data-data-2.xlsx-1408d5",
+  "outcome": "flip",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The mean feature_1 value was higher for rows labeled 1 (0.496) than for rows labeled 0 (0.489).",
+      "new_text": "The mean feature_1 value was higher for rows labeled 1 (0.496) than for rows labeled 0 (0.490).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The feature_1 mean difference between labels was not statistically significant by Welch's t-test (p = 0.508).",
+      "new_text": "The feature_1 mean difference between labels was not statistically significant by Welch's t-test (p = 0.543).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The held-out set contained more vehicle windows with true label 0 (110) than true label 1 (60).",
+      "new_text": "The held-out set contained more vehicle windows with true label 0 (102) than true label 1 (63).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "On the test set, the model's recall was higher for label 0 (0.964) than label 1 (0.083).",
+      "new_text": "On the test set, the model's recall was higher for label 0 (0.588) than label 1 (0.397).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "reverse",
+      "source": "auto",
+      "old_text": "Label 0 was the most frequent raw row label, appearing 1458 times compared with 1442 rows for the runner-up label.",
+      "new_text": null,
+      "check_old": true,
+      "check_new": false,
+      "restatement": "Label 1 was the most frequent raw row label, appearing 1442 times compared with 1433 rows for the runner-up label.",
+      "changed_categories": [
+        "1"
+      ]
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The analysis contains 5 formations, 29 vehicle nodes, and 95 synchronized graph windows.",
+      "new_text": "The analysis contains 5 formations, 29 vehicle nodes, and 90 synchronized graph windows.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": null,
+      "source": "pending",
+      "old_text": "The low test recall for label 1 warrants improving and validating the classifier for that class before operational use.",
+      "new_text": null,
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

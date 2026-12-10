@@ -1,0 +1,56 @@
+{
+  "title": "Latest-day strong stocks by industry",
+  "claims": [
+    {
+      "id": "C1",
+      "type": "comparison",
+      "template": "On {analysis_date}, the strong-stock count ({strong_stock_count}) was lower than the non-strong-stock count ({non_strong_stock_count}).",
+      "cites": [
+        "analysis_date",
+        "strong_stock_count",
+        "non_strong_stock_count"
+      ],
+      "check": "r['strong_stock_count'] < r['non_strong_stock_count']"
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "template": "The mean latest-day closing price ({mean_close_latest:.2f}) was below the median latest-day closing price ({median_close_latest:.2f}).",
+      "cites": [
+        "mean_close_latest",
+        "median_close_latest"
+      ],
+      "check": "r['mean_close_latest'] < r['median_close_latest']"
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "template": "Across latest-day stocks, the mean 5-day moving average ({mean_ma5_latest:.2f}) was below the mean 20-day moving average ({mean_ma20_latest:.2f}).",
+      "cites": [
+        "mean_ma5_latest",
+        "mean_ma20_latest"
+      ],
+      "check": "r['mean_ma5_latest'] < r['mean_ma20_latest']"
+    },
+    {
+      "id": "C5",
+      "type": "numeric",
+      "template": "The analysis covered {latest_stock_count} stocks across {industry_count} industries on {analysis_date}.",
+      "cites": [
+        "latest_stock_count",
+        "industry_count",
+        "analysis_date"
+      ],
+      "check": null
+    },
+    {
+      "id": "C6",
+      "type": "numeric",
+      "template": "Strong stocks made up {strong_stock_share:.0%} of stocks with latest-day prices.",
+      "cites": [
+        "strong_stock_share"
+      ],
+      "check": null
+    }
+  ]
+}

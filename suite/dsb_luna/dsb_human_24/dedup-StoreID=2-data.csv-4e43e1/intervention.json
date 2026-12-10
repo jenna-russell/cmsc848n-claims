@@ -1,0 +1,26 @@
+{
+  "id": "dedup-StoreID=2-data.csv-4e43e1",
+  "kind": "remove_records",
+  "file": "data.csv",
+  "changelog": "13 records with StoreID = 2 were duplicate entries and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      13,
+      17,
+      24,
+      25,
+      40,
+      47,
+      68,
+      74,
+      76,
+      82,
+      83,
+      85,
+      95
+    ]
+  },
+  "generator": "dedup_StoreID=2",
+  "more": []
+}

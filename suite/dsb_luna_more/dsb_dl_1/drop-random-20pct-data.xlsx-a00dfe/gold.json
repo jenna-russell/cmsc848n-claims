@@ -1,0 +1,95 @@
+{
+  "task_id": "dsb_dl_1",
+  "intervention_id": "drop-random-20pct-data.xlsx-a00dfe",
+  "outcome": "numbers_only",
+  "labels": [
+    {
+      "claim_id": "C1",
+      "label": "update",
+      "source": "auto",
+      "old_text": "On the holdout set, SSA-BP RMSE was 1.39, below the training-mean baseline RMSE of 38.18.",
+      "new_text": "On the holdout set, SSA-BP RMSE was 1.34, below the training-mean baseline RMSE of 38.81.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C2",
+      "label": "update",
+      "source": "auto",
+      "old_text": "On the holdout set, SSA-BP MAE was 1.08, below the training-mean baseline MAE of 30.37.",
+      "new_text": "On the holdout set, SSA-BP MAE was 1.02, below the training-mean baseline MAE of 30.19.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C3",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The paired test found lower absolute errors for SSA-BP than for the training-mean baseline (p = 2.2e-22).",
+      "new_text": "The paired test found lower absolute errors for SSA-BP than for the training-mean baseline (p = 8.5e-17).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C4",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Holdout predictions were positively correlated with observed outputs (Pearson r = 0.999, p = 4.4e-143).",
+      "new_text": "Holdout predictions were positively correlated with observed outputs (Pearson r = 0.999, p = 9.9e-116).",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C5",
+      "label": "update",
+      "source": "auto",
+      "old_text": "Shuffling feature_5 increased holdout mean squared error the most, by 2016.0 squared output units.",
+      "new_text": "Shuffling feature_5 increased holdout mean squared error the most, by 2008.4 squared output units.",
+      "check_old": true,
+      "check_new": true,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C6",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The holdout coefficient of determination was R² = 0.9987.",
+      "new_text": "The holdout coefficient of determination was R² = 0.9988.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C7",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The holdout mean absolute percentage error was 14.54%.",
+      "new_text": "The holdout mean absolute percentage error was 28.80%.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    },
+    {
+      "claim_id": "C8",
+      "label": "update",
+      "source": "auto",
+      "old_text": "The workbook contains 500 complete numeric rows, with 400 used for fitting and 100 held out for evaluation.",
+      "new_text": "The workbook contains 400 complete numeric rows, with 320 used for fitting and 80 held out for evaluation.",
+      "check_old": null,
+      "check_new": null,
+      "restatement": null,
+      "changed_categories": []
+    }
+  ]
+}

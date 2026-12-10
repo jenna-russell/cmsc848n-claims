@@ -1,0 +1,14 @@
+{
+  "n_records": 100,
+  "n_diagnoses": 3,
+  "mean_age_diseased": 48.303030303030305,
+  "mean_age_healthy": 51.5,
+  "age_diseased_healthy_p": 0.4495945029902081,
+  "mean_bp_diseased": 122.11746251580115,
+  "mean_bp_at_risk": 119.59223284396222,
+  "bp_diseased_at_risk_p": 0.5172093985902607,
+  "mean_chol_diseased": 209.67072382632145,
+  "mean_chol_healthy": 201.45046991568412,
+  "chol_diseased_healthy_p": 0.17093426948448942,
+  "top_cholesterol_mean_diagnosis": "Diseased"
+}

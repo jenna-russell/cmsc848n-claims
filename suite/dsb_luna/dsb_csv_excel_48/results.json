@@ -1,0 +1,21 @@
+{
+  "n_train": 8000,
+  "n_test": 2000,
+  "positive_share_train": 0.785875,
+  "test_accuracy": 0.9845,
+  "test_precision": 0.9806007509386734,
+  "test_recall": 1.0,
+  "test_f1_score": 0.9902053712480253,
+  "test_roc_auc": 0.9910524663564777,
+  "cv5_accuracy": 0.98575,
+  "loo_accuracy": 0.985875,
+  "rural_positive_rate": 0.8066942459571267,
+  "urban_positive_rate": 0.7689138576779027,
+  "rural_urban_rate_p": 0.0008408212577741758,
+  "married_positive_rate": 0.8027545499262174,
+  "single_positive_rate": 0.7785571142284569,
+  "private_positive_rate": 0.7966101694915254,
+  "government_positive_rate": 0.7698724239450442,
+  "highest_workplace_income_group": "Rural",
+  "highest_workplace_positive_rate": 0.8066942459571267
+}

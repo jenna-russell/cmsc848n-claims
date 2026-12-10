@@ -1,0 +1,20 @@
+{
+  "id": "drop-random-5pct-data.csv-759e1b",
+  "kind": "remove_records",
+  "file": "data.csv",
+  "changelog": "7 records in data.csv were found to be test entries and have been removed.",
+  "patch": {
+    "op": "remove_rows",
+    "rows": [
+      6,
+      11,
+      39,
+      45,
+      74,
+      92,
+      122
+    ]
+  },
+  "generator": "drop_random_5pct",
+  "more": []
+}
