@@ -25,9 +25,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from openai import OpenAI
 from pydantic import BaseModel, ValidationError
 
+from claimrev.llm import client_for
 from claimrev.agents import Usage, parse_endpoint
 from claimrev.checks import CheckSyntaxError, check_keys, evaluate_check, render, template_keys
 from claimrev.sandbox import Sandbox
@@ -104,7 +104,7 @@ class _Llm:
 
     def json_call(self, prompt: str, schema: type[BaseModel]) -> BaseModel:
         ep = parse_endpoint(self.spec)
-        client = OpenAI(base_url=ep.url, api_key="local", timeout=1800)
+        client = client_for(ep.url)
         start = time.monotonic()
         resp = client.chat.completions.create(
             model=ep.model, messages=[{"role": "user", "content": prompt}], temperature=1.0, seed=self.seed,

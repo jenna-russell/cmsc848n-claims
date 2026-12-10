@@ -42,7 +42,7 @@ itself. Before the evaluation freeze, a human should verify each gold template a
 ```bash
 uv sync                                   # harness + analysis sandbox (pandas<3, scipy, sklearn, ...)
 git clone --depth 1 https://github.com/THUDM/DataSciBench external/DataSciBench   # prompts only
-uv run pytest -q
+uv run pytest -q tests                    # restricts discovery to tests/ (avoids external/DataSciBench)
 ```
 
 Local models are served with vLLM in a separate venv (vLLM pins its own torch). On CUDA 12.x drivers,
@@ -116,16 +116,25 @@ Scaffold × model combinations (our loop vs. Codex, each with a local or frontie
 of the agent harness from the effect of the model. CLI agents cannot be network-isolated, so their
 `analysis.py` is always re-executed in the isolated sandbox before anything is frozen.
 
+## Recorded Results and Reproducibility
+
+- **Result summaries:** [`results/pilot.md`](results/pilot.md) (Sep 27, development split), [`results/rq_summary.md`](results/rq_summary.md) (Sep 28, RQ1–RQ5 on the development split), and [`results/summary.md`](results/summary.md) (Oct 24, archived from branch `wip/2026-11-17-sailor-cmsc848n-claims`, adding Suites A and B).
+- **Lost run outputs:** Raw per-run outputs under `runs/` were lost when the September 8×H100 machine was decommissioned on 2026-11-17. Recorded numbers therefore remain on v1 baselines, lenient validation, and one seed, and cannot be re-scored with `claimrev score --strict`.
+- **Preserved suite exports & importer:** Frozen analyses, patches, and gold labels for the 4-task development split live in [`suite/pilot2_luna/`](suite/pilot2_luna/). The 41-task Suite A (`suite/dsb_luna/`) and Suite B (`suite/dsb_luna_more/`) exports are preserved on branch `wip/2026-11-17-sailor-cmsc848n-claims`. Use `uv run claimrev import --run pilot2_luna` to rebuild `runs/` from `suite/` and re-derive gold labels.
+- **Zaratan (UMD HPC):** The repository is synced at `/scratch/zt1/project/cmsc848n/user/jennarus/cmsc848n-claims` (`source ../env.sh` before `uv run pytest -q tests`). As of 2026-12-04, the `cmsc848n-class` allocation is exhausted (100/100 kSU used) and `scavenger` QoS is refused on GPU partitions, so new runs use the offline/CLI bridge (`<model>@offline:<dir>` + `scripts/offline_llm_claude.py`) rather than local vLLM GPUs.
+
 ## Status
 
 Current state, decisions, results and next steps are in [STATUS.md](STATUS.md).
 
 - [x] Sandbox, safe check evaluator, line-level data patching, gold labeling, scoring (unit-tested)
 - [x] Pilot tasks: heart (human_9), penguins (human_11), adult (human_12), pima (csv_excel_32)
+- [x] Larger development suites: Suite A (`dsb_luna`, 16 tasks) and Suite B (`dsb_luna_more`, 25 tasks) on snapshot branch
 - [x] Baselines: B0 `none`, B1 `rerun`, B2a `critique`, B2b `agent`, B3 `retrieve`, no-trace agent
-- [x] v2 (proposal) baselines `critique-v2`, `agent-v2`, `retrieve-v2`; revision F1 and `score --strict`
+- [x] v2 (proposal) baselines `critique-v2`, `agent-v2`, `retrieve-v2`; revision F1 and `score --strict` (implemented & unit-tested; not yet run)
 - [x] Dependency-graph method (with and without code) and ablations (shuffled links, no checks, re-execution only)
-- [ ] v2 baselines run on the development split
-- [ ] Coarse- and oracle-link ablations
-- [ ] Human verification of gold templates/checks; judgment-claim labels
-- [ ] Held-out split built and frozen (44 DataSciBench tasks with real data)
+- [x] Hard-setting implementations: stale/buried scripts (`claimrev/ladder.py`), no named outputs (`claimrev/noexport.py`), simultaneous corrections (`claimrev/stages/combos.py`)
+- [ ] Re-execution & link dose-response (oracle → compiled → shuffled) across all hard settings
+- [ ] v2 baselines run with `score --strict` and three seeds
+- [ ] Human verification of gold templates/checks; judgment-claim labels (Cohen's κ)
+- [ ] True held-out split on a second benchmark (QRData or BLADE) and real errata / human-written changelogs

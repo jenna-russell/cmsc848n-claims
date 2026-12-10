@@ -16,9 +16,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from openai import OpenAI
 from pydantic import BaseModel
 
+from claimrev.llm import client_for
 from claimrev.agents import parse_endpoint
 from claimrev.checks import check_keys, template_keys
 from claimrev.schema import ClaimType, Report
@@ -65,7 +65,7 @@ def label_depths(frozen: Path, endpoint: str) -> DepthLabels:
         f"- {c.id} [{c.type.value}]: {c.template}  (keys: {sorted(template_keys(c.template) | (check_keys(c.check) if c.check else set()))})"
         for c in report.claims if c.type != ClaimType.JUDGMENT)
     ep = parse_endpoint(endpoint)
-    client = OpenAI(base_url=ep.url, api_key="local", timeout=1800)
+    client = client_for(ep.url)
     resp = client.chat.completions.create(
         model=ep.model, temperature=1.0, max_tokens=32768, extra_body=ep.extra_body,
         messages=[{"role": "user", "content": PROMPT.format(code=(frozen / "analysis.py").read_text(), claims=claims)}],

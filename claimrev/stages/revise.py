@@ -37,6 +37,7 @@ from typing import Literal
 from openai import APIError, OpenAI
 from pydantic import BaseModel, ValidationError
 
+from claimrev.llm import OFFLINE, client_for
 from claimrev.agents import Usage, make_agent, parse_endpoint
 from claimrev.checks import render
 from claimrev.ladder import buried_scripts, stale_script
@@ -376,7 +377,8 @@ def _completion(spec: str, messages: list[dict], seed: int, max_tokens: int,
                 structured: bool = True) -> tuple[str, Usage]:
     """One observable model turn; shared by critique and revision, without tools or gold."""
     ep = parse_endpoint(spec)
-    client = OpenAI(base_url=ep.url, api_key="local", timeout=1800)
+    client = (client_for(ep.url) if ep.url.startswith(OFFLINE)
+              else OpenAI(base_url=ep.url, api_key="local", timeout=1800))
     start = time.monotonic()
     options = {"response_format": {"type": "json_schema", "json_schema": {
         "name": "revised_report", "schema": RevisedReport.model_json_schema()}}} if structured else {}

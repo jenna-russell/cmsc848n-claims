@@ -15,6 +15,7 @@ from typing import TypeVar
 
 from claimrev.depth import label_depths, load_depths, save_depths
 from claimrev.export import export_suite
+from claimrev.llm import PendingLLM
 from claimrev.ladder import build_ladder
 from claimrev.noexport import build_noexport
 from claimrev.paths import REPO_ROOT, RUNS_DIR
@@ -28,6 +29,7 @@ from claimrev.stages.combos import build_combo_suite
 from claimrev.stages.intervene import regold, run_interventions
 from claimrev.stages.rounds import build_chains, prepare, run_chain
 from claimrev.stages.revise import RevisionRecord, run_revision
+from claimrev.suite_import import import_task
 from claimrev.tasks import TaskSpec, load_tasks
 
 T = TypeVar("T")
@@ -115,6 +117,8 @@ def cmd_revise(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox
         try:
             rec = run_revision(task, base / "analysis" / "frozen", base / "interventions" / iid, method,
                                base / "revisions" / method_dir / iid, seed=args.seed, changelog=args.changelog)
+        except PendingLLM:  # an offline model call is waiting for its response; no record, retried next time
+            return f"{task.id:10s} {iid:40s} {slug(method):28s} PENDING offline model call"
         except Exception as e:  # one broken job must not stop the batch; it is reported and has no record
             return f"{task.id:10s} {iid:40s} {slug(method):28s} CRASHED {type(e).__name__}: {str(e)[:100]}"
         return f"{task.id:10s} {iid:40s} {slug(method):28s} ok={rec.ok} err={(rec.error or '')[:80]}"
@@ -166,6 +170,22 @@ def cmd_export(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox
     dest = REPO_ROOT / "suite" / args.run
     n = export_suite(args.run_dir, tasks, dest)
     print(f"exported {n} claims to {dest.relative_to(REPO_ROOT)}")
+
+
+def cmd_import(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
+    """Rebuild runs/<run> from suite/<run> and verify it by re-execution (see claimrev.suite_import)."""
+    suite_dir = REPO_ROOT / "suite" / args.run
+
+    def one(task: TaskSpec) -> str | None:
+        try:
+            check = import_task(task, suite_dir, args.run_dir, sandbox)
+        except Exception as e:  # one broken task must not stop the batch
+            return f"{task.id:10s} CRASHED {type(e).__name__}: {str(e)[:150]}"
+        if check is None:
+            return None
+        return (f"{task.id:10s} ok={check.ok} analysis_reproduces={check.analysis_reproduces} "
+                f"corrections={len(check.reproduced)}/{check.corrections} mismatched={sorted(check.mismatched)}")
+    print("\n".join(filter(None, pmap(one, tasks, args.workers))))
 
 
 def cmd_depth(args: argparse.Namespace, tasks: list[TaskSpec], sandbox: Sandbox) -> None:
@@ -304,7 +324,7 @@ def _selected(run_dir: Path, task: TaskSpec) -> list[str]:
 def main() -> None:
     p = argparse.ArgumentParser(prog="claimrev")
     p.add_argument("command", choices=["analyze", "validate", "intervene", "regold", "revise", "score", "export", "chains", "rounds",
-                                          "score-rounds", "depth", "combos", "noexport", "ladder"])
+                                          "score-rounds", "depth", "combos", "noexport", "ladder", "import"])
     p.add_argument("--run", required=True, help="run name under runs/")
     p.add_argument("--tasks", default="", help="comma-separated task ids (default: all pilot tasks)")
     p.add_argument("--agent", default="react:qwen3.8-27b@http://localhost:8000/v1")
@@ -328,12 +348,12 @@ def main() -> None:
     args.run_dir = RUNS_DIR / args.run
     wanted = set(filter(None, args.tasks.split(",")))
     tasks = [t for t in load_tasks() if not wanted or t.id in wanted]
-    if args.command not in ("analyze", "validate"):  # everything downstream uses only usable analyses
+    if args.command not in ("analyze", "validate", "import"):  # everything downstream uses only usable analyses
         tasks = [t for t in tasks if _usable(args.run_dir, t)]
     commands = {"analyze": cmd_analyze, "validate": cmd_validate, "intervene": cmd_intervene, "regold": cmd_regold, "revise": cmd_revise, "score": cmd_score,
                 "export": cmd_export, "chains": cmd_chains, "rounds": cmd_rounds, "score-rounds": cmd_score_rounds,
                 "depth": cmd_depth, "combos": cmd_combos,
-                "noexport": cmd_noexport, "ladder": cmd_ladder}
+                "noexport": cmd_noexport, "ladder": cmd_ladder, "import": cmd_import}
     commands[args.command](args, tasks, Sandbox())
 
 

@@ -19,9 +19,9 @@ import random
 import re
 from pathlib import Path
 
-from openai import OpenAI
 from pydantic import BaseModel
 
+from claimrev.llm import client_for
 from claimrev.agents import parse_endpoint
 from claimrev.checks import render, template_keys
 from claimrev.sandbox import Sandbox, fresh_copy, remove_tree
@@ -102,7 +102,7 @@ def make_stale(frozen: Path, inputs: dict[str, Path], endpoint: str, sandbox: Sa
     remove_tree(out)
     out.mkdir()
     ep = parse_endpoint(endpoint)
-    client = OpenAI(base_url=ep.url, api_key="local", timeout=1800)
+    client = client_for(ep.url)
     status = LadderStatus()
     n_claims = sum(c.type != ClaimType.JUDGMENT for c in report.claims)
     while len(status.stale) < drafts and status.attempts < max_attempts:
