@@ -92,17 +92,37 @@ def datascibench(task_id: str, dest: Path) -> None:
     shutil.copytree(src, dest, dirs_exist_ok=True, ignore=lambda d, names: [n for n in names if n in SKIP])
 
 
+BLADE_DATA = Path(os.environ.get("CLAIMREV_BLADE", Path(__file__).resolve().parents[1] / "external" / "BLADE"
+                                 / "blade_bench" / "datasets"))
+"""Datasets of a BLADE checkout (github.com/behavioral-data/BLADE): ``<name>/data.csv``."""
+QRDATA_DATA = Path(os.environ.get("CLAIMREV_QRDATA", Path(__file__).resolve().parents[1] / "external" / "QRData"
+                                  / "benchmark" / "data"))
+"""The unzipped ``benchmark/data.zip`` of a QRData checkout (github.com/xxxiaol/QRData)."""
+
+
+def held_out(source: str, dest: Path) -> None:
+    """Copy one held-out input file: ``blade:<dataset>`` (its data.csv) or ``qrdata:<file name>``."""
+    kind, _, name = source.partition(":")
+    src = BLADE_DATA / name / "data.csv" if kind == "blade" else QRDATA_DATA / name
+    if not src.is_file():
+        raise FileNotFoundError(f"{src} missing: clone the benchmark and set CLAIMREV_BLADE / CLAIMREV_QRDATA")
+    shutil.copyfile(src, dest / src.name)
+
+
 def inputs_in(folder: Path) -> dict[str, Path]:
     """Every file under ``folder`` by its relative path."""
     return {p.relative_to(folder).as_posix(): p for p in sorted(folder.rglob("*")) if p.is_file()}
 
 
 def build(source: str, dest: Path) -> dict[str, Path]:
-    """Input files by relative path. ``source`` is a builder name, or ``dsb:<task_id>`` for a DataSciBench task."""
+    """Input files by relative path. ``source`` is a builder name, ``dsb:<task_id>`` for a DataSciBench task, or ``blade:<dataset>`` /
+    ``qrdata:<file>`` for a held-out task."""
     dest.mkdir(parents=True, exist_ok=True)
     if not any(dest.iterdir()):
         if source.startswith("dsb:"):
             datascibench(source.removeprefix("dsb:"), dest)
+        elif source.startswith(("blade:", "qrdata:")):
+            held_out(source, dest)
         else:
             BUILDERS[source](dest)
     return inputs_in(dest)

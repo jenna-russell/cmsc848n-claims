@@ -33,15 +33,19 @@ class PatchFile(BaseModel):
 
 class TaskSpec(BaseModel):
     id: str
-    datascibench_id: str
+    datascibench_id: str = ""
     data_source: str
     patch_files: list[PatchFile]
+    prompt_text: str | None = None
+    """The task prompt itself, for tasks that do not come from DataSciBench (the held-out BLADE and QRData tasks)."""
 
     def patch_file(self, name: str) -> PatchFile:
         return next(f for f in self.patch_files if f.name == name)
 
     @property
     def prompt(self) -> str:
+        if self.prompt_text is not None:
+            return self.prompt_text
         path = DATASCIBENCH_DIR / "data" / self.datascibench_id / "prompt.json"
         return json.loads(path.read_text())["prompt"]
 

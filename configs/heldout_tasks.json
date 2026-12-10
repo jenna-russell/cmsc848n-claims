@@ -1,0 +1,262 @@
+[
+  {
+    "id": "blade_affairs",
+    "data_source": "blade:affairs",
+    "patch_files": [
+      {
+        "name": "data.csv"
+      }
+    ],
+    "prompt_text": "Research question: Does having children decrease (if at all) the engagement in extramarital affairs?\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is.\n\nThe data is in data.csv.\nIn 1969, the popular magazine Psychology Today published a 101-question survey on sex and asked its readers to mail in their answers. The results of the survey were discussed in the July 1970 issue. From the approximately 2,000 replies that were collected in electronic form (of about 20,000 received), Professor Ray Fair [(1978)](https://fairmodel.econ.yale.edu/rayfair/pdf/1978A200.PDF) extracted a sample of 601 observations on men and women then currently married for the first time and analyzed their responses to a question about extramarital affairs. He used the tobit model as a platform. Fair\u2019s analysis in this frequently cited study suggests several interesting econometric questions.\n\nColumns:\n- rownames\n- affairs: numeric. How often engaged in extramarital sexual intercourse during the past year? 0 =none, 1 = once, 2 = twice, 3 = 3 times, 7 = 4\u201310 times, 12 = monthly, 12 = weekly, 12 = daily.\n- gender: factor indicating gender.\n- age: numeric variable coding age in years: 17.5 = under 20, 22 = 20\u201324, 27 = 25\u201329, 32 = 30\u201334,37 = 35\u201339, 42 = 40\u201344, 47 = 45\u201349, 52 = 50\u201354, 57 = 55 or over.\n- yearsmarried: numeric variable coding number of years married: 0.125 = 3 months or less, 0.417= 4\u20136 months, 0.75 = 6 months\u20131 year, 1.5 = 1\u20132 years, 4 = 3\u20135 years, 7 = 6\u20138 years, 10 =9\u201311 years, 15 = 12 or more years.\n- children: factor. Are there children in the marriage?\n- religiousness: numeric variable coding religiousness: 1 = anti, 2 = not at all, 3 = slightly, 4 =somewhat, 5 = very.\n- education: numeric variable coding level of education: 9 = grade school, 12 = high school graduate,14 = some college, 16 = college graduate, 17 = some graduate work, 18 = master's degree, 20= Ph.D., M.D., or other advanced degree.\n- occupation: numeric variable coding occupation according to Hollingshead classification (reverse numbering).\n- rating: numeric variable coding self rating of marriage: 1 = very unhappy, 2 = somewhat unhappy, 3 = average, 4 = happier than average, 5 = very happy."
+  },
+  {
+    "id": "blade_amtl",
+    "data_source": "blade:amtl",
+    "patch_files": [
+      {
+        "name": "data.csv"
+      }
+    ],
+    "prompt_text": "Research question: Do modern humans (Homo sapiens) have higher frequencies of antemortem tooth loss (AMTL) compared to non-human primate genera (Pan, Pongo, Papio), after accounting for the effects of age, sex, and tooth class?\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is.\n\nThe data is in data.csv.\nAntemortem tooth loss (AMTL), the loss of teeth during an individual's lifetime, is of significant interest in anthropology and evolutionary studies. Some researchers suggest that high frequencies of AMTL in fossil hominins, our ancestors, may indicate the early adoption of certain human-like behaviors such as cooking food or providing care to individuals who could no longer chew effectively. However, it is unclear whether this association between AMTL and human behavior holds when comparing modern humans to non-human primates. To investigate this, Gilmore (2013) collected data on AMTL from skeletal remains of modern human hunter-gatherers and three non-human primate genera: chimpanzees (Pan), orangutans (Pongo), and baboons (Papio). The dataset includes information on the number of missing teeth, observable tooth sockets, estimated age at death, sex, and tooth class (anterior, posterior, or premolar) for each specimen. By analyzing this data using binomial regression modeling, we aim to determine if humans indeed have higher rates of AMTL compared to non-human primates, after accounting for the effects of age, sex, and tooth type.\n\nColumns:\n- tooth_class: One of Anterior, Posterior, or Premolar\n- specimen: Unique identifier for specimen\n- num_amtl: Number of teeth missing of given class\n- sockets: number of observable sockets that could be scored for missing teeth\n- age: Estimated age of specimen at death\n- stdev_age: Assigned uncertainty of age at death\n- prob_male: Estimate of sex of specimen\n- genus: Specimen genus, one of Homo, Pan, Papio, or Pongo\n- pop: Region specimen originates from"
+  },
+  {
+    "id": "blade_boxes",
+    "data_source": "blade:boxes",
+    "patch_files": [
+      {
+        "name": "data.csv"
+      }
+    ],
+    "prompt_text": "Research question: How do children's reliance on majority preference develop over growth in age across different cultural contexts?\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is.\n\nThe data is in data.csv.\nIn this study, researchers investigated how children's social learning strategies develop across age in diverse cultural contexts. Social learning, or learning from others, is a key aspect of human cognition and cultural transmission. Children can rely on social information to varying degrees, and they may preferentially learn from majority demonstrations over minority ones. Understanding how these social learning biases emerge and change with age, and how they might be influenced by cultural context, is important for shedding light on the development of human cognition and the emergence of cultural diversity. \n\nTo study this, the researchers used a controlled experimental paradigm across seven different societies: Brazil, Canada, China, Japan, Namibia, Germany, and Argentina. Children aged 4-14 watched a video demonstration showing three demonstrators choosing one option and one demonstrator choosing a different option. The researchers then recorded whether the children followed the majority, the minority, or chose an undemonstrated third option. They also collected data on the children's age, gender, and other relevant variables. This rich cross-cultural dataset provides an opportunity to explore the development of social learning strategies and how they might be shaped by cultural contexts.\n\nColumns:\n- y: Outcome, one of 1=unchosen option, 2=majority option, or 3=minority option\n- gender: Index of child's gender. 1=girl. 2=boy.\n- age: Age of each child in years\n- majority_first: whether the majority option was demonstrated first\n- culture: ID of the site, from 1 to 8"
+  },
+  {
+    "id": "blade_caschools",
+    "data_source": "blade:caschools",
+    "patch_files": [
+      {
+        "name": "data.csv"
+      }
+    ],
+    "prompt_text": "Research question: Is a lower student-teacher ratio associated with higher academic performance?\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is.\n\nThe data is in data.csv.\nThe data used here are from all 420 K-6 and K-8 districts in California with data available for 1998 and 1999. Test scores are on the Stanford 9 standardized test administered to 5th grade students. School characteristics (averaged across the district) include enrollment, number of teachers (measured as \u201cfull-time equivalents\u201d, number of computers per classroom, and expenditures per student. Demographic variables for the students are averaged across the district. The demographic variables include the percentage of students in the public assistance program CalWorks (formerly AFDC), the percentage of students that qualify for a reduced price lunch, and the percentage of students that are English learners (that is, students for whom English is a second language).\n\nColumns:\n- rownames\n- district: character. District code.\n- school: character. School name.\n- county: factor indicating county.\n- grades: factor indicating grade span of district.\n- students: Total enrollment.\n- teachers: Number of teachers.\n- calworks: Percent qualifying for CalWorks (income assistance).\n- lunch: Percent qualifying for reduced-price lunch.\n- computer: Number of computers.\n- expenditure: Expenditure per student.\n- income: District average income (in USD 1,000).\n- english: Percent of English learners.\n- read: Average reading score.\n- math: Average math score."
+  },
+  {
+    "id": "blade_conversation",
+    "data_source": "blade:conversation",
+    "patch_files": [
+      {
+        "name": "data.csv"
+      }
+    ],
+    "prompt_text": "Research question: Does a woman's tendency to participate actively in a conversation correlate positively with the number of females in the discussion?\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is.\n\nThe data is in data.csv.\nOur dataset build started with collecting information from the Edge.org on all of the conversations and annual questions. We built a program that downloaded the information from the website, including the year, title, link to, and type of the conversation, as well as the text itself and who said it. Two independent coders then coded gender of the contributors based on their profile picture on Edge.org, or, if that was not available, pictures and pronouns on other reputable websites. We then manually collected information on the job title, workplace, and PhD by finding CVs, university webpages, news articles, personal websites, and Linkedin profiles. We wrote a program to collect the US News and World Report International Rankings and the Shanghai Rankings and manually gathered the rankings from the National US News and World Report Rankings. We then ran the text of the conversations and annual question responses through the LIWC program. Finally, we calculated the rest of the variables (such as number of female contributors to a conversation, previous contributions by the person to the Edge, etc.) based on the data we had already collected.\n\nColumns:\n- Year\n- Title\n- Link\n- Type\n- ThreadId\n- Male_Contributions\n- Female_Contributions\n- FemaleParticipation\n- NumberofAuthorContributions\n- DebateSize\n- Live\n- UniqueContributors\n- UniqueMaleContributors\n- UniqueFemaleContributors\n- UniqueFemaleParticipation\n- Id\n- Id_num\n- Role\n- TwoAuthors\n- Name\n- Male\n- Female\n- Academic\n- Limited_Information\n- Job_Title\n- Job_Title_S\n- Job_Title_S_num\n- Department\n- Department_S\n- Department_S_num\n- Discipline\n- Workplace\n- HavePhD\n- PhD_Field\n- PhD_Year\n- PreviousContributions\n- ContributionsThisYear\n- ThreadsThisYear\n- PreviousThreads\n- AuthorAndCommenter\n- PhD_Institution\n- Years_from_PhD\n- PhD_Institution_SR\n- PhD_Institution_SR_Bin\n- Workplace_SR\n- Workplace_SR_Bin\n- SR_Ranking_Dif\n- PhD_Institution_US_IR\n- PhD_Institution_US_IR_Bin\n- Workplace_US_IR\n- Workplace_US_IR_Bin\n- USA_I_Ranking_Dif\n- PhD_Institution_US\n- PhD_Institution_US_Bin\n- Workplace_US\n- Workplace_US_Bin\n- USA_Ranking_Dif\n- Total_Citations\n- H_Index\n- i10_Index\n- Citations_Year\n- Citations_Cumulative\n- AcademicHierarchyStrict\n- PreviousCitations\n- ContributionsbyAuthor\n- Order\n- Text\n- WC\n- WPS\n- Number.Characters"
+  },
+  {
+    "id": "blade_crofoot",
+    "data_source": "blade:crofoot",
+    "patch_files": [
+      {
+        "name": "data.csv"
+      }
+    ],
+    "prompt_text": "Research question: How do relative group size and contest location influence the probability of a capuchin monkey group winning an intergroup contest?\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is.\n\nThe data is in data.csv.\nIntergroup competition is a common phenomenon observed in many social animals, ranging from ants to primates, and plays a crucial role in shaping access to resources and, consequently, fitness. Capuchin monkeys (Cebus capucinus) are known for their intense intergroup competition, which can sometimes even lead to lethal aggression. Researchers have been curious to understand the factors influencing the outcome of these contests. While the common belief is that larger groups have a competitive advantage, smaller capuchin groups have been observed defeating larger neighboring groups. This study by Crofoot et al. investigates how the location of an intergroup contest and the relative group sizes influence the probability of winning. The researchers used an Automated Radio Telemetry System (ARTS) to track the movements of six capuchin social groups of varying sizes on Barro Colorado Island, Panama. By analyzing the data on intergroup interactions and their locations, the researchers aim to shed light on the complex dynamics of intergroup competition in capuchin monkeys.\n\nColumns:\n- focal: ID of focal group\n- other: ID of other group\n- dyad: ID of specific dyad pair of groups\n- win: 1 if focal won contest, 0 if other won\n- dist_focal: Distance in meters of focal group from the center of its home range\n- dist_other: Distance in meters of other group from the center of its home range\n- n_focal: Number of individuals in focal group\n- n_other: Number of individuals in other group\n- m_focal: Number of males in focal group\n- m_other: Number of males in other group\n- f_focal: Number of females in focal group\n- f_other: Number of females in other group"
+  },
+  {
+    "id": "blade_fertility",
+    "data_source": "blade:fertility",
+    "patch_files": [
+      {
+        "name": "data.csv"
+      }
+    ],
+    "prompt_text": "Research question: What is the effect of hormonal fluctuations associated with fertility on women's religiosity?\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is.\n\nThe data is in data.csv.\nA total of 275 women participated in the study for this dataset. Each participant was asked to answer three religiosity items using a 9-point scale. Further, each participant was asked to indicate the typical length of her menstrual cycle, the start date of her last menstrual period, and the start date of her previous menstrual period. In addition, each woman indicated how sure she was about these two start dates, using a 9-point scale. Finally, each woman was asked to indicate her current romantic relationship status with the following four response options: (1) not dating/romantically involved with anyone, (2) dating or involved with only one partner, (3) engaged or living with my partner, and (4) married.\n\nColumns:\n- WorkerID: The unique identifier of a participant.\n- Rel1: 'How much do you believe in God?' 1 \u2013 9\n- Rel2: 'I see myself as a religiously oriented person.' 1 \u2013 9\n- Rel3: 'I believe that God or a Higher Power is responsible for my existence.' 1 \u2013 9\n- Sure1: In reference to `StartDateofLastPeriod`,  'How sure are you about that date?' 1 \u2013 9.\n- Sure2: In reference to `StartDateofPeriodBeforeLast`,  'How sure are you about that date?' 1 \u2013 9.\n- Relationship: Answer to 'What is your current romantic relationship status?' (1) not dating/romantically involved with anyone, (2) dating or involved with only one partner, (3) engaged or living with my partner, (4) married\n- ReportedCycleLength: Answer to 'How many days long are your menstrual cycles? (for most women, the range is between 25-35 days) Keep in mind this is the number of days from the start of one menstrual period to the start of the next menstrual period and NOT the length of your menstrual bleeding.'\n- DateTesting: Date of participant filling in the questionnaire\n- StartDateofLastPeriod: Answer to 'Please give your best estimate of the date on which you started your last period (please be as precise as possible). This date was probably within the last few weeks. Sometimes thinking of where you were when you started your last period helps. For instance, was it on a weekend?, were you at work, was it during a football game?, etc. Please write the date in mm/dd/yyyy format (e.g., 8/18/2012).'\n- StartDateofPeriodBeforeLast: Answer to 'Please give your best estimate of the date on which you started the period before your last period (please be as precise as possible). Please write the date in mm/dd/yyyy format (e.g., 7/18/2012).'"
+  },
+  {
+    "id": "blade_fish",
+    "data_source": "blade:fish",
+    "patch_files": [
+      {
+        "name": "data.csv"
+      }
+    ],
+    "prompt_text": "Research question: How many fish on average do visitors takes per hour, when fishing? (i.e., What factors influence the number of fish caught by visitors to a national park and how can we estimate the rate of fish caught per hour?)\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is.\n\nThe data is in data.csv.\nThis dataset contains information about fishing trips made by visitors to a national park. Each row represents a single group visit and includes the number of fish caught, whether or not the group used live bait, whether or not the group had a camper, the number of adults and children in the group, and the total number of hours spent in the park.\n\nColumns:\n- fish_caught: Number of fish caught during visit\n- livebait: Whether or not group used livebait to fish\n- camper: Whether or not group had a camper\n- persons: Number of adults in group\n- child: Number of children in group\n- hours: Number of hours group spent in park"
+  },
+  {
+    "id": "blade_hurricane",
+    "data_source": "blade:hurricane",
+    "patch_files": [
+      {
+        "name": "data.csv"
+      }
+    ],
+    "prompt_text": "Research question: Hurricanes with more feminine names are perceived as less threatening and hence lead to fewer precautionary measures by the general public.\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is.\n\nThe data is in data.csv.\nThe dataset is from the Simonsohn et al's [Specification curve analysis\n](https://www.nature.com/articles/s41562-020-0912-z) paper published in Nature. It includes archival data on fatalities caused by hurricanes in the United States (1950\u20132012). Ninety-four Atlantic hurricanes made landfall in the United States during this period.\n\nColumns:\n- ind: Unique identifier for each row\n- year: Year the hurricane occurred\n- name: Name of the hurricane\n- masfem: Nine independent coders who were blind to the hypothesis rated the masculinity vs. femininity of historical hurricane names on two items (1=very masculine, 11=veryfeminine, and 1=very man-like, 11=very woman-like), whichwere averaged to compute a masculinity-femininity index.\n- min: Minimum pressure of the hurricane at the time of landfall in the United States from the NOAA\n- gender_mf: Binary gender indicator of the hurricane name (0 for male, 1 for female)\n- category: Category of the hurricane on the Saffir-Simpson scale\n- alldeaths: Total number of deaths caused by the hurricane\n- ndam: Raw dollar amounts of property damage caused by hurricanes  and the unadjusted dollar amounts were normalized to 2013 monetary values by adjusting them to inflation, wealth and population density.\n- elapsedyrs: Number of years elapsed since the hurricane\n- source: Source of the hurricane data\n- masfem_mturk: An MTUrk survey with 32 participants asking them to rate all 94 storms using the same scale as 'masfem' column\n- wind: Maximum wind speed of the hurricane at the time of landfall in the United States from the NOAA\n- ndam15: Raw dollar amounts of property damage caused by hurricanes  and the unadjusted dollar amounts were normalized to 2015 monetary values by adjusting them to inflation, wealth and population density."
+  },
+  {
+    "id": "blade_mortgage",
+    "data_source": "blade:mortgage",
+    "patch_files": [
+      {
+        "name": "data.csv"
+      }
+    ],
+    "prompt_text": "Research question: How does gender affect whether banks approve an individual\u2019s mortgage application?\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is.\n\nThe data is in data.csv.\nThis dataset comes from an influential study of discrimination in mortgage lending conducted by the Federal Reserve Bank of Boston [(Munnell et al. 1996)](https://drive.google.com/drive/u/0/folders/1NExj9btC_jGo42u-DYP_Zd2LF40uuMGD).\n\nThe context is that previous Home Mortgage Disclosure Act (HMDA) data showed much higher loan denial rates for minorities compared to whites. However, the HMDA data lacked important variables related to creditworthiness, so it was unclear if the racial disparity was due to differences in applicant qualifications or discrimination.\n\nTo address this, researchers at the Federal Reserve Bank of Boston collected additional data from lenders in 1990 on financial, employment, and property characteristics of applicants. This included variables like credit history, debt ratios, loan-to-value ratios, and more that lenders use to evaluate loan applications. The data covered both accepted and denied mortgage applications.\n\nColumns:\n- Unnamed: 0\n- female: 1 if applicant is female, 0 if male\n- black: 1 if applicant is Black, 0 otherwise\n- housing_expense_ratio: Housing expense as a ratio of total income\n- self_employed: 1 if applicant is self-employed, 0 otherwise\n- married: 1 if applicant is married, 0 otherwise\n- mortgage_credit: Applicant's mortgage credit score\n- consumer_credit: Applicant's consumer credit score\n- bad_history: 1 if applicant has history of bad credit, 0 otherwise\n- PI_ratio: Total debt payments to income ratio\n- deny: 1 if mortgage application was denied, 0 if accepted\n- loan_to_value: Ratio of loan amount to appraised value of property\n- denied_PMI: 1 if application was denied private mortgage insurance, 0 otherwise\n- accept: 1 if mortgage application was accepted, 0 if denied"
+  },
+  {
+    "id": "blade_panda_nuts",
+    "data_source": "blade:panda_nuts",
+    "patch_files": [
+      {
+        "name": "data.csv"
+      }
+    ],
+    "prompt_text": "Research question: How do age, sex, and receiving help from another chimpanzee influence the nut-cracking efficiency of western chimpanzees?\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is.\n\nThe data is in data.csv.\nThe study \"Learning curves and teaching when acquiring nut-cracking in humans and chimpanzees\" by Boesch, Bombjakova, Meier, and Mundry [(2019)](https://www.nature.com/articles/s41598-018-38392-8) investigates the acquisition of nut-cracking skills in western chimpanzees and humans. The researchers compare the learning curves of both species to understand the development of this complex tool-use behavior. The study also examines the role of social learning and teaching in the acquisition of nut-cracking skills. Nut-cracking is a challenging skill that requires the coordination of multiple tools (hammer and anvil) and precise motor control. Panda nuts, used in this study, are particularly hard to crack, making them an excellent test case for investigating the cognitive and physical abilities required for this skill.\n\nColumns:\n- chimpanzee: ID of individual\n- age: Age in years at time of observation\n- sex: individual's sex\n- hammer: Type of hammer (one of four types)\n- nuts_opened: Number of nuts opened in session\n- seconds: Duration of session in seconds\n- help: Received help from another chimpanzee (yes or no)"
+  },
+  {
+    "id": "blade_reading",
+    "data_source": "blade:reading",
+    "patch_files": [
+      {
+        "name": "data.csv"
+      }
+    ],
+    "prompt_text": "Research question: Does 'Reader View' --- a modified web page layout --- improves reading speed for individuals with dyslexia?\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is.\n\nThe data is in data.csv.\nThis dataset contains information about a [study](https://dl.acm.org/doi/10.1145/3290605.3300754) investigating partipants reading speed when using a modified web page layout with various demographic and device-related characteristics. It includes data on reading and scrolling time, reading speed, device used, dyslexia status, education level, and more.\n\nColumns:\n- uuid: Unique identifier for each record\n- page_id: Unique identifier for each page\n- reader_view: Indicates if the reader view was activated (1) or not (0)\n- running_time: How long participants spent on each webpage in milliseconds\n- adjusted_running_time: How long participants spent on each webpage minus scrolling duration in milliseconds\n- scrolling_time: Time spent scrolling in milliseconds\n- num_words: Number of words on the page\n- correct_rate: Rate of correct answers to comprehension questions after reading\n- img_width: Width of the image on the page\n- age: Age of the reader\n- device: Device used by the reader in the study\n- dyslexia: Dyslexia status of the reader (0 - No Dyslexia, 1 - Dyslexia, 2 - Severe Dyslexia)\n- education: Education level of the reader\n- gender: Gender of the reader (0 - Male, 1 - Female, 2 - Other)\n- language: Language of the text\n- retake_trial: Indicates if the trial was a retake (1) or not (0)\n- dyslexia_bin: Indicates if the reader has dyslexia (1) or not (0)\n- english_native: Indicates if the reader is a native English speaker ('Y') or not ('N')\n- Flesch_Kincaid: Flesch-Kincaid readability score of the text\n- speed"
+  },
+  {
+    "id": "blade_soccer",
+    "data_source": "blade:soccer",
+    "patch_files": [
+      {
+        "name": "data.csv"
+      }
+    ],
+    "prompt_text": "Research question: Are soccer players with a dark skin tone more likely than those with a light skin tone to receive red cards from referees?\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is.\n\nThe data is in data.csv.\nThe team collected data and profile photos of soccer players (N = 2053) playing in the first male divisions of England, Germany, France, and Spain in the 2012-2013 season and referees (N = 3147) that these players played under in their professional career were obtained from a company for sports statistics. A dataset of player-referee dyads was created, including the number of matches players and referees encountered each other and the number of red cards given to a player by a particular referee throughout all matches the two encountered each other.\n\nPlayer photos were available for 1586 out of 2053 players from the source. Two independent raters, blind to the research question, coded players' skin tone based on their profile photos. They categorized players on a 5-point scale ranging from \"very light skin\" to \"very dark skin,\" with \"neither dark nor light skin\" as the center value.\n\nAdditionally, implicit bias scores for each referee country were calculated using a race implicit association test (IAT), where higher values indicated faster white | good, black | bad associations. Explicit bias scores for each referee country were determined using a racial thermometer task, with higher values indicating greater feelings of warmth toward whites versus blacks. Both measures were derived from data aggregated from online users in referee countries who took these tests on Project Implicit (http://projectimplicit.net).\n\nOverall, the dataset comprises 146,028 dyads of players and referees.\n\nColumns:\n- playerShort: Short name of the football player.\n- player: Full name of the football player.\n- club: Name of the football club the player belongs to.\n- leagueCountry: Name of the country where the league is played.\n- birthday: Birthday of the player in dd.mm.yyyy format.\n- height: Height of the player in centimeters.\n- weight: Weight of the player in kilograms.\n- position: Position of the player in the field.\n- games: Number of games in the player-referee dyad.\n- victories: Number of victories in the player-referee dyad.\n- ties: Number of ties in the player-referee dyad.\n- defeats: Number of losses in the player-referee dyad.\n- goals: Number of goals scored by a player in the player-referee dyad.\n- yellowCards: Number of yellow cards player received from referee.\n- yellowReds: Number of yellow-red cards player received from referee.\n- redCards: Number of red cards player received from referee.\n- photoID: ID of player photo (if available).\n- rater1: Skin rating of photo by rater 1 (5-point scale ranging from 'very light skin' to 'very dark skin') normalized to 1.\n- rater2: Skin rating of photo by rater 2 (5-point scale ranging from 'very light skin' to 'very dark skin') normalized to 1.\n- refNum: Unique referee ID number (referee name removed for anonymizing purposes).\n- refCountry: Unique referee country ID number (country name removed for anonymizing purposes).\n- meanIAT: Mean implicit bias score (using the race IAT) for referee country, higher values correspond to faster white | good, black | bad associations.\n- nIAT: Sample size for race IAT in that particular country.\n- seIAT: Standard error for mean estimate of race IAT.\n- meanExp: Mean explicit bias score (using a racial thermometer task) for referee country, higher values correspond to greater feelings of warmth toward whites versus blacks.\n- nExp: Sample size for explicit bias in that particular country.\n- seExp: Standard error for mean estimate of explicit bias measure."
+  },
+  {
+    "id": "blade_teachingratings",
+    "data_source": "blade:teachingratings",
+    "patch_files": [
+      {
+        "name": "data.csv"
+      }
+    ],
+    "prompt_text": "Research question: What is the impact of beauty on teaching evaluations received by teachers?\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is.\n\nThe data is in data.csv.\nThis data contains course evaluations, course characteristics, and professor characteristics for 463 courses for the academic years 2000\u20132002 at the University of Texas at Austin. It specifically resulted from a sample of student instructional ratings for a group of university teachers along with beauty rating (average from six independent judges) and a number of other characteristics.\n\nPaper reference: Hamermesh, D.S., and Parker, A. (2005). Beauty in the Classroom: Instructors\u2019 Pulchritude and Putative Pedagogical Productivity. Economics of Education Review, 24, 369\u2013376.\n\nColumns:\n- rownames\n- minority: factor. Does the instructor belong to a minority (non-Caucasian)?\n- age: the professor's age.\n- gender: factor indicating instructor's gender.\n- credits: factor. Is the course a single-credit elective (e.g., yoga, aerobics, dance)?\n- beauty: rating of the instructor's physical appearance by a panel of six students, averaged across the six panelists, shifted to have a mean of zero.\n- eval: course overall teaching evaluation score, on a scale of 1 (very unsatisfactory) to 5 (excellent).\n- division: factor. Is the course an upper or lower division course? (Lower division courses are mainly large freshman and sophomore courses)?\n- native: factor. Is the instructor a native English speaker?\n- tenure: factor. Is the instructor on tenure track?\n- students: number of students that participated in the evaluation.\n- allstudents: number of students enrolled in the course.\n- prof: factor indicating instructor identifier."
+  },
+  {
+    "id": "qrdata_arctic",
+    "data_source": "qrdata:arctic.csv",
+    "patch_files": [
+      {
+        "name": "arctic.csv"
+      }
+    ],
+    "prompt_text": "The arctic dataset in arctic.csv is on the drivers of arctic sea ice thickness (or coverage): what causes the arctic sea coverage to increase or decrease? Variables in the dataset include total cloud water path, sea level pressure, geopotential height, meridional and zonal wind at 10m, net shortwave, longwave flux at the surface and so on.\n\nWrite a short analysis report on arctic.csv that covers these questions:\n- Which cause-and-effect relationship is more likely?\nA. Residual_tot_precip causes Residual_GH_mean\nB. Residual_GH_mean causes Residual_tot_precip\nC. The causal relation is double sided between Residual_tot_precip and Residual_GH_mean\nD. No causal relationship exists\nPlease answer with A, B, C, or D.\n- Which cause-and-effect relationship is more likely?\nA. Residual_u10m causes Residual_longwave\nB. Residual_longwave causes Residual_u10m\nC. The causal relation is double sided between Residual_u10m and Residual_longwave\nD. No causal relationship exists\nPlease answer with A, B, C, or D.\n- Which cause-and-effect relationship is more likely?\nA. Residual_cloud_cover causes Residual_longwave\nB. Residual_longwave causes Residual_cloud_cover\nC. The causal relation is double sided between Residual_cloud_cover and Residual_longwave\nD. No causal relationship exists\nPlease answer with A, B, C, or D.\n- Which cause-and-effect relationship is more likely?\nA. Residual_v10m causes Residual_v10m\nB. Residual_v10m causes Residual_v10m\nC. The causal relation is double sided between Residual_v10m and Residual_v10m\nD. No causal relationship exists\nPlease answer with A, B, C, or D.\n- Which cause-and-effect relationship is more likely?\nA. Residual_v10m causes Residual_tot_precip\nB. Residual_tot_precip causes Residual_v10m\nC. The causal relation is double sided between Residual_v10m and Residual_tot_precip\nD. No causal relationship exists\nPlease answer with A, B, C, or D.\n- Which cause-and-effect relationship is more likely?\nA. Residual_cloud_cover causes Residual_sea_ice\nB. Residual_sea_ice causes Residual_cloud_cover\nC. The causal relation is double sided between Residual_cloud_cover and Residual_sea_ice\nD. No causal relationship exists\nPlease answer with A, B, C, or D.\n\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is."
+  },
+  {
+    "id": "qrdata_collections_email",
+    "data_source": "qrdata:collections_email.csv",
+    "patch_files": [
+      {
+        "name": "collections_email.csv"
+      }
+    ],
+    "prompt_text": "In a study to determine the causal effect of sending an email reminder on the repayment of debts, a fintech company conducted a random test involving 5000 customers who were late on their payments. Each customer was randomly assigned to either receive an email about negotiating their debt or to be part of a control group that did not receive the email. Data was collected on the amounts paid by the late customers after this intervention. The dataset collections_email.csv contains variables including the amount paid (`payments`), whether the email was sent (`email`), whether the email was opened (`opened`), whether the customer contacted the collections department to negotiate their debt after having received the email (`agreement`), the customer's credit limit before being late (`credit_limit`), and the customer's risk score prior to the delivery of the email (`risk_score`).\n\nWrite a short analysis report on collections_email.csv that covers these questions:\n- What is the average treatment effect (ATE) on payments from sending the email reminder to late-paying customers? Please choose the variables to adjust for, conduct linear regression, and round your answer to the nearest hundredth.\n- We are estimating the average treatment effect (ATE) on payments from sending the email reminder to late-paying customers. Should we control for the 'opened' variable? Please answer with 'yes' or 'no'.\n- We are estimating the average treatment effect (ATE) on payments from sending the email reminder to late-paying customers. Should we control for the 'agreement' variable? Please answer with 'yes' or 'no'.\n- We are estimating the average treatment effect (ATE) on payments from sending the email reminder to late-paying customers. Should we control for the 'risk_score' variable? Please answer with 'yes' or 'no'.\n\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is."
+  },
+  {
+    "id": "qrdata_flow",
+    "data_source": "qrdata:flow.csv",
+    "patch_files": [
+      {
+        "name": "flow.csv"
+      }
+    ],
+    "prompt_text": "The data set in flow.csv offers continuous measurements of expression levels of multiple phosphorylated proteins and phospholipid components in human immune system cells. It contains 7466 cells (n = 7466) and flow cytometry measurements of 11 (p = 11) phosphorylated proteins and phospholipids.\n\nWrite a short analysis report on flow.csv that covers these questions:\n- Which cause-and-effect relationship is more likely?\nA. p44/42 causes p44/42\nB. p44/42 causes p44/42\nC. No causal relationship exists\nPlease answer with A, B, or C.\n- Which cause-and-effect relationship is more likely?\nA. P38 causes plcg\nB. plcg causes P38\nC. No causal relationship exists\nPlease answer with A, B, or C.\n- Which cause-and-effect relationship is more likely?\nA. pjnk causes plcg\nB. plcg causes pjnk\nC. No causal relationship exists\nPlease answer with A, B, or C.\n- Which cause-and-effect relationship is more likely?\nA. pakts473 causes pjnk\nB. pjnk causes pakts473\nC. No causal relationship exists\nPlease answer with A, B, or C.\n- Which cause-and-effect relationship is more likely?\nA. P38 causes P38\nB. P38 causes P38\nC. No causal relationship exists\nPlease answer with A, B, or C.\n- Which cause-and-effect relationship is more likely?\nA. PIP3 causes PIP2\nB. PIP2 causes PIP3\nC. No causal relationship exists\nPlease answer with A, B, or C.\n\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is."
+  },
+  {
+    "id": "qrdata_ihdp_0",
+    "data_source": "qrdata:ihdp_0.csv",
+    "patch_files": [
+      {
+        "name": "ihdp_0.csv"
+      }
+    ],
+    "prompt_text": "The CSV file ihdp_0.csv contains data obtained from the Infant Health and Development Program (IHDP). The study is designed to evaluate the effect of home visit from specialist doctors on the cognitive test scores of premature infants. The confounders x (x1-x25) correspond to collected measurements of the children and their mothers, including measurements on the child (birth weight, head circumference, weeks born preterm, birth order, first born, neonatal health index, sex, twin status), as well as behaviors engaged in during the pregnancy (smoked cigarettes, drank alcohol, took drugs) and measurements on the mother at the time she gave birth (age, marital status, educational attainment, whether she worked during pregnancy, whether she received prenatal care) and the site (8 total) in which the family resided at the start of the intervention. There are 6 continuous covariates and 19 binary covariates.\n\nWrite a short analysis report on ihdp_0.csv that covers these questions:\n- What is the Average treatment effect of the dataset? Please round to the nearest hundredth.\n- What is the Average treatment effect on the treated of the dataset? Please round to the nearest hundredth.\n- What is the Average treatment effect on the control of the dataset? Please round to the nearest hundredth.\n\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is."
+  },
+  {
+    "id": "qrdata_loans_full_schema",
+    "data_source": "qrdata:loans_full_schema.csv",
+    "patch_files": [
+      {
+        "name": "loans_full_schema.csv"
+      }
+    ],
+    "prompt_text": "This CSV file loans_full_schema.csv represents thousands of loans made through the Lending Club platform, which is a platform that allows individuals to lend to other individuals. The homeownership variable describes whether the borrower rents, has a mortgage, or owns her property.\n\nWrite a short analysis report on loans_full_schema.csv that covers these questions:\n- Are the outcomes rent, mortgage, and own disjoint? Answer with \"yes\" or \"no\".\n- Compute the probability a randomly selected loan from the data set is for someone who has a mortgage or owns her home. Please round to the nearest hundredth.\n- Determine the probability a randomly drawn loan from the data set is from a joint application where the couple had a mortgage. Please round to the nearest thousandth.\n\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is."
+  },
+  {
+    "id": "qrdata_minwage",
+    "data_source": "qrdata:minwage.csv",
+    "patch_files": [
+      {
+        "name": "minwage.csv"
+      }
+    ],
+    "prompt_text": "Two social science researchers examined the impact of raising the minimum wage on employment in the fast-food industry. In 1992, the state of New Jersey (NJ) in the United States raised the minimum wage from $4.25 to $5.05 per hour. Did such an increase in the minimum wage reduce employment as economic theory predicts? As discussed above, answering this question requires inference about the NJ employment rate in the absence of such a raise in the minimum wage. Since this counterfactual outcome is not observable, we must somehow estimate it using observed data.\nOne possible strategy is to look at another state in which the minimum wage did not increase. For example, the researchers of this study chose the neighboring state, Pennsylvania (PA), on the grounds that NJ\u2019s economy resembles that of Pennsylvania, and hence the fast-food restaurants in the two states are comparable. Under this cross-section comparison design, therefore, the fast-food restaurants in NJ serve as the treatment group receiving the treatment (i.e., the increase in the minimum wage), whereas those in PA represent the control group, which did not receive such a treatment. To collect pretreatment and outcome measures, the researchers surveyed the fast-food restaurants before and after the minimum wage increase. Specifically, they gathered information about the number of full-time employees, the number of part-time employees, and their hourly wages, for each restaurant.\n\nThe CSV file minwage.csv contains this data set.\nVariable Description\nchain: name of the fast-food restaurant chain\nlocation: location of the restaurants (centralNJ, northNJ, PA, shoreNJ, southNJ)\nwageBefore: wage before the minimum-wage increase\nwageAfter: wage after the minimum-wage increase\nfullBefore: number of full-time employees before the minimum-wage increase\nfullAfter: number of full-time employees after the minimum-wage increase\npartBefore: number of part-time employees before the minimum-wage increase\npartAfter: number of part-time employees after the minimum-wage increase\n\nWrite a short analysis report on minwage.csv that covers these questions:\n- What is the difference in the proportion of full-time employees in NJ and PA? Please round to the nearest thousandth.\n- We would like to reduce the confounding bias due to different fast-food chains and the location of restaurants. We only consider Burger King restaurants, and focus on the Burger King restaurants located in northern and southern NJ that are near PA, while excluding those in the Jersey shore and central New Jersey. What is the difference in the proportion of full-time Burger King employees in NJ (northern and southern only) and PA? Please round to the nearest thousandth.\n- Estimate the average treatment effect of raising the mininum wage on the proportion of full-time employees using difference-in-differences (DiD). Please round to the nearest thousandth. The answer is positive if raising the mininum wage increases the proportion of full-time employees.\n\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is."
+  },
+  {
+    "id": "qrdata_pew_energy_2018",
+    "data_source": "qrdata:pew_energy_2018.csv",
+    "patch_files": [
+      {
+        "name": "pew_energy_2018.csv"
+      }
+    ],
+    "prompt_text": "The CSV file pew_energy_2018.csv contains data of a US-based survey on support for expanding six different sources of energy, including solar, wind, offshore drilling, hydrolic fracturing (\"fracking\"), coal, and nuclear.\n\nWrite a short analysis report on pew_energy_2018.csv that covers these questions:\n- Is it reasonable to model the proportion of US adults who support expanding wind turbines using a normal distribution? Please answer with \"yes\" or \"no\".\n- Calculate the lower bound of a 99% confidence interval for the level of American support for expanding the use of wind turbines for power generation. Please round to the nearest thousandth.\n- Consider the 90% confidence interval for the solar energy survey. If we ran the survey again, can we say that we're 90% confident that the new survey's proportion will be between 87.1% and 90.4%? Please answer with \"yes\" or \"no\".\n\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is."
+  },
+  {
+    "id": "qrdata_pm25_2011_durham",
+    "data_source": "qrdata:pm25_2011_durham.csv",
+    "patch_files": [
+      {
+        "name": "pm25_2011_durham.csv"
+      }
+    ],
+    "prompt_text": "Daily air quality is measured by the air quality index (AQI) reported by the Environmental Protection Agency. This index reports the pollution level and what associated health effects might be a concern. The index is calculated for five major air pollutants regulated by the Clean Air Act and takes values from 0 to 300, where a higher value indicates lower air quality. AQI was reported for a sample of 91 days in 2011 in Durham, NC. The data is in the CSV file pm25_2011_durham.csv.\n\nWrite a short analysis report on pm25_2011_durham.csv that covers these questions:\n- Estimate the median AQI value of this sample. Please round to the nearest integer.\n- Is the AQI distribution left skewed or right skewed? Answer with \"left skewed\" or \"right skewed\".\n- Estimate the interquartile range of AQI in this sample. Please round to the nearest hundredth.\n\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is."
+  },
+  {
+    "id": "qrdata_smoking",
+    "data_source": "qrdata:smoking.csv",
+    "patch_files": [
+      {
+        "name": "smoking.csv"
+      }
+    ],
+    "prompt_text": "A survey was conducted to study the smoking habits of UK residents. The data is in the CSV file smoking.csv.\n\nWrite a short analysis report on smoking.csv that covers these questions:\n- How many participants were included in the survey?\n- Is the smoke variable numerical or categorical? Answer with \"numerical\" or \"categorical\".\n- Is the highest_qualification variable numerical or categorical? Answer with \"numerical\" or \"categorical\".\n- Is the amt_weekends variable numerical or categorical? Answer with \"numerical\" or \"categorical\".\n\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is."
+  },
+  {
+    "id": "qrdata_ucla_textbooks_f18",
+    "data_source": "qrdata:ucla_textbooks_f18.csv",
+    "patch_files": [
+      {
+        "name": "ucla_textbooks_f18.csv"
+      }
+    ],
+    "prompt_text": "The CSV file ucla_textbooks_f18.csv contains a sample of courses collected from UCLA from Fall 2018, and the corresponding textbook prices collected from the UCLA bookstore and also from Amazon.\n\nWrite a short analysis report on ucla_textbooks_f18.csv that covers these questions:\n- Given the null hypothesis that there is no difference in the average textbook price from the UCLA bookstore and from Amazon, conduct a hypothesis test. Identify the standard error associated with the price difference. Please round to 2 decimal places.\n- Given the null hypothesis that there is no difference in the average textbook price from the UCLA bookstore and from Amazon, conduct a hypothesis test. Identify the T-statistic of the price difference. Please round to 2 decimal places.\n- Given the null hypothesis that there is no difference in the average textbook price from the UCLA bookstore and from Amazon, conduct a hypothesis test. Identify the p-value. Please round to 4 decimal places.\n- Create a 95% confidence interval for the average price difference between books at the UCLA bookstore and books on Amazon (price at the UCLA bookstore minus price on Amazon). Output the lower bound of the confidence interval. Please round to 2 decimal places.\n\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is."
+  },
+  {
+    "id": "qrdata_usairports",
+    "data_source": "qrdata:usairports.csv",
+    "patch_files": [
+      {
+        "name": "usairports.csv"
+      }
+    ],
+    "prompt_text": "The CSV file usairports.csv describes airports located in all regions with Federal Aviation Administration (FAA) oversight.\n\nWrite a short analysis report on usairports.csv that covers these questions:\n- Is the ownership variable numerical or categorical? Answer with \"numerical\" or \"categorical\".\n- Is the ownership variable ordinal? Answer with \"yes\" or \"no\".\n- Is the arp_latitude variable numerical or categorical? Answer with \"numerical\" or \"categorical\".\n\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is."
+  },
+  {
+    "id": "qrdata_wage",
+    "data_source": "qrdata:wage.csv",
+    "patch_files": [
+      {
+        "name": "wage.csv"
+      }
+    ],
+    "prompt_text": "To estimate the impact of an additional year of education on hourly wage, we look at a sample size representing individuals with varying levels of education and their hourly wages. The dataset wage.csv contains the necessary data for our analysis. The columns in this dataset include 'wage', representing the total income; 'hours', representing the total hours worked; and 'educ', representing the years of education; and other variables like the parents' education and the person's IQ score.\n\nWrite a short analysis report on wage.csv that covers these questions:\n- What percentage increase in hourly wage can be expected for each additional year of education, based on the data described? Please use linear regression and do not consider variables other than 'wage', 'hours', and 'educ'. Please provide your answer to the nearest hundredth of a percent.\n- What percentage increase in hourly wage can be expected for each additional year of education, based on the data described? Please use linear regression and take all provided variables into consideration. Please provide your answer to the nearest hundredth of a percent.\n- Please estimate the effect of graduating 12th grade on hourly wage. Please use linear regression and do not consider variables other than 'wage', 'hours', and 'educ'. Please provide your answer to the nearest hundredth.\n\nAnalyse the data to answer this, report the statistics and tests your conclusions rest on, and say how strong the evidence is."
+  }
+]
