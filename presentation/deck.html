@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claims That Survive Evidence Interventions — ClaimRev Final Presentation</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --border: #e2e8f0;
+    --ink: #1e242b;
+    --muted: #64748b;
+    --light: #94a3b8;
+    --hit: #eb6834;
+    --hit-bg: #fff3ed;
+    --rev: #dc2626;
+    --rev-bg: #fef2f2;
+    --keep: #0d9488;
+    --keep-bg: #f0fdfa;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: "SF Mono", Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: #0f172a;
+    color: var(--ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  /* Stage */
+  #stage {
+    position: fixed;
+    inset: 0 0 46px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    transition: bottom 0.2s ease;
+  }
+  body.notes-open #stage { bottom: 205px; }
+
+  .slide {
+    display: none;
+    width: min(1240px, 100%);
+    aspect-ratio: 16 / 9;
+    max-height: 100%;
+    background: var(--bg);
+    border-radius: 16px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+    padding: 44px 56px 38px;
+    position: relative;
+    overflow: hidden;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .slide.active { display: flex; }
+
+  /* Header & Footer inside slide */
+  .s-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .kicker {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--hit);
+    margin-bottom: 6px;
+  }
+  .kicker.teal { color: var(--keep); }
+  .kicker.muted { color: var(--muted); }
+  h1 {
+    font-size: clamp(28px, 3.2vw, 44px);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  h2 {
+    font-size: clamp(22px, 2.25vw, 31px);
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .s-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--light);
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+  }
+  .s-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+    padding: 12px 0;
+  }
+
+  /* Reusable layout primitives */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: center;
+  }
+  .split-title {
+    display: grid;
+    grid-template-columns: 1.02fr 1.15fr;
+    gap: 36px;
+    align-items: center;
+    height: 100%;
+  }
+  .split-6040 {
+    display: grid;
+    grid-template-columns: 1.48fr 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    align-items: stretch;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 24px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card.hit { background: var(--hit-bg); border-color: var(--hit); }
+  .card.rev { background: var(--rev-bg); border-color: var(--rev); }
+  .card.keep { background: var(--keep-bg); border-color: var(--keep); }
+  .card.blue { background: var(--blue-bg); border-color: var(--blue); }
+
+  .hero-num {
+    font-size: clamp(32px, 3.3vw, 46px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    margin-bottom: 12px;
+  }
+  .hero-num.hit { color: var(--hit); }
+  .hero-num.rev { color: var(--rev); }
+  .hero-num.keep { color: var(--keep); }
+  .hero-num.blue { color: var(--blue); }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .card-desc {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .card-cite {
+    font-size: 12px;
+    color: var(--light);
+    margin-top: 14px;
+    font-weight: 600;
+  }
+
+  .banner {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 20px;
+    font-size: 15px;
+    color: var(--ink);
+    text-align: center;
+    margin-top: 18px;
+  }
+  .banner strong { color: var(--hit); }
+  .banner.dark {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .banner.dark strong { color: #fb923c; }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .pill {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .pill strong { color: var(--hit); }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #ffffff;
+    vertical-align: middle;
+  }
+  .badge.hit { background: var(--hit); }
+  .badge.rev { background: var(--rev); }
+  .badge.keep { background: var(--keep); }
+
+  .diff-card {
+    border-radius: 14px;
+    padding: 18px 22px;
+    border: 1.8px solid var(--border);
+    margin-bottom: 14px;
+    background: #ffffff;
+  }
+  .diff-card:last-child { margin-bottom: 0; }
+  .diff-card.hit { background: var(--hit-bg); border-color: var(--hit); }
+  .diff-card.rev { background: var(--rev-bg); border-color: var(--rev); }
+  .diff-card.keep { background: var(--keep-bg); border-color: var(--keep); }
+  .diff-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+  }
+  .diff-count { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .diff-text { font-size: 16px; line-height: 1.4; color: var(--ink); }
+  .strike { text-decoration: line-through; color: var(--muted); opacity: 0.8; }
+
+  .quote-box {
+    background: #ffffff;
+    border-left: 4px solid var(--rev);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 16px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--ink);
+    margin: 12px 0;
+  }
+  .quote-box .hl {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .mono { font-family: var(--mono); font-size: 0.92em; }
+
+  .svg-fit {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .callout-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .callout-item {
+    border-radius: 13px;
+    padding: 15px 18px;
+    border: 1.6px solid var(--border);
+    background: var(--surface);
+  }
+  .callout-item.rev { background: var(--rev-bg); border-color: var(--rev); }
+  .callout-item.hit { background: var(--hit-bg); border-color: var(--hit); }
+  .callout-item .big {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 3px;
+  }
+  .callout-item.rev .big { color: var(--rev); }
+  .callout-item.hit .big { color: var(--hit); }
+  .callout-item .sub { font-size: 13.5px; color: var(--muted); line-height: 1.35; }
+
+  .roadmap-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: #ffffff;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin-bottom: 10px;
+  }
+  .roadmap-item:last-child { margin-bottom: 0; }
+  .rm-num {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    border-radius: 50%;
+    background: var(--hit);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .rm-num.teal { background: var(--keep); }
+  .rm-num.blue { background: var(--blue); }
+  .rm-title { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+  .rm-desc { font-size: 13px; color: var(--muted); line-height: 1.38; }
+
+  /* Controls bar */
+  #bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 46px;
+    background: #1e293b;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    font-size: 13px;
+    z-index: 20;
+    border-top: 1px solid #334155;
+  }
+  #bar .group { display: flex; align-items: center; gap: 10px; }
+  #bar button {
+    background: #334155;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 7px;
+    padding: 5px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #bar button:hover { background: #475569; }
+  #bar button.on { background: var(--hit); border-color: var(--hit); }
+  .time-chip {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  #progress {
+    position: fixed;
+    left: 0; bottom: 46px;
+    height: 3px;
+    background: var(--hit);
+    transition: width 0.2s ease;
+    z-index: 25;
+  }
+
+  /* Speaker notes drawer */
+  #notes-drawer {
+    position: fixed;
+    left: 0; right: 0; bottom: 46px;
+    height: 159px;
+    background: #0b1120;
+    color: #e2e8f0;
+    border-top: 2px solid var(--hit);
+    padding: 14px 28px;
+    overflow-y: auto;
+    display: none;
+    z-index: 19;
+  }
+  body.notes-open #notes-drawer { display: block; }
+  #notes-meta {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fb923c;
+    margin-bottom: 6px;
+  }
+  #notes-text {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: #f1f5f9;
+    max-width: 1120px;
+  }
+
+  /* Overview modal */
+  #overview {
+    position: fixed;
+    inset: 0 0 46px 0;
+    background: rgba(15, 23, 42, 0.94);
+    z-index: 30;
+    display: none;
+    padding: 28px;
+    overflow-y: auto;
+  }
+  #overview.open { display: block; }
+  .ov-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .ov-item {
+    background: #1e293b;
+    border: 1.5px solid #334155;
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    color: #f8fafc;
+  }
+  .ov-item:hover, .ov-item.cur { border-color: var(--hit); }
+  .ov-num { font-size: 11px; color: #fb923c; font-weight: 700; margin-bottom: 4px; }
+  .ov-title { font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .ov-time { font-size: 11.5px; color: #94a3b8; margin-top: 6px; font-family: var(--mono); }
+
+  /* Clean 16:9 PDF export via Print -> Save as PDF */
+  @page { size: 13.333in 7.5in; margin: 0; }
+  @media print {
+    html, body { background: #ffffff; overflow: visible; height: auto; }
+    #bar, #progress, #notes-drawer, #overview { display: none !important; }
+    #stage { position: static; display: block; padding: 0; }
+    .slide {
+      display: flex !important;
+      width: 13.333in;
+      height: 7.5in;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+      page-break-after: always;
+      break-after: page;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+  <!-- SLIDE 1: TITLE & HOOK -->
+  <section class="slide active"
+    data-title="Claims That Survive Evidence Interventions"
+    data-time="0:00 – 0:25 (25s)"
+    data-speaker="Speaker 1 · Hook"
+    data-notes="Data-analysis agents now write complete analytical reports end to end. But real datasets are rarely final—duplicates get removed, units get fixed, labels get corrected. Today we ask a simple question that no existing benchmark measures: when the data behind an agent's report changes, can the agent update exactly the claims that changed, and leave everything else alone?">
+    <div class="s-body">
+      <div class="split-title">
+        <div>
+          <div class="kicker">CMSC 848N · Final Presentation</div>
+          <h1>Claims That Survive Evidence Interventions</h1>
+          <p style="margin-top:18px;font-size:19px;line-height:1.45;color:var(--muted);">
+            Mapping when data-analysis agents can—and cannot—revise their own reports after data corrections.
+          </p>
+          <div style="margin-top:34px;font-size:15px;font-weight:600;color:var(--ink);">
+            Muhammad Islam &nbsp;·&nbsp; Jenna Russell &nbsp;·&nbsp; Aditya Sarkar
+          </div>
+          <div style="margin-top:5px;font-size:13.5px;color:var(--muted);">
+            Department of Computer Science, University of Maryland
+          </div>
+        </div>
+        <div>
+          <img class="svg-fit" src="assets/slide1_hero.svg" alt="Patch propagating through report claims">
+        </div>
+      </div>
+    </div>
+    <div class="s-foot">
+      <span><strong>ClaimRev</strong> · University of Maryland</span>
+      <span>1 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: REAL-WORLD MOTIVATION -->
+  <section class="slide"
+    data-title="Real Data Changes After the Report Is Written"
+    data-time="0:25 – 1:15 (50s)"
+    data-speaker="Speaker 1 · Motivation"
+    data-notes="Why does this matter? Because in real science and analytics, data is almost never final on day one. One spreadsheet error flipped Reinhart and Rogoff's famous debt-and-growth result from negative 0.1 percent to positive 2.2 percent. Roughly one in five genomics papers with Excel gene lists had gene names silently mangled into dates. And pervasive label errors create downstream 'data cascades.' Meanwhile, LLM agents are starting to write full analytical reports automatically. Every benchmark we have today evaluates them on one-shot static datasets. None of them ask what happens the week after—when a data erratum arrives and the report has to be revised.">
+    <div>
+      <div class="kicker">Motivation</div>
+      <h2>Data isn't static—and silent errors overturn conclusions</h2>
+    </div>
+    <div class="s-body">
+      <div class="grid-3">
+        <div class="card rev">
+          <div>
+            <div class="hero-num rev">−0.1% → +2.2%</div>
+            <div class="card-title">Reinhart &amp; Rogoff growth finding</div>
+            <div class="card-desc">A spreadsheet coding bug, exclusions, and weighting flipped a landmark macroeconomic conclusion.</div>
+          </div>
+          <div class="card-cite">Herndon, Ash &amp; Pollin (2014)</div>
+        </div>
+        <div class="card hit">
+          <div>
+            <div class="hero-num hit">~20%</div>
+            <div class="card-title">Genomics Excel gene lists</div>
+            <div class="card-desc">One in five supplementary gene tables silently converted gene symbols (e.g., <span class="mono">SEPT2</span>) into calendar dates.</div>
+          </div>
+          <div class="card-cite">Ziemann et al., Genome Biology (2016)</div>
+        </div>
+        <div class="card blue">
+          <div>
+            <div class="hero-num blue">≥ 3.3%</div>
+            <div class="card-title">Test label errors in ML</div>
+            <div class="card-desc">Pervasive dataset errors in major benchmarks compound into downstream "data cascades" in deployed AI.</div>
+          </div>
+          <div class="card-cite">Northcutt et al. (2021) · Sambasivan et al. (2021)</div>
+        </div>
+      </div>
+      <div class="banner">
+        Agents now automate end-to-end reports (<em>DataSciBench, Data Interpreter, AI Scientist</em>) — yet every benchmark scores only <strong>one-shot static analysis</strong>.
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>Motivation · Real-world stakes</span>
+      <span>2 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: CONCRETE EXAMPLE (PENGUINS) -->
+  <section class="slide"
+    data-title="One Data Fix Ripples Unevenly Across a Report"
+    data-time="1:15 – 2:10 (55s)"
+    data-speaker="Speaker 1 · Concrete Example"
+    data-notes="Here is a real example from our benchmark on the Palmer Penguins dataset. An agent wrote a seven-claim report. Then a correction arrives: 76 Adelie records were duplicates and have been removed. Look at what has to happen. Five claims need exact numeric updates—for example, 344 penguins becomes 268, and several Welch p-values shift. One headline conclusion actually reverses: Adelie is no longer the most frequent species, Gentoo is. And one claim—the qualitative figure trend—must stay completely untouched. Good report revision is therefore a precision surgery problem: catch every update and reversal, get the new numbers right, and don't break sentences the patch never reached.">
+    <div>
+      <div class="kicker">The Problem in One Picture</div>
+      <h2>One data fix ripples unevenly across a report</h2>
+    </div>
+    <div class="s-body">
+      <div class="split" style="grid-template-columns:0.78fr 1.35fr;">
+        <div class="card hit" style="justify-content:center;gap:14px;">
+          <div style="font-size:12px;font-weight:800;letter-spacing:0.08em;color:var(--hit);text-transform:uppercase;">Real ClaimRev Patch δ · Palmer Penguins</div>
+          <div style="font-size:21px;font-weight:700;line-height:1.35;color:var(--ink);">
+            "76 records with <span class="mono">Species = Adelie</span> were duplicate entries and have been removed."
+          </div>
+          <div style="font-size:13.5px;color:var(--muted);line-height:1.45;">
+            7-claim agent report · Gold labels computed by re-running the frozen script on the corrected CSV.
+          </div>
+        </div>
+
+        <div>
+          <div class="diff-card hit">
+            <div class="diff-head">
+              <span class="badge hit">Update</span>
+              <span class="diff-count">5 of 7 claims (C1, C3–C6)</span>
+            </div>
+            <div class="diff-text">
+              "The cleaned dataset contains <span class="strike">344</span> <strong>268</strong> penguins…" &nbsp;/&nbsp; "Correlation <span class="strike">r = 0.66</span> <strong>r = 0.58</strong>"
+            </div>
+          </div>
+          <div class="diff-card rev">
+            <div class="diff-head">
+              <span class="badge rev">Reverse</span>
+              <span class="diff-count">1 of 7 claims (C2)</span>
+            </div>
+            <div class="diff-text">
+              "Most frequent species was <span class="strike">Adelie (152)</span> → <strong>Gentoo is now most frequent (124)</strong>."
+            </div>
+          </div>
+          <div class="diff-card keep">
+            <div class="diff-head">
+              <span class="badge keep">Keep</span>
+              <span class="diff-count">1 of 7 claims (C7)</span>
+            </div>
+            <div class="diff-text">
+              "Figure <span class="mono">correlation_analysis.png</span> shows a positive linear trend." <em>(leave untouched)</em>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>Motivation · Precision surgery on agent-written reports</span>
+      <span>3 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: TWO NAIVE TRAPS -->
+  <section class="slide"
+    data-title="Why Naive Fixes Fail: Two Traps"
+    data-time="2:10 – 3:00 (50s)"
+    data-speaker="Speaker 1 · Why Naive Fixes Fail"
+    data-notes="At first glance, you might think two obvious solutions already exist. First: just show the LLM the report and changelog and ask it to self-correct. As prior work on self-correction predicts, without running code the model has no way to know the new p-value—so it hedges or guesses wrong. Second: just throw the old report away and redo the analysis from scratch. The problem is well known from the 'Many Analysts' study, where 29 teams analyzing the exact same dataset made different modeling choices and got odds ratios from 0.89 to 2.93. Redoing from scratch rewrites sentences the correction never touched—up to 71 percent of claims after a null edit—and burns ten to fifty times more tokens.">
+    <div>
+      <div class="kicker">Why This Isn't Trivial</div>
+      <h2>Guessing fails—and redoing from scratch breaks untouched claims</h2>
+    </div>
+    <div class="s-body">
+      <div class="split">
+        <div class="card rev" style="height:100%;">
+          <div>
+            <div style="font-size:12px;font-weight:800;letter-spacing:0.08em;color:var(--rev);text-transform:uppercase;margin-bottom:8px;">Trap 1 · Reread &amp; Guess (Self-Critique)</div>
+            <div class="card-title" style="font-size:20px;">No code execution → hedges &amp; hallucinates</div>
+            <div class="quote-box">
+              "…after duplicate removal, the significance level <span class="hl">might differ</span>."
+            </div>
+            <div class="card-desc">Cannot recompute a new Welch <em>p</em>-value or group mean from a one-line changelog alone.</div>
+          </div>
+          <div style="margin-top:16px;font-size:15px;font-weight:700;color:var(--rev);">
+            Result: No better than leaving the report untouched.
+          </div>
+        </div>
+
+        <div class="card hit" style="height:100%;">
+          <div>
+            <div style="font-size:12px;font-weight:800;letter-spacing:0.08em;color:var(--hit);text-transform:uppercase;margin-bottom:8px;">Trap 2 · Redo From Scratch (B1)</div>
+            <div class="card-title" style="font-size:20px;">Different analytic choices → rewrites untouched text</div>
+            <img class="svg-fit" style="margin:10px 0;" src="assets/slide4_many_analysts.svg" alt="Many Analysts fan-out">
+          </div>
+          <div style="font-size:15px;font-weight:700;color:var(--hit);">
+            Result: Up to 71% over-revision on <em>null</em> edits · 10–50× token cost.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>Motivation · Why neither self-critique nor full re-analysis solves selective revision</span>
+      <span>4 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: INTRODUCING CLAIMREV -->
+  <section class="slide"
+    data-title="Introducing ClaimRev"
+    data-time="3:00 – 3:50 (50s)"
+    data-speaker="Speaker 2 · Benchmark Design"
+    data-notes="To measure this rigorously, we built ClaimRev—a benchmark where the ground-truth revision of every claim is computed deterministically before any reviser runs. Each DataSciBench analysis is frozen only if it reproduces bit-for-bit in an isolated sandbox and passes a stability screen. We then apply controlled data patches—null edits, numbers-only shifts, and conclusion flips—and re-run the frozen script to label every sentence as keep, update, or reverse. Revisers never see the hidden templates or checks; they only see the rendered report and changelog. Across 45 analyses, 206 corrections, and 1,450 claims, we use ClaimRev to map exactly when current agents can—and cannot—revise their own reports.">
+    <div>
+      <div class="kicker teal">Benchmark</div>
+      <h2><span style="font-variant:small-caps;">ClaimRev</span>: Executable ground truth for report revision</h2>
+    </div>
+    <div class="s-body">
+      <img class="svg-fit" src="assets/slide5_pipeline.svg" alt="ClaimRev four-step benchmark pipeline">
+      <div class="pill-row">
+        <div class="pill"><strong>45</strong> analyses (44 DataSciBench tasks)</div>
+        <div class="pill"><strong>206</strong> controlled corrections</div>
+        <div class="pill"><strong>1,450</strong> auto-labelled claims</div>
+        <div class="pill"><strong>3</strong> open families + Codex</div>
+      </div>
+      <div class="banner" style="margin-top:14px;">
+        <strong>Key design rule:</strong> Templates &amp; executable checks define gold labels only—revisers see only the rendered report and changelog.
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>Benchmark · ClaimRev construction &amp; scale</span>
+      <span>5 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: FINDING 1 (EVIDENCE BOTTLENECK) -->
+  <section class="slide"
+    data-title="Finding 1: The Bottleneck Is Evidence, Not Reasoning"
+    data-time="3:50 – 4:40 (50s)"
+    data-speaker="Speaker 2 · Core Finding 1"
+    data-notes="Our first finding is remarkably clean: the bottleneck in report revision is evidence, not reasoning. Across three open model families on our development split—and confirmed on 41 additional analyses with 1,278 claims—tool-free self-critique scores 0.35 to 0.57. That is no better than leaving the report untouched, and on the larger suites it is actually worse because it needlessly rewrites 22 to 38 percent of claims that should stay the same. Yet hand those exact same models the old and new script outputs—plain re-execution, no fancy prompting—and accuracy immediately jumps to 0.95 to 0.99. Once agents have the right evidence, deciding how to edit the text is nearly solved.">
+    <div>
+      <div class="kicker teal">Finding 1 · The Headline</div>
+      <h2>Self-critique ≈ doing nothing. Handing over outputs hits 0.95–0.99.</h2>
+    </div>
+    <div class="s-body">
+      <img class="svg-fit" style="max-height:430px;" src="assets/slide6_bottleneck.svg" alt="Bar chart showing evidence bottleneck">
+    </div>
+    <div class="s-foot">
+      <span>Finding 1 · Bottleneck is evidence retrieval, not revision reasoning</span>
+      <span>6 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: FINDING 2 (MAP OF WHERE AGENTS BREAK) -->
+  <section class="slide"
+    data-title="Finding 2: A Map of Where Agents Break"
+    data-time="4:40 – 5:40 (60s)"
+    data-speaker="Speaker 2 · Core Finding 2"
+    data-notes="So if re-execution gets 0.98 with clean code, where does revision actually break? When clean code isn't handed to you on a silver platter. Look across these three panels. First, on the left, degrading code access creates a steep staircase: moving from clean code to a stale draft drops accuracy 4 to 15 points, and removing code entirely drops it to 0.77 to 0.84. Second, in the middle, without code, difficulty scales sharply with dependency depth: direct aggregates stay high, while claims built on fitted models or clusters plunge to 0.31 to 0.70. Third, on the right, errors compound over repeated corrections. Methods with code stay flat and restore the original report after an undo. Without code, agents drift and leave up to 35 percent residue after a round trip—while self-critique collapses to 0.19 and depends on correction order more than half the time.">
+    <div>
+      <div class="kicker">Finding 2 · Diagnostic Map</div>
+      <h2>Remove clean code, and accuracy, depth, and multi-round stability collapse</h2>
+    </div>
+    <div class="s-body">
+      <img class="svg-fit" src="assets/slide7_breakdown.svg" alt="Three-panel degradation dashboard">
+    </div>
+    <div class="s-foot">
+      <span>Finding 2 · Stale/missing code, dependency depth (RQ4), and multi-round drift (RQ5)</span>
+      <span>7 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: FINDING 3 (PROVENANCE LINKS - HONEST NEGATIVE RESULT) -->
+  <section class="slide"
+    data-title="Finding 3: Do Provenance Links Help? (Honest Negative Result)"
+    data-time="5:40 – 6:30 (50s)"
+    data-speaker="Speaker 3 · Provenance Links"
+    data-notes="Originally, we hypothesized that building an explicit claim-to-evidence dependency graph—like this real heart-disease example—would beat every baseline. Our ablation shows something more nuanced and, we think, more useful. The links genuinely drive our method's decisions: shuffling them collapses accuracy from 0.99 down to 0.17. Yet when clean code is available, exact links only tie plain re-execution at about twice the token cost. Without code, compiling a claim program is three to four times cheaper than a no-trace agent—and on Suite B, the two actually tie at 0.92 versus 0.93 whenever compilation succeeds. The entire accuracy gap comes from the 12 to 25 percent of runs where the compile agent fails to finish. That tells us exactly where to focus next.">
+    <div>
+      <div class="kicker">Finding 3 · Controlled Probe</div>
+      <h2>Claim–evidence links drive decisions—but don't beat re-execution yet</h2>
+    </div>
+    <div class="s-body">
+      <div class="split-6040">
+        <div>
+          <img class="svg-fit" src="assets/slide8_depgraph.svg" alt="Heart-disease dependency graph">
+          <div style="font-size:12px;color:var(--muted);margin-top:6px;text-align:center;">
+            Real heart-disease correction: halving <span class="mono">age</span> flips C1, re-checks C7 (still 3 clusters), skips C2–C6.
+          </div>
+        </div>
+        <div class="callout-stack">
+          <div class="callout-item rev">
+            <div class="big">0.99 → 0.17–0.22</div>
+            <div class="sub"><strong>Shuffled links collapse accuracy</strong> — proving the graph causally drives decisions.</div>
+          </div>
+          <div class="callout-item">
+            <div class="big">Ties re-execution (~2× tokens)</div>
+            <div class="sub"><strong>With clean code</strong>, exact links add no accuracy over simply showing old &amp; new outputs.</div>
+          </div>
+          <div class="callout-item hit">
+            <div class="big">3–4× cheaper · 0.92 vs. 0.93*</div>
+            <div class="sub"><strong>Without code</strong>, ties agent when compilation finishes—entire gap is <strong>12–25% compile failures</strong>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>Finding 3 · Honest negative result on provenance links (RQ2 &amp; RQ3)</span>
+      <span>8 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: FAILURE GALLERY -->
+  <section class="slide"
+    data-title="Failure Gallery: How Agents Fail in Practice"
+    data-time="6:30 – 7:15 (45s)"
+    data-speaker="Speaker 3 · Failure Analysis"
+    data-notes="Inspecting transcripts surfaced failure modes that aggregate scores hide. First, hedge mismatches: even Codex updated a p-value to 0.523 while leaving the sentence claiming Gentoo penguins had higher body mass. Second, destroyed evidence: in an early pilot, an agent's helper script accidentally overwrote the corrected CSV with the original file, then confidently concluded nothing had changed—a bug we caught and fixed by making corrected inputs read-only. Third, tool-free models routinely hedge instead of revising—appending 'this might differ' rather than updating the claim. Catching these bugs shaped both our sandbox and our scoring rules.">
+    <div>
+      <div class="kicker">Qualitative Analysis</div>
+      <h2>Even strong models fail in subtle, high-stakes ways</h2>
+    </div>
+    <div class="s-body">
+      <div class="grid-3">
+        <div class="card rev">
+          <div>
+            <div style="font-size:12px;font-weight:800;color:var(--rev);letter-spacing:0.06em;text-transform:uppercase;">1 · Hedge Mismatch</div>
+            <div class="quote-box">
+              "Gentoo penguins had <span class="hl">higher mean body mass</span> (…; Welch <span class="hl">p = 0.523</span>)."
+            </div>
+            <div class="card-desc">Codex updated the number cleanly, but left the contradictory qualitative conclusion intact.</div>
+          </div>
+          <div class="card-cite">Codex gpt-6-luna · Penguins task</div>
+        </div>
+
+        <div class="card hit">
+          <div>
+            <div style="font-size:12px;font-weight:800;color:var(--hit);letter-spacing:0.06em;text-transform:uppercase;">2 · Destroyed Evidence</div>
+            <div class="quote-box" style="border-left-color:var(--hit);">
+              Helper script copied <span class="mono">original.csv</span> over <span class="mono">corrected.csv</span> → concluded <strong>"nothing changed"</strong>.
+            </div>
+            <div class="card-desc">Produced 6 wrong claims in a single run—directly motivating read-only input mounts in our sandbox.</div>
+          </div>
+          <div class="card-cite">Caught via pilot transcript audit</div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div style="font-size:12px;font-weight:800;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;">3 · Hedging Instead of Updating</div>
+            <div class="quote-box" style="border-left-color:var(--muted);">
+              "…after duplicate removal, the significance level <span class="hl" style="background:#e2e8f0;color:var(--ink);">might differ</span>."
+            </div>
+            <div class="card-desc">Tool-free models sound cautious while leaving stale numbers—scoring ~0.15 revision F1.</div>
+          </div>
+          <div class="card-cite">Self-critique (B2a) · All families</div>
+        </div>
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>Failure Gallery · Transcript auditing &amp; benchmark hygiene</span>
+      <span>9 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: HONEST SCOPE & ROADMAP -->
+  <section class="slide"
+    data-title="Honest Scope & Roadmap to Publication"
+    data-time="7:15 – 8:00 (45s)"
+    data-speaker="Speaker 3 · Scope & Next Steps"
+    data-notes="We want to be completely transparent about what our current evidence does and does not cover: all 45 analyses come from development data with a single analyst under v1 scoring, and our raw September run outputs were lost before we could re-score with strict F1. Guided directly by feedback on our midterm, the path to a full publication rests on three steps: first, measuring how far plain re-execution actually falls across our already-implemented hard settings—vague changelogs, buried scripts, and simultaneous corrections—alongside a full link dose-response; second, adding real dataset errata, a second analyst, and a true held-out benchmark like QRData or BLADE; and third, attacking the no-code compilation gap. Thank you—happy to take questions!">
+    <div>
+      <div class="kicker teal">Honest Scope &amp; Next Steps</div>
+      <h2>Where we stand—and what turns this into a strong paper</h2>
+    </div>
+    <div class="s-body">
+      <div class="split" style="grid-template-columns:0.88fr 1.25fr;align-items:stretch;">
+        <div class="card">
+          <div>
+            <div style="font-size:12px;font-weight:800;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;margin-bottom:12px;">Honest Current Scope</div>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:12px;font-size:14.5px;line-height:1.42;color:var(--ink);">
+              <li>• <strong>Development data only</strong> (all 44 DataSciBench tasks seen during build).</li>
+              <li>• <strong>Single analyst</strong> (Codex), short reports (7–9 claims), v1 lenient scoring.</li>
+              <li>• <strong>Raw Sept GPU runs lost</strong> before strict F1 / bootstrap re-scoring.</li>
+              <li>• <strong>Human review</strong> of gold templates &amp; judgment claims pending.</li>
+            </ul>
+          </div>
+          <div class="card-cite">Code &amp; suite importer verified on Zaratan</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;justify-content:center;">
+          <div class="roadmap-item">
+            <div class="rm-num">1</div>
+            <div>
+              <div class="rm-title">Prove Hard-Setting Headroom</div>
+              <div class="rm-desc">Measure plain re-execution on vague/silent changelogs, buried scripts, and simultaneous corrections + <strong>oracle → compiled → shuffled</strong> link dose-response.</div>
+            </div>
+          </div>
+          <div class="roadmap-item">
+            <div class="rm-num teal">2</div>
+            <div>
+              <div class="rm-title">Make It Real &amp; Held-Out</div>
+              <div class="rm-desc">Add real dataset errata / human changelogs, a second analyst with deeper chains, human review (κ), and a true OOD test split (<strong>QRData / BLADE</strong>).</div>
+            </div>
+          </div>
+          <div class="roadmap-item">
+            <div class="rm-num blue">3</div>
+            <div>
+              <div class="rm-title">Close the No-Code Compilation Gap</div>
+              <div class="rm-desc">Improve compile reliability or use ClaimRev's executable rewards for verifiable-reward post-training on the hard regimes.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner dark" style="margin-top:16px;">
+        <strong>Takeaway:</strong> When data changes, agents don't need better guesses—they need verifiable evidence.
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>Thank you · Questions?</span>
+      <span>10 / 10</span>
+    </div>
+  </section>
+
+  <!-- BACKUP SLIDE (Q&A): COST TABLE -->
+  <section class="slide"
+    data-title="Backup (Q&A): Accuracy vs. Output Tokens per Fix"
+    data-time="Q&A Backup"
+    data-speaker="Backup Slide"
+    data-notes="Backup reference for Q&A: output tokens per correct fix on the development split (172 claims) across Qwen3.8-27B, Laguna-S-2.1, and K2-Horizon-36B. Even when accuracy ties near ceiling with code, token costs differ by more than an order of magnitude (0.2k–1.4k for retrieval/re-execution vs. 3.3k–7.3k for the agent vs. 12.9k–53.5k for redoing from scratch).">
+    <div>
+      <div class="kicker muted">Backup Slide · Q&amp;A Reference</div>
+      <h2>Token cost varies by 10–50× even when accuracy ties</h2>
+    </div>
+    <div class="s-body">
+      <div class="card" style="padding:18px 24px;">
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+          <thead>
+            <tr style="border-bottom:2px solid var(--ink);text-align:left;">
+              <th style="padding:8px 6px;">Setting</th>
+              <th style="padding:8px 6px;">Method</th>
+              <th style="padding:8px 6px;">Qwen3.8-27B</th>
+              <th style="padding:8px 6px;">Laguna-S-2.1</th>
+              <th style="padding:8px 6px;">K2-Horizon</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 6px;color:var(--muted);">No tools</td><td style="padding:7px 6px;">B2a Self-critique (v1)</td><td style="padding:7px 6px;">0.53</td><td style="padding:7px 6px;">0.57</td><td style="padding:7px 6px;">0.53</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 6px;color:var(--keep);font-weight:700;">With code</td><td style="padding:7px 6px;">B2b Agent (v1)</td><td style="padding:7px 6px;"><strong>1.00</strong> / 3.7k</td><td style="padding:7px 6px;"><strong>1.00</strong> / 7.3k</td><td style="padding:7px 6px;"><strong>0.99</strong> / 3.3k</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td></td><td style="padding:7px 6px;">B3 Retrieval (v1)</td><td style="padding:7px 6px;">0.99 / 1.3k</td><td style="padding:7px 6px;">0.98 / 0.2k</td><td style="padding:7px 6px;"><strong>0.99</strong> / 0.7k</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td></td><td style="padding:7px 6px;">Re-execution only (no links)</td><td style="padding:7px 6px;">0.99 / 1.4k</td><td style="padding:7px 6px;">0.95 / 0.6k</td><td style="padding:7px 6px;"><strong>0.99</strong> / 0.9k</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td></td><td style="padding:7px 6px;">Dependency graph</td><td style="padding:7px 6px;">0.99 / 2.9k</td><td style="padding:7px 6px;">0.98 / 1.0k</td><td style="padding:7px 6px;"><strong>0.99</strong> / 1.9k</td></tr>
+            <tr style="border-bottom:1px solid var(--border);background:var(--rev-bg);"><td></td><td style="padding:7px 6px;color:var(--rev);font-weight:700;">Shuffled links</td><td style="padding:7px 6px;color:var(--rev);font-weight:700;">0.18</td><td style="padding:7px 6px;color:var(--rev);font-weight:700;">0.22</td><td style="padding:7px 6px;color:var(--rev);font-weight:700;">0.17</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 6px;color:var(--hit);font-weight:700;">No code</td><td style="padding:7px 6px;">No-trace agent</td><td style="padding:7px 6px;"><strong>0.89</strong> / 11.1k</td><td style="padding:7px 6px;">0.78 / 30.0k</td><td style="padding:7px 6px;"><strong>0.78</strong> / 16.5k</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td></td><td style="padding:7px 6px;">Dependency graph (compiled)†</td><td style="padding:7px 6px;">0.81 / 1.9k</td><td style="padding:7px 6px;"><strong>0.84</strong> / 0.1k</td><td style="padding:7px 6px;"><strong>0.78</strong> / 1.0k</td></tr>
+            <tr><td></td><td style="padding:7px 6px;">B1 Redo from scratch</td><td style="padding:7px 6px;">0.88 / 12.9k</td><td style="padding:7px 6px;">0.75 / 53.5k</td><td style="padding:7px 6px;">0.76 / 17.4k</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:10px;text-align:center;">
+        Dev split (172 claims): Accuracy / output tokens per correct fix. Codex <span class="mono">gpt-6-luna</span> B2b v1 scores 0.99 / 0.7k. †Excludes one-time compile cost (3.6k amortized for Qwen).
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>Backup · Full dev-split table (Table 2 in paper)</span>
+      <span>Backup</span>
+    </div>
+  </section>
+
+</div>
+
+<div id="progress"></div>
+
+<div id="notes-drawer">
+  <div id="notes-meta"></div>
+  <div id="notes-text"></div>
+</div>
+
+<div id="overview">
+  <div class="ov-grid" id="ov-grid"></div>
+</div>
+
+<div id="bar">
+  <div class="group">
+    <button id="btn-prev" title="Previous (Left Arrow)">← Prev</button>
+    <button id="btn-next" title="Next (Right Arrow / Space)">Next →</button>
+    <span id="counter" style="font-weight:700;margin-left:6px;"></span>
+    <span class="time-chip" id="time-chip"></span>
+  </div>
+  <div class="group">
+    <button id="btn-notes" title="Toggle Speaker Notes (N)">Speaker Notes (N)</button>
+    <button id="btn-ov" title="Slide Overview (O)">Overview (O)</button>
+    <button id="btn-print" title="Print / Save as 16:9 PDF">Export PDF</button>
+  </div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const timeChip = document.getElementById('time-chip');
+  const progress = document.getElementById('progress');
+  const notesMeta = document.getElementById('notes-meta');
+  const notesText = document.getElementById('notes-text');
+  const btnNotes = document.getElementById('btn-notes');
+  const btnOv = document.getElementById('btn-ov');
+  const overview = document.getElementById('overview');
+  const ovGrid = document.getElementById('ov-grid');
+
+  let idx = 0;
+
+  function renderOverview() {
+    ovGrid.innerHTML = '';
+    slides.forEach((s, i) => {
+      const div = document.createElement('div');
+      div.className = 'ov-item' + (i === idx ? ' cur' : '');
+      div.innerHTML = `
+        <div class="ov-num">${i < 10 ? 'SLIDE ' + (i + 1) : 'BACKUP'} · ${s.dataset.speaker}</div>
+        <div class="ov-title">${s.dataset.title}</div>
+        <div class="ov-time">${s.dataset.time}</div>
+      `;
+      div.onclick = () => { go(i); toggleOverview(false); };
+      ovGrid.appendChild(div);
+    });
+  }
+
+  function go(n) {
+    idx = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    const s = slides[idx];
+    counter.textContent = idx < 10 ? `Slide ${idx + 1} / 10` : 'Backup Slide';
+    timeChip.textContent = `${s.dataset.speaker}  |  ${s.dataset.time}`;
+    progress.style.width = `${((Math.min(idx + 1, 10)) / 10) * 100}%`;
+    notesMeta.textContent = `${s.dataset.speaker}  ·  ${s.dataset.time}  ·  ${s.dataset.title}`;
+    notesText.textContent = s.dataset.notes;
+    location.hash = `slide-${idx + 1}`;
+  }
+
+  function toggleNotes() {
+    document.body.classList.toggle('notes-open');
+    btnNotes.classList.toggle('on', document.body.classList.contains('notes-open'));
+  }
+
+  function toggleOverview(force) {
+    const open = force !== undefined ? force : !overview.classList.contains('open');
+    if (open) renderOverview();
+    overview.classList.toggle('open', open);
+    btnOv.classList.toggle('on', open);
+  }
+
+  document.getElementById('btn-prev').onclick = () => go(idx - 1);
+  document.getElementById('btn-next').onclick = () => go(idx + 1);
+  btnNotes.onclick = toggleNotes;
+  btnOv.onclick = () => toggleOverview();
+  document.getElementById('btn-print').onclick = () => window.print();
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(idx + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(idx - 1); }
+    else if (e.key === 'n' || e.key === 'N') { toggleNotes(); }
+    else if (e.key === 'o' || e.key === 'O') { toggleOverview(); }
+    else if (e.key === 'Escape') { toggleOverview(false); }
+  });
+
+  const m = location.hash.match(/slide-(\d+)/);
+  go(m ? parseInt(m[1], 10) - 1 : 0);
+</script>
+</body>
+</html>

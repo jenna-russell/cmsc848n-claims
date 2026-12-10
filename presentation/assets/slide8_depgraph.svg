@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" width="680" height="350" role="img" aria-label="Heart-disease dependency graph showing correction delta propagating to C1 and C7">
+  <defs>
+    <style>
+      text { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #1E242B; }
+      .mono { font-family: 'SF Mono', Menlo, Monaco, Consolas, monospace; }
+    </style>
+    <marker id="arr-hit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EB6834"/>
+    </marker>
+    <marker id="arr-rev" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arr-keep" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E242B"/>
+    </marker>
+  </defs>
+<text x="72" y="26" text-anchor="middle" font-size="12.5" font-weight="700" fill="#64748B">INPUT COLUMNS</text>
+  <text x="268" y="26" text-anchor="middle" font-size="12.5" font-weight="700" fill="#64748B">ANALYSIS OUTPUTS</text>
+  <text x="412" y="26" font-size="12.5" font-weight="700" fill="#64748B">CLAIMS &amp; DECISIONS</text>
+  <text x="18" y="103" font-size="13" font-weight="700" fill="#EB6834">δ:</text>
+  <rect x="34" y="82" width="86" height="32" rx="7" fill="#FFF3ED" stroke="#EB6834" stroke-width="2.0"/>
+  <text x="77" y="103" text-anchor="middle" font-size="13" font-weight="700" class="mono" fill="#EB6834">age</text>
+  <rect x="34" y="156" width="86" height="32" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
+  <text x="77" y="177" text-anchor="middle" font-size="13" font-weight="500" class="mono" fill="#1E242B">thalach</text>
+  <rect x="34" y="218" width="86" height="32" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
+  <text x="77" y="239" text-anchor="middle" font-size="13" font-weight="500" class="mono" fill="#1E242B">exang</text>
+  <rect x="34" y="280" width="86" height="32" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
+  <text x="77" y="301" text-anchor="middle" font-size="13" font-weight="500" class="mono" fill="#1E242B">cp</text>
+  <rect x="182" y="52" width="172" height="34" rx="7" fill="#FFF3ED" stroke="#EB6834" stroke-width="2.0"/>
+  <text x="268" y="74" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E242B">mean age by outcome</text>
+  <rect x="182" y="112" width="172" height="34" rx="7" fill="#FFF3ED" stroke="#EB6834" stroke-width="2.0"/>
+  <text x="268" y="134" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E242B">k-means (scaled)</text>
+  <rect x="182" y="168" width="172" height="30" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+  <text x="268" y="188" text-anchor="middle" font-size="12.5" font-weight="500" fill="#1E242B">thalach, Welch p</text>
+  <rect x="182" y="220" width="172" height="30" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+  <text x="268" y="240" text-anchor="middle" font-size="12.5" font-weight="500" fill="#1E242B">angina prevalence</text>
+  <rect x="182" y="272" width="172" height="30" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+  <text x="268" y="292" text-anchor="middle" font-size="12.5" font-weight="500" fill="#1E242B">chest pain prev.</text>
+  <rect x="182" y="314" width="172" height="30" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+  <text x="268" y="334" text-anchor="middle" font-size="12.5" font-weight="500" fill="#1E242B">patient counts</text>
+  <rect x="412" y="44" width="256" height="50" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.0"/>
+  <text x="424" y="64" font-size="12.5" font-weight="700" fill="#DC2626">C1 REVERSE: check fails;</text>
+  <text x="424" y="82" font-size="12" fill="#1E242B">diseased no longer older</text>
+  <rect x="412" y="106" width="256" height="46" rx="8" fill="#FFF3ED" stroke="#EB6834" stroke-width="2.0"/>
+  <text x="424" y="126" font-size="12.5" font-weight="700" fill="#EB6834">C7 KEEP (re-checked):</text>
+  <text x="424" y="144" font-size="12" fill="#1E242B">still 3 clusters</text>
+  <rect x="412" y="166" width="256" height="34" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="424" y="186" font-size="12.5" font-weight="700" fill="#64748B">C2, C3 keep</text>
+  <text x="424" y="204" font-size="12" fill="#1E242B">(not downstream of δ)</text>
+  <rect x="412" y="214" width="256" height="30" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="424" y="233" font-size="12" fill="#64748B">C4 keep</text>
+  <rect x="412" y="260" width="256" height="30" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="424" y="279" font-size="12" fill="#64748B">C5 keep</text>
+  <rect x="412" y="306" width="256" height="30" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="424" y="325" font-size="12" fill="#64748B">C6 keep</text>
+  <path d="M 120 98 C 148 98, 154 69, 179 69" fill="none" stroke="#EB6834" stroke-width="2.2" marker-end="url(#arr-hit)"/>
+  <path d="M 120 98 C 148 98, 154 129, 179 129" fill="none" stroke="#EB6834" stroke-width="2.2" marker-end="url(#arr-hit)"/>
+  <path d="M 120 172 C 148 172, 154 183, 179 183" fill="none" stroke="#94A3B8" stroke-width="1.2" marker-end="url(#arr-muted)"/>
+  <path d="M 120 172 C 148 172, 154 129, 179 129" fill="none" stroke="#94A3B8" stroke-width="1.2" marker-end="url(#arr-muted)"/>
+  <path d="M 120 234 C 148 234, 154 235, 179 235" fill="none" stroke="#94A3B8" stroke-width="1.2" marker-end="url(#arr-muted)"/>
+  <path d="M 120 296 C 148 296, 154 287, 179 287" fill="none" stroke="#94A3B8" stroke-width="1.2" marker-end="url(#arr-muted)"/>
+  <path d="M 354 69 C 379 69, 387 69, 409 69" fill="none" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arr-rev)"/>
+  <path d="M 354 129 C 379 129, 387 129, 409 129" fill="none" stroke="#EB6834" stroke-width="2.2" marker-end="url(#arr-hit)"/>
+  <path d="M 354 183 C 379 183, 387 183, 409 183" fill="none" stroke="#94A3B8" stroke-width="1.2" marker-end="url(#arr-muted)"/>
+  <path d="M 354 235 C 379 235, 387 229, 409 229" fill="none" stroke="#94A3B8" stroke-width="1.2" marker-end="url(#arr-muted)"/>
+  <path d="M 354 287 C 379 287, 387 275, 409 275" fill="none" stroke="#94A3B8" stroke-width="1.2" marker-end="url(#arr-muted)"/>
+  <path d="M 354 329 C 379 329, 387 321, 409 321" fill="none" stroke="#94A3B8" stroke-width="1.2" marker-end="url(#arr-muted)"/>
+</svg>

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 615 400" width="615" height="400" role="img" aria-label="Data patch propagating into report claims: 5 update, 1 reverse, 1 keep">
+  <defs>
+    <style>
+      text { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #1E242B; }
+      .mono { font-family: 'SF Mono', Menlo, Monaco, Consolas, monospace; }
+    </style>
+    <marker id="arr-hit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EB6834"/>
+    </marker>
+    <marker id="arr-rev" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arr-keep" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E242B"/>
+    </marker>
+  </defs>
+<rect x="20" y="95" width="165" height="210" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+  <text x="102" y="128" text-anchor="middle" font-size="14" font-weight="700" fill="#64748B">DATA TABLE</text>
+  <rect x="36" y="146" width="133" height="20" rx="5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="46" y1="156" x2="90" y2="156" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+  <line x1="104" y1="156" x2="156" y2="156" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+  <rect x="36" y="174" width="133" height="20" rx="5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="46" y1="184" x2="90" y2="184" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+  <line x1="104" y1="184" x2="156" y2="184" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+  <rect x="36" y="202" width="133" height="20" rx="5" fill="#FFF3ED" stroke="#EB6834" stroke-width="2"/>
+  <text x="102" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="#EB6834">patch δ applied</text>
+  <rect x="36" y="230" width="133" height="20" rx="5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="46" y1="240" x2="90" y2="240" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+  <line x1="104" y1="240" x2="156" y2="240" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+  <rect x="36" y="258" width="133" height="20" rx="5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="46" y1="268" x2="90" y2="268" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+  <line x1="104" y1="268" x2="156" y2="268" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+  <rect x="260" y="25" width="335" height="350" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <text x="284" y="58" font-size="14" font-weight="700" fill="#64748B">AGENT-WRITTEN REPORT</text>
+  <path d="M 185 212 C 224 212, 224 92, 256 92" fill="none" stroke="#EB6834" stroke-width="2.2" marker-end="url(#arr-hit)"/>
+  <rect x="280" y="78" width="295" height="29" rx="7" fill="#FFF3ED" stroke="#EB6834" stroke-width="1.4"/>
+  <text x="292" y="97" font-size="12" font-weight="700" fill="#EB6834">C1</text>
+  <rect x="322" y="88" width="145" height="9" rx="4.5" fill="#EB6834" opacity="0.28"/>
+  <rect x="500" y="83" width="66" height="19" rx="9.5" fill="#EB6834"/>
+  <text x="533" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">UPDATE</text>
+  <path d="M 185 212 C 224 212, 224 133, 256 133" fill="none" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arr-rev)"/>
+  <rect x="280" y="119" width="295" height="29" rx="7" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.4"/>
+  <text x="292" y="138" font-size="12" font-weight="700" fill="#DC2626">C2</text>
+  <rect x="322" y="129" width="170" height="9" rx="4.5" fill="#DC2626" opacity="0.28"/>
+  <rect x="500" y="124" width="66" height="19" rx="9.5" fill="#DC2626"/>
+  <text x="533" y="137" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">REVERSE</text>
+  <path d="M 185 212 C 224 212, 224 174, 256 174" fill="none" stroke="#EB6834" stroke-width="2.2" marker-end="url(#arr-hit)"/>
+  <rect x="280" y="160" width="295" height="29" rx="7" fill="#FFF3ED" stroke="#EB6834" stroke-width="1.4"/>
+  <text x="292" y="179" font-size="12" font-weight="700" fill="#EB6834">C3</text>
+  <rect x="322" y="170" width="130" height="9" rx="4.5" fill="#EB6834" opacity="0.28"/>
+  <rect x="500" y="165" width="66" height="19" rx="9.5" fill="#EB6834"/>
+  <text x="533" y="178" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">UPDATE</text>
+  <path d="M 185 212 C 224 212, 224 215, 256 215" fill="none" stroke="#EB6834" stroke-width="2.2" marker-end="url(#arr-hit)"/>
+  <rect x="280" y="201" width="295" height="29" rx="7" fill="#FFF3ED" stroke="#EB6834" stroke-width="1.4"/>
+  <text x="292" y="220" font-size="12" font-weight="700" fill="#EB6834">C4</text>
+  <rect x="322" y="211" width="115" height="9" rx="4.5" fill="#EB6834" opacity="0.28"/>
+  <rect x="500" y="206" width="66" height="19" rx="9.5" fill="#EB6834"/>
+  <text x="533" y="219" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">UPDATE</text>
+  <path d="M 185 212 C 224 212, 224 256, 256 256" fill="none" stroke="#EB6834" stroke-width="2.2" marker-end="url(#arr-hit)"/>
+  <rect x="280" y="242" width="295" height="29" rx="7" fill="#FFF3ED" stroke="#EB6834" stroke-width="1.4"/>
+  <text x="292" y="261" font-size="12" font-weight="700" fill="#EB6834">C5</text>
+  <rect x="322" y="252" width="135" height="9" rx="4.5" fill="#EB6834" opacity="0.28"/>
+  <rect x="500" y="247" width="66" height="19" rx="9.5" fill="#EB6834"/>
+  <text x="533" y="260" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">UPDATE</text>
+  <path d="M 185 212 C 224 212, 224 297, 256 297" fill="none" stroke="#EB6834" stroke-width="2.2" marker-end="url(#arr-hit)"/>
+  <rect x="280" y="283" width="295" height="29" rx="7" fill="#FFF3ED" stroke="#EB6834" stroke-width="1.4"/>
+  <text x="292" y="302" font-size="12" font-weight="700" fill="#EB6834">C6</text>
+  <rect x="322" y="293" width="105" height="9" rx="4.5" fill="#EB6834" opacity="0.28"/>
+  <rect x="500" y="288" width="66" height="19" rx="9.5" fill="#EB6834"/>
+  <text x="533" y="301" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">UPDATE</text>
+  <path d="M 185 212 C 222 212, 222 338, 256 338" fill="none" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <rect x="280" y="324" width="295" height="29" rx="7" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.4"/>
+  <text x="292" y="343" font-size="12" font-weight="700" fill="#0D9488">C7</text>
+  <rect x="322" y="334" width="95" height="9" rx="4.5" fill="#0D9488" opacity="0.28"/>
+  <rect x="500" y="329" width="66" height="19" rx="9.5" fill="#0D9488"/>
+  <text x="533" y="342" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">KEEP</text>
+</svg>
